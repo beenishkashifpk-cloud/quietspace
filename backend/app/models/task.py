@@ -21,6 +21,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import Base
 
 if TYPE_CHECKING:
+    from app.models.focus_session import FocusSession
     from app.models.user import User
 
 
@@ -97,3 +98,8 @@ class Task(Base):
     )
 
     user: Mapped["User"] = relationship(back_populates="tasks")
+    focus_sessions: Mapped[list["FocusSession"]] = relationship(
+        back_populates="task",
+        passive_deletes=True,
+        overlaps="user,focus_sessions",
+    )

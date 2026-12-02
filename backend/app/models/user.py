@@ -12,6 +12,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import Base
 
 if TYPE_CHECKING:
+    from app.models.focus_session import FocusSession
     from app.models.session import UserSession
     from app.models.task import Task
 
@@ -59,6 +60,11 @@ class User(Base):
         passive_deletes=True,
     )
     tasks: Mapped[list["Task"]] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    focus_sessions: Mapped[list["FocusSession"]] = relationship(
         back_populates="user",
         cascade="all, delete-orphan",
         passive_deletes=True,
