@@ -1,0 +1,135 @@
+
+"""FastAPI dependencies for authentication, CSRF/Origin checks, and rate limiting."""
+
+from collections.abc import Callable
+from typing import Annotated
+from urllib.parse import urlsplit
+
+from fastapi import Depends, HTTPException, Request, status
+from sqlalchemy.orm import Session
+
+from app.core.config import get_settings
+from app.core.rate_limit import auth_rate_limiter
+from app.core.security import constant_time_equals
+from app.db.session import get_db
+from app.models.session import UserSession
+from app.models.user import User
+from app.services.auth_service import get_active_session_and_user
+
+
+def verify_origin(request: Request) -> None:
+    """Validate Origin/Referer against explicitly configured allowed origins."""
+    settings = get_settings()
+    allowed_origins = {
+        allowed.strip().rstrip("/").lower() for allowed in settings.cors_origins_list
+    }
+
+    origin = request.headers.get("origin")
+    if origin is not None:
+        normalized_origin = origin.strip().rstrip("/").lower()
+        if not normalized_origin or normalized_origin not in allowed_origins:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Request origin is not allowed.",
+            )
+        return
+
+    referer = request.headers.get("referer")
+    if referer is not None:
+        parsed = urlsplit(referer.strip())
+
+        if (
+            parsed.scheme.lower() not in {"http", "https"}
+            or not parsed.hostname
+            or parsed.username is not None
+            or parsed.password is not None
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Request referer is invalid.",
+            )
+
+        referer_origin = f"{parsed.scheme.lower()}://{parsed.netloc.lower()}"
+        if referer_origin not in allowed_origins:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Request referer is not allowed.",
+            )
+        return
+
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail="Origin or Referer header is required.",
+    )
+
+
+def rate_limit_auth(action: str) -> Callable[[Request], None]:
+    """Create a per-IP sliding-window rate-limiter dependency for auth routes."""
+
+    def _check_rate_limit(request: Request) -> None:
+        settings = get_settings()
+        client_ip = request.client.host if request.client else "unknown"
+        key = f"{action}:{client_ip}"
+        allowed, retry_after = auth_rate_limiter.check(
+            key=key,
+            max_attempts=settings.AUTH_RATE_LIMIT_MAX_ATTEMPTS,
+            window_seconds=settings.AUTH_RATE_LIMIT_WINDOW_SECONDS,
+        )
+        if not allowed:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="Too many authentication attempts. Please try again later.",
+                headers={"Retry-After": str(retry_after)},
+            )
+
+    return _check_rate_limit
+
+
+def get_current_session_and_user(
+    request: Request,
+    db: Annotated[Session, Depends(get_db)],
+) -> tuple[UserSession, User]:
+    """Authenticate the caller from the HttpOnly session cookie."""
+    settings = get_settings()
+    raw_token = request.cookies.get(settings.SESSION_COOKIE_NAME)
+    if not raw_token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication required.",
+        )
+
+    resolved = get_active_session_and_user(db, raw_token)
+    if resolved is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Session is invalid or has expired.",
+        )
+
+    return resolved
+
+
+def get_current_user(
+    session_and_user: Annotated[
+        tuple[UserSession, User], Depends(get_current_session_and_user)
+    ],
+) -> User:
+    """Return the authenticated User model."""
+    return session_and_user[1]
+
+
+def verify_csrf_and_origin(
+    request: Request,
+    session_and_user: Annotated[
+        tuple[UserSession, User], Depends(get_current_session_and_user)
+    ],
+) -> tuple[UserSession, User]:
+    """Enforce Origin validation and session-bound X-CSRF-Token verification."""
+    verify_origin(request)
+    session, _ = session_and_user
+    provided_csrf = request.headers.get("x-csrf-token")
+    if not provided_csrf or not constant_time_equals(session.csrf_token, provided_csrf):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="CSRF validation failed.",
+        )
+    return session_and_user
