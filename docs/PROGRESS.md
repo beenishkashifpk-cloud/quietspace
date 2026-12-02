@@ -1,6 +1,6 @@
 # QuietSpace — Project Progress
 
-**Last Updated:** 2 December 2026 (21:05 PKT)  
+**Last Updated:** 2 December 2026 (21:05 PKT)
 **Project Status:** Slices 0, 1, and 2 (Foundation, Authentication & Security, Task Management) implemented and verified.
 
 ## 1. Project Overview
