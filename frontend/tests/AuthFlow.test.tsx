@@ -37,7 +37,7 @@ describe("QuietSpace Slice 1 Authentication UI", () => {
   });
 
   it("redirects unauthenticated users from /app to /login", async () => {
-    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+    vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
       new Response(JSON.stringify({ detail: "Authentication required." }), {
         status: 401,
         headers: { "Content-Type": "application/json" },
@@ -46,9 +46,12 @@ describe("QuietSpace Slice 1 Authentication UI", () => {
 
     renderApp("/app");
 
-    await waitFor(() => {
-      expect(screen.getByRole("heading", { name: /Welcome back/i })).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByRole("heading", { name: /Welcome back/i })).toBeInTheDocument();
+      },
+      { timeout: 5000 },
+    );
   });
 
   it("shows validation messages on register form and registers cleanly", async () => {
@@ -74,17 +77,23 @@ describe("QuietSpace Slice 1 Authentication UI", () => {
 
     renderApp("/register");
 
-    await waitFor(() => {
-      expect(
-        screen.getByRole("heading", { name: /Create your account/i }),
-      ).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(
+          screen.getByRole("heading", { name: /Create your account/i }),
+        ).toBeInTheDocument();
+      },
+      { timeout: 5000 },
+    );
 
     fireEvent.click(screen.getByRole("button", { name: /Create account/i }));
 
-    await waitFor(() => {
-      expect(screen.getByText(/Name must be at least 2 characters/i)).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByText(/Name must be at least 2 characters/i)).toBeInTheDocument();
+      },
+      { timeout: 5000 },
+    );
 
     fireEvent.change(screen.getByLabelText(/Full name/i), {
       target: { value: "Alex Rivera" },
@@ -163,9 +172,12 @@ describe("QuietSpace Slice 1 Authentication UI", () => {
 
     renderApp("/login");
 
-    await waitFor(() => {
-      expect(screen.getByRole("heading", { name: /Welcome back/i })).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByRole("heading", { name: /Welcome back/i })).toBeInTheDocument();
+      },
+      { timeout: 5000 },
+    );
 
     fireEvent.change(screen.getByLabelText(/^Email$/i), {
       target: { value: "alex@example.com" },

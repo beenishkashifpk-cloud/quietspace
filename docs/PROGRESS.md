@@ -1,7 +1,7 @@
 # QuietSpace — Project Progress
 
-**Last Updated:** 2 December 2026 (19:00 PKT)  
-**Project Status:** Slice 0 (Foundation) and Slice 1 (Authentication & Security Hardening) completed and verified.
+**Last Updated:** 2 December 2026 (21:05 PKT)  
+**Project Status:** Slices 0, 1, and 2 (Foundation, Authentication & Security, Task Management) implemented and verified.
 
 ## 1. Project Overview
 
@@ -11,57 +11,48 @@ The project is being developed incrementally using vertical slices. Each slice i
 
 ## 2. Current Repository & Database Snapshot
 
-- **Git Branch:** `main` (base commit `744e5a5 Initial commit`)
-- **Working Tree:** Slice 0 and Slice 1 files are currently uncommitted in the local workspace (`M .gitignore`, `M README.md`, plus untracked `.env.example`, `CONTRIBUTING.md`, `backend/`, `docs/`, `frontend/`). `.env`, `backend/.venv/`, `frontend/node_modules/`, and `frontend/dist/` remain git-ignored.
-- **Current Database Migration Revision:** `59c299cbdf1a (head)` — `create users and sessions tables`
-- **Alembic Schema Verification (`alembic check`):** `No new upgrade operations detected.`
+- **Git Branch:** `main`
+- **Latest Committed Checkpoint:** `1acc6b8` (`feat: implement secure task management API`)
+- **Uncommitted Local Changes:** Slice 2 Step 3 frontend Task Management implementation, `vite.config.ts` test stability tuning, frontend tests, and updated docs (`DATABASE.md`, `API.md`, `TESTING.md`, `PROGRESS.md`).
+- **Current Database Migration Revision:** `4768e1a1f513 (head)` — `create tasks table` (preceded by `59c299cbdf1a`)
 
 ## 3. Completed Work & Files
 
 ### Slice 0 — Project Foundation
-**Status:** Completed and verified.
-- Monorepo setup (`frontend/`, `backend/`, `docs/`), `.gitignore`, `.env.example`, `README.md`, `CONTRIBUTING.md`, `docs/PRD.md`, `docs/TESTING.md`.
-- FastAPI application (`backend/app/main.py`, `core/config.py`, `db/base.py`, `db/session.py`, `api/v1/health.py`, `api/v1/router.py`).
-- Alembic configuration (`backend/alembic.ini`, `backend/migrations/env.py`, `script.py.mako`).
-- React + TypeScript + Vite + Tailwind CSS foundation (`frontend/src/App.tsx`, `main.tsx`, `index.css`, `services/healthService.ts`, `types/health.ts`).
+**Status:** Completed and verified (`62054a0`).
 
 ### Slice 1 — Authentication, Security & Outage Handling
-**Status:** Completed, hardened, and verified.
-- **Backend:** `models/user.py`, `models/session.py`, `migrations/versions/59c299cbdf1a_create_users_and_sessions_tables.py`, `core/security.py` (Argon2id + SHA-256 session tokens), `core/rate_limit.py` (single-process sliding-window rate limiter), `schemas/auth.py` (`extra="forbid"`), `services/auth_service.py`, `api/deps.py` (strict `verify_origin`, `verify_csrf_and_origin`, `get_current_session_and_user`, `rate_limit_auth`), `api/v1/auth.py`.
-- **Frontend:** `types/auth.ts`, `schemas/authSchemas.ts`, `services/apiClient.ts`, `services/authService.ts`, `context/AuthContext.tsx` (distinguishes HTTP `401` from network/`5xx` failures), `components/common/AuthErrorState.tsx`, `components/layout/ProtectedRoute.tsx`, `components/layout/GuestOnlyRoute.tsx`, `pages/LoginPage.tsx`, `pages/RegisterPage.tsx`, `pages/AccountShellPage.tsx`.
-- **Docs:** `docs/DATABASE.md`, `docs/API.md`, `docs/SECURITY.md`, `docs/TESTING.md`, `docs/PROGRESS.md`.
-- **Tests:** `backend/tests/test_health.py`, `test_db_integration.py`, `test_auth_security.py`, `test_auth_integration.py`; `frontend/tests/App.test.tsx`, `AuthFlow.test.tsx`.
+**Status:** Completed, hardened, and verified (`62054a0`).
 
-#### Slice 1 Security Hardening Applied
-- `verify_origin()` rejects requests with both `Origin` and `Referer` missing (`403 Forbidden`), never auto-trusts arbitrary `Host` headers, validates `Referer` syntax (rejecting userinfo URLs), and matches normalized origins strictly against `CORS_ORIGINS`.
-- `AuthContext.tsx`, `ProtectedRoute.tsx`, and `GuestOnlyRoute.tsx` treat only HTTP `401` as unauthenticated and render `AuthErrorState` with a **Retry** button on network or `5xx` errors instead of redirecting silently to `/login`.
+### Slice 2 — Task Management
+**Status:** Completed and verified (Step 1 & Step 2 committed at `1acc6b8`; Step 3 frontend ready for review).
+- **Step 1 (Database):** `backend/app/models/task.py`, `User.tasks` relationship, migration `4768e1a1f513_create_tasks_table.py` with `uq_tasks_id_user_id` composite unique constraint and check/index constraints.
+- **Step 2 (Backend API):** `backend/app/schemas/task.py`, `services/task_service.py`, `api/v1/tasks.py`, `test_tasks_unit.py`, `test_tasks_integration.py` (ownership isolation, server-managed `completed_at`, LIKE-escaped search, logical priority sort, secondary `id` pagination sort).
+- **Step 3 (Frontend UI):** `services/apiClient.ts` (`204 No Content` handling), `types/task.ts`, `utils/dateTime.ts` (browser-local ↔ UTC ISO conversion), `schemas/taskSchemas.ts`, `services/taskService.ts`, `hooks/useTasks.ts` (`retryAuth` on `401`), `components/layout/AppLayout.tsx`, `components/tasks/{TaskFiltersBar,TaskList,TaskFormModal,DeleteTaskDialog}.tsx`, `pages/TasksPage.tsx`, `AccountShellPage.tsx`, `App.tsx`, `tests/dateTime.test.ts`, `tests/TasksPage.test.tsx`.
 
-## 4. Latest Verified Test Results (2 December 2026)
+## 4. Latest Verified Test Results
 
 | Check | Command | Result |
 | :--- | :--- | :--- |
-| Alembic revision | `.\.venv\Scripts\alembic.exe current` | `59c299cbdf1a (head)` |
-| Alembic schema diff | `.\.venv\Scripts\alembic.exe check` | `No new upgrade operations detected.` |
-| Backend full suite (unit + PostgreSQL integration) | `.\.venv\Scripts\pytest.exe -v` | **14 passed** (in 38.65s; 1 non-fatal Starlette `httpx2` warning) |
-| Backend linter | `.\.venv\Scripts\ruff.exe check .` | **All checks passed!** |
-| Frontend tests (Vitest + RTL) | `npm.cmd run test` | **9 passed** across 2 files (`App.test.tsx`: 3, `AuthFlow.test.tsx`: 6) |
-| Frontend TypeScript | `npm.cmd run typecheck` | **Passed** (`tsc --noEmit` exit `0`) |
-| Frontend production build | `npm.cmd run build` | **Passed** (195 modules, built `dist/` in 34.12s; non-fatal Zod `@__PURE__` Rollup comment notes) |
+| Backend full suite (verified in Step 2 at `1acc6b8`; untouched in Step 3) | `.\.venv\Scripts\pytest.exe -v` | **23 passed** (2 non-fatal Starlette deprecation warnings) |
+| Backend linter (verified in Step 2 at `1acc6b8`; untouched in Step 3) | `.\.venv\Scripts\ruff.exe check .` | **All checks passed!** |
+| Frontend tests (Vitest + RTL, verified after final Step 3 edit) | `npm.cmd run test` | **20 passed** across 4 files (`TasksPage`: 6, `AuthFlow`: 6, `App`: 3, `dateTime`: 5) |
+| Frontend TypeScript (verified after final Step 3 edit) | `npm.cmd run typecheck` | **Passed** (`tsc --noEmit` exit `0`) |
+| Frontend production build (verified after final Step 3 edit) | `npm.cmd run build` | **Passed** (`vite build` 205 modules, built `dist/` in 1m 18s) |
 
 ## 5. Known Limitations (MVP Scope)
 
-- Authentication rate limiting (`SlidingWindowRateLimiter`) is in-memory and intended only for a single-process MVP server (resets on restart, not shared across multiple workers).
+- Authentication rate limiting (`SlidingWindowRateLimiter`) is in-memory and intended only for a single-process MVP server.
 - Email verification and password-reset emails are deferred (no SMTP provider configured).
-- Automated cleanup of expired/revoked `sessions` rows is not yet implemented.
+- Expired/revoked `sessions` cleanup is not yet implemented.
 - End-to-end Playwright browser tests are scheduled for Slice 9.
 
 ## 6. Pending Development Tasks
 
-1. **Slice 2:** Task management — CRUD, priorities, statuses, due dates, search/filter/sort, and ownership isolation.
-2. **Slice 3:** Focus timer — start, pause, resume, stop, complete, and browser-refresh recovery.
-3. **Slice 4:** Distraction tracking — categorized interruptions linked to focus sessions.
-4. **Slice 5:** Goals management — daily/weekly/monthly goals backed by real database activity.
-5. **Slice 6:** Focus Intelligence Engine & User Dashboard — 12 real-data metrics and charts.
-6. **Slice 7:** Weekly productivity reports & Calendar views.
-7. **Slice 8:** User profile, timezone settings & password-confirmed account deletion.
-8. **Slice 9:** Public landing page, SEO, Playwright E2E tests, final security review, and deployment.
+1. **Slice 3:** Focus timer — start, pause, resume, stop, complete, and browser-refresh recovery.
+2. **Slice 4:** Distraction tracking — categorized interruptions linked to focus sessions.
+3. **Slice 5:** Goals management — daily/weekly/monthly goals backed by real database activity.
+4. **Slice 6:** Focus Intelligence Engine & User Dashboard — 12 real-data metrics and charts.
+5. **Slice 7:** Weekly productivity reports & Calendar views.
+6. **Slice 8:** User profile, timezone settings & password-confirmed account deletion.
+7. **Slice 9:** Public landing page, SEO, Playwright E2E tests, final security review, and deployment.

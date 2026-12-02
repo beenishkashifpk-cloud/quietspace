@@ -1,7 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { AppLayout } from "../components/layout/AppLayout";
 import { useAuth } from "../context/AuthContext";
 import {
   changePasswordSchema,
@@ -10,9 +11,7 @@ import {
 import { ApiError } from "../services/apiClient";
 
 export function AccountShellPage() {
-  const { user, logout, changePassword } = useAuth();
-  const navigate = useNavigate();
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const { user, changePassword } = useAuth();
   const [passwordStatus, setPasswordStatus] = useState<{
     type: "success" | "error";
     message: string;
@@ -26,16 +25,6 @@ export function AccountShellPage() {
   } = useForm<ChangePasswordFormValues>({
     resolver: zodResolver(changePasswordSchema),
   });
-
-  const handleLogout = async () => {
-    setIsLoggingOut(true);
-    try {
-      await logout();
-      navigate("/login", { replace: true });
-    } finally {
-      setIsLoggingOut(false);
-    }
-  };
 
   const onChangePassword = async (values: ChangePasswordFormValues) => {
     setPasswordStatus(null);
@@ -61,47 +50,27 @@ export function AccountShellPage() {
   };
 
   return (
-    <div className="min-h-screen bg-canvas text-ink-primary">
-      <header className="border-b border-black/10 bg-surface">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-2.5">
-            <span
-              aria-hidden="true"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-sm font-semibold text-white"
-            >
-              Q
+    <AppLayout>
+      <div className="space-y-6">
+        <section className="rounded-2xl border border-black/10 bg-surface p-6 shadow-sm sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="rounded-full bg-canvas px-3 py-1 text-xs font-medium text-accent">
+              Authenticated Session · Workspace
             </span>
-            <span className="text-lg font-semibold tracking-tight">QuietSpace</span>
-          </div>
-
-          <div className="flex items-center gap-4">
-            <span className="hidden text-sm text-ink-secondary sm:inline">
-              {user?.email}
-            </span>
-            <button
-              type="button"
-              onClick={() => void handleLogout()}
-              disabled={isLoggingOut}
-              className="rounded-lg border border-black/15 bg-surface px-3.5 py-2 text-sm font-medium text-ink-primary transition hover:bg-canvas focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 disabled:opacity-60"
+            <Link
+              to="/tasks"
+              className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white transition hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2"
             >
-              {isLoggingOut ? "Signing out..." : "Sign out"}
-            </button>
+              Go to Tasks
+            </Link>
           </div>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-4xl space-y-6 px-6 py-10">
-        <section className="rounded-2xl border border-black/10 bg-surface p-8 shadow-sm">
-          <span className="rounded-full bg-canvas px-3 py-1 text-xs font-medium text-accent">
-            Authenticated Session · Slice 1
-          </span>
           <h1 className="mt-4 text-2xl font-semibold tracking-tight">
             Signed in as {user?.name}
           </h1>
           <p className="mt-2 text-sm text-ink-secondary">
             Your session is managed by PostgreSQL via an HttpOnly cookie with CSRF
-            protection. Productivity modules (Tasks, Focus Timer, Goals, and Analytics)
-            will be added in upcoming slices.
+            protection. Manage your tasks in the Tasks workspace while additional
+            productivity modules are added in upcoming slices.
           </p>
 
           <dl className="mt-6 grid gap-4 rounded-xl border border-black/10 bg-canvas p-5 sm:grid-cols-3">
@@ -122,7 +91,7 @@ export function AccountShellPage() {
           </dl>
         </section>
 
-        <section className="rounded-2xl border border-black/10 bg-surface p-8 shadow-sm">
+        <section className="rounded-2xl border border-black/10 bg-surface p-6 shadow-sm sm:p-8">
           <h2 className="text-lg font-semibold tracking-tight">Change Password</h2>
           <p className="mt-1 text-sm text-ink-secondary">
             Updating your password revokes all older sessions and rotates your current
@@ -210,7 +179,7 @@ export function AccountShellPage() {
             </button>
           </form>
         </section>
-      </main>
-    </div>
+      </div>
+    </AppLayout>
   );
 }

@@ -6,6 +6,7 @@ import { AuthProvider, useAuth } from "./context/AuthContext";
 import { AccountShellPage } from "./pages/AccountShellPage";
 import { LoginPage } from "./pages/LoginPage";
 import { RegisterPage } from "./pages/RegisterPage";
+import { TasksPage } from "./pages/TasksPage";
 import { fetchHealth, HealthCheckError } from "./services/healthService";
 
 function FoundationStatusPage() {
@@ -35,12 +36,20 @@ function FoundationStatusPage() {
 
           <nav aria-label="Primary" className="flex items-center gap-3">
             {isAuthenticated ? (
-              <Link
-                to="/app"
-                className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white transition hover:bg-accent-hover"
-              >
-                Open Workspace ({user?.name})
-              </Link>
+              <>
+                <Link
+                  to="/tasks"
+                  className="rounded-lg px-3.5 py-2 text-sm font-medium text-ink-primary transition hover:bg-canvas"
+                >
+                  Tasks
+                </Link>
+                <Link
+                  to="/app"
+                  className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white transition hover:bg-accent-hover"
+                >
+                  Open Workspace ({user?.name})
+                </Link>
+              </>
             ) : (
               <>
                 <Link
@@ -157,6 +166,14 @@ export function App() {
             element={
               <ProtectedRoute>
                 <AccountShellPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/tasks"
+            element={
+              <ProtectedRoute>
+                <TasksPage />
               </ProtectedRoute>
             }
           />

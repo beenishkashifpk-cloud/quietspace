@@ -16,7 +16,7 @@ cd backend
 ```
 
 ### PostgreSQL Integration Tests Only
-Covers real DB health (`SELECT 1`), registration, login/session rotation, logout/expiry revocation, strict `Origin`/`Referer` + CSRF enforcement, password change session revocation, and rate limiting:
+Covers real DB health (`SELECT 1`), Slice 1 auth/security (`register`, `login`/session rotation, `logout`/expiry revocation, strict `Origin`/`Referer` + CSRF, password change, rate limiting), and Slice 2 task CRUD, completion lifecycle, filtering/search/pagination, and IDOR ownership isolation:
 ```powershell
 cd backend
 .\.venv\Scripts\pytest.exe -m integration -v
@@ -31,7 +31,10 @@ cd backend
 ## Frontend Tests & Type Checks (`frontend/`)
 
 ### Vitest + React Testing Library
-Covers Slice 0 health states and Slice 1 registration, login, logout CSRF header, route protection, and network/server outage error handling with retry:
+Covers:
+- Slice 0 health states (`App.test.tsx`)
+- Slice 1 registration, login, logout CSRF header, route protection, and network/server outage handling (`AuthFlow.test.tsx`)
+- Slice 2 datetime UTC/local utilities (`dateTime.test.ts`) and task CRUD, filters, sort, pagination, delete confirmation, and `401` session expiry recovery (`TasksPage.test.tsx`)
 ```powershell
 cd frontend
 npm.cmd run test
