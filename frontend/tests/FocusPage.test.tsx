@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import type { FocusSession } from "../src/types/focus";
@@ -249,14 +249,15 @@ describe("QuietSpace Slice 3 FocusPage Timer & Recovery", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+    const timerRegion = screen.getByRole("region", { name: "Active focus timer" });
     await waitFor(() => {
-      expect(screen.getByText("Paused")).toBeInTheDocument();
+      expect(within(timerRegion).getByText("Paused")).toBeInTheDocument();
       expect(screen.getByTestId("timer-countdown")).toHaveTextContent("19:40");
     });
 
     fireEvent.click(screen.getByRole("button", { name: "Resume" }));
     await waitFor(() => {
-      expect(screen.getByText("Active")).toBeInTheDocument();
+      expect(within(timerRegion).getByText("Active")).toBeInTheDocument();
     });
 
     fireEvent.click(screen.getByRole("button", { name: "Stop" }));
@@ -512,5 +513,213 @@ describe("QuietSpace Slice 3 FocusPage Timer & Recovery", () => {
       { timeout: 5000 },
     );
     expect(authCalls).toBeGreaterThanOrEqual(2);
+  });
+
+  it("renders session history, applies filters and pagination, and only allows deleting finalized sessions", async () => {
+    const requestedUrls: string[] = [];
+    const completedSession = makeSession({
+      id: "hist-1111-1111-1111-111111111111",
+      task_title: "Write thesis abstract",
+      session_type: "focus",
+      status: "completed",
+      planned_duration: 1500,
+      actual_duration: 1500,
+      ended_at: "2026-12-03T10:25:00Z",
+    });
+    const activeHistoryRow = makeSession({
+      id: "hist-2222-2222-2222-222222222222",
+      task_id: null,
+      task_title: null,
+      session_type: "short_break",
+      status: "active",
+      planned_duration: 300,
+      actual_duration: 0,
+      remaining_seconds: 180,
+      ended_at: null,
+    });
+
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = String(input);
+      requestedUrls.push(url);
+      if (url.includes("/api/v1/auth/me")) {
+        return new Response(
+          JSON.stringify({ user: sampleUser, csrf_token: "csrf-history-1" }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      if (url.includes("/api/v1/focus/active")) {
+        return new Response(JSON.stringify(null), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      if (url.includes("/api/v1/tasks")) {
+        return new Response(
+          JSON.stringify({ items: [], total: 0, page: 1, page_size: 50, total_pages: 1 }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      if (url.includes("/api/v1/focus/sessions")) {
+        return new Response(
+          JSON.stringify({
+            items: [completedSession, activeHistoryRow],
+            total: 12,
+            page: url.includes("page=2") ? 2 : 1,
+            page_size: 10,
+            total_pages: 2,
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      return new Response(JSON.stringify({}), { status: 404 });
+    });
+
+    renderApp("/focus");
+
+    await waitFor(
+      () => {
+        expect(screen.getByText("Write thesis abstract")).toBeInTheDocument();
+        expect(screen.getByText("Unlinked session")).toBeInTheDocument();
+      },
+      { timeout: 5000 },
+    );
+
+    // Finalized row has a Delete button; active row does not
+    expect(
+      screen.getByRole("button", { name: "Delete session Write thesis abstract" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Delete session short_break" }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Filter by session type"), {
+      target: { value: "focus" },
+    });
+    fireEvent.change(screen.getByLabelText("Filter by session status"), {
+      target: { value: "completed" },
+    });
+
+    await waitFor(() => {
+      expect(
+        requestedUrls.some(
+          (url) =>
+            url.includes("/api/v1/focus/sessions") &&
+            url.includes("session_type=focus") &&
+            url.includes("status=completed"),
+        ),
+      ).toBe(true);
+    });
+
+    const nextButton = screen.getByRole("button", { name: "Next" });
+    await waitFor(() => {
+      expect(nextButton).toBeEnabled();
+    });
+
+    fireEvent.click(nextButton);
+    await waitFor(() => {
+      expect(
+        requestedUrls.some(
+          (url) => url.includes("/api/v1/focus/sessions") && url.includes("page=2"),
+        ),
+      ).toBe(true);
+    });
+  });
+
+  it("deletes a finalized session with 204 confirmation and handles history error recovery", async () => {
+    const deletableSession = makeSession({
+      id: "hist-3333-3333-3333-333333333333",
+      task_title: "Complete Sprint Review",
+      status: "stopped",
+      planned_duration: 1500,
+      actual_duration: 600,
+      ended_at: "2026-12-03T11:10:00Z",
+    });
+
+    let historyAttempts = 0;
+    let deleted = false;
+    let deleteCsrfHeader: string | null = null;
+
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (url.includes("/api/v1/auth/me")) {
+        return new Response(
+          JSON.stringify({ user: sampleUser, csrf_token: "csrf-delete-1" }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      if (url.includes("/api/v1/focus/active")) {
+        return new Response(JSON.stringify(null), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      if (url.includes("/api/v1/tasks")) {
+        return new Response(
+          JSON.stringify({ items: [], total: 0, page: 1, page_size: 50, total_pages: 1 }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      if (
+        url.includes(`/api/v1/focus/sessions/${deletableSession.id}`) &&
+        init?.method === "DELETE"
+      ) {
+        deleteCsrfHeader = new Headers(init.headers).get("X-CSRF-Token");
+        deleted = true;
+        return new Response(null, { status: 204 });
+      }
+      if (url.includes("/api/v1/focus/sessions")) {
+        historyAttempts += 1;
+        if (historyAttempts === 1) {
+          return new Response(JSON.stringify({ detail: "Temporary database error" }), {
+            status: 500,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+        return new Response(
+          JSON.stringify({
+            items: deleted ? [] : [deletableSession],
+            total: deleted ? 0 : 1,
+            page: 1,
+            page_size: 10,
+            total_pages: deleted ? 0 : 1,
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      return new Response(JSON.stringify({}), { status: 404 });
+    });
+
+    renderApp("/focus");
+
+    await waitFor(
+      () => {
+        expect(screen.getByText("Temporary database error")).toBeInTheDocument();
+      },
+      { timeout: 5000 },
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Retry History" }));
+
+    await waitFor(() => {
+      expect(screen.getByText("Complete Sprint Review")).toBeInTheDocument();
+    });
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Delete session Complete Sprint Review" }),
+    );
+    const dialog = screen.getByRole("dialog", { name: "Delete focus session?" });
+    expect(dialog).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Delete session" }));
+
+    await waitFor(() => {
+      expect(
+        screen.getByText("Focus session removed from history."),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText("No focus sessions recorded yet."),
+      ).toBeInTheDocument();
+    });
+    expect(deleteCsrfHeader).toBe("csrf-delete-1");
   });
 });

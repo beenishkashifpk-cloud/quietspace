@@ -42,7 +42,7 @@
 - **Acceptance Criteria:** Timer never drifts under tab throttling and stays synchronized with backend timestamps.
 
 ### Chunk 3 — Slice 3 Frontend C: Focus History, Filters, Pagination & Delete Dialog
-- **Status:** Pending
+- **Status:** Completed
 - **Objectives:** Build `FocusHistoryList.tsx` and `DeleteSessionDialog.tsx` with session-type/status filters, pagination, local timestamps, loading/empty/error states, and `204` delete confirmation; finalize Slice 3 docs.
 - **Dependencies:** Chunk 2
 - **Files:** `frontend/src/components/focus/FocusHistoryList.tsx`, `DeleteSessionDialog.tsx`, `pages/FocusPage.tsx`, `tests/FocusPage.test.tsx`, `docs/PROGRESS.md`, `docs/TESTING.md`.

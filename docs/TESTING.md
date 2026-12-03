@@ -32,7 +32,7 @@ cd backend
 ## Frontend Tests & Type Checks (`frontend/`)
 
 ### Vitest + React Testing Library
-Covers Slice 0 health states (`App.test.tsx`), Slice 1 auth & outage handling (`AuthFlow.test.tsx`), and Slice 2 datetime utilities & task UI (`dateTime.test.ts`, `TasksPage.test.tsx`):
+Covers Slice 0 health states (`App.test.tsx`), Slice 1 auth & outage handling (`AuthFlow.test.tsx`), Slice 2 datetime utilities & task UI (`dateTime.test.ts`, `TasksPage.test.tsx`), and Slice 3 focus timer sync, recovery, filtering & deletion (`focusTime.test.ts`, `FocusPage.test.tsx`):
 ```powershell
 cd frontend
 npm.cmd run test

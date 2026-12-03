@@ -1,10 +1,17 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { DeleteSessionDialog } from "../components/focus/DeleteSessionDialog";
+import {
+  FocusHistoryList,
+  type FocusHistoryFilterState,
+} from "../components/focus/FocusHistoryList";
 import { FocusTimerCard, extractFocusErrorMessage } from "../components/focus/FocusTimerCard";
 import { AppLayout } from "../components/layout/AppLayout";
 import { useAuth } from "../context/AuthContext";
 import {
   useActiveFocusQuery,
   useCompleteFocusMutation,
+  useDeleteFocusMutation,
+  useFocusHistoryQuery,
   usePauseFocusMutation,
   useResumeFocusMutation,
   useStartFocusMutation,
@@ -12,7 +19,14 @@ import {
 } from "../hooks/useFocus";
 import { useTasksQuery } from "../hooks/useTasks";
 import { ApiError } from "../services/apiClient";
-import type { FocusSession, FocusSessionStartPayload } from "../types/focus";
+import type { FocusSession, FocusSessionListParams, FocusSessionStartPayload } from "../types/focus";
+
+const DEFAULT_HISTORY_FILTERS: FocusHistoryFilterState = {
+  status: "all",
+  sessionType: "all",
+};
+
+const HISTORY_PAGE_SIZE = 10;
 
 export function FocusPage() {
   const { user } = useAuth();
@@ -20,8 +34,24 @@ export function FocusPage() {
   const [lastCompletedSession, setLastCompletedSession] = useState<FocusSession | null>(
     null,
   );
+  const [historyFilters, setHistoryFilters] = useState<FocusHistoryFilterState>(
+    DEFAULT_HISTORY_FILTERS,
+  );
+  const [historyPage, setHistoryPage] = useState(1);
+  const [deletingSession, setDeletingSession] = useState<FocusSession | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [historyFeedback, setHistoryFeedback] = useState<string | null>(null);
+
+  const historyParams: FocusSessionListParams = {
+    status: historyFilters.status === "all" ? undefined : historyFilters.status,
+    session_type:
+      historyFilters.sessionType === "all" ? undefined : historyFilters.sessionType,
+    page: historyPage,
+    page_size: HISTORY_PAGE_SIZE,
+  };
 
   const activeFocusQuery = useActiveFocusQuery();
+  const historyQuery = useFocusHistoryQuery(historyParams);
   const tasksQuery = useTasksQuery({
     page_size: 50,
     sort_by: "updated_at",
@@ -33,6 +63,15 @@ export function FocusPage() {
   const resumeMutation = useResumeFocusMutation();
   const stopMutation = useStopFocusMutation();
   const completeMutation = useCompleteFocusMutation();
+  const deleteMutation = useDeleteFocusMutation();
+
+  const totalHistoryPages = historyQuery.data?.total_pages ?? 0;
+
+  useEffect(() => {
+    if (totalHistoryPages > 0 && historyPage > totalHistoryPages) {
+      setHistoryPage(totalHistoryPages);
+    }
+  }, [totalHistoryPages, historyPage]);
 
   const handleStart = useCallback(
     async (payload: FocusSessionStartPayload) => {
@@ -42,7 +81,6 @@ export function FocusPage() {
         await startMutation.mutateAsync(payload);
       } catch (err) {
         setActionError(extractFocusErrorMessage(err, "Unable to start focus session."));
-        // Refresh active query on 409 so any existing active session recovers cleanly
         if (err instanceof ApiError && err.statusCode === 409) {
           await activeFocusQuery.refetch();
         }
@@ -105,6 +143,35 @@ export function FocusPage() {
     await activeFocusQuery.refetch();
   }, [activeFocusQuery]);
 
+  const handleHistoryFilterChange = (patch: Partial<FocusHistoryFilterState>) => {
+    setHistoryFilters((prev) => ({ ...prev, ...patch }));
+    setHistoryPage(1);
+    setHistoryFeedback(null);
+  };
+
+  const handleClearHistoryFilters = () => {
+    setHistoryFilters(DEFAULT_HISTORY_FILTERS);
+    setHistoryPage(1);
+    setHistoryFeedback(null);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deletingSession) {
+      return;
+    }
+    setDeleteError(null);
+    setHistoryFeedback(null);
+    try {
+      await deleteMutation.mutateAsync(deletingSession.id);
+      setDeletingSession(null);
+      setHistoryFeedback("Focus session removed from history.");
+    } catch (err) {
+      setDeleteError(
+        extractFocusErrorMessage(err, "Unable to delete focus session."),
+      );
+    }
+  };
+
   return (
     <AppLayout>
       <div className="space-y-6">
@@ -166,6 +233,56 @@ export function FocusPage() {
             onClearError={() => setActionError(null)}
           />
         )}
+
+        {historyFeedback ? (
+          <div
+            role="status"
+            className="rounded-lg border border-status-success/30 bg-status-success/10 px-4 py-3 text-sm text-status-success"
+          >
+            {historyFeedback}
+          </div>
+        ) : null}
+
+        <FocusHistoryList
+          sessions={historyQuery.data?.items ?? []}
+          total={historyQuery.data?.total ?? 0}
+          page={historyPage}
+          totalPages={totalHistoryPages}
+          filters={historyFilters}
+          isLoading={historyQuery.isLoading}
+          isFetching={historyQuery.isFetching}
+          isError={historyQuery.isError}
+          errorMessage={
+            historyQuery.error instanceof ApiError
+              ? historyQuery.error.message
+              : null
+          }
+          onFilterChange={handleHistoryFilterChange}
+          onClearFilters={handleClearHistoryFilters}
+          onRetry={() => {
+            void historyQuery.refetch();
+          }}
+          onDelete={(session) => {
+            setDeleteError(null);
+            setDeletingSession(session);
+          }}
+          onPageChange={setHistoryPage}
+        />
+
+        <DeleteSessionDialog
+          session={deletingSession}
+          isDeleting={deleteMutation.isPending}
+          errorMessage={deleteError}
+          onCancel={() => {
+            if (!deleteMutation.isPending) {
+              setDeletingSession(null);
+              setDeleteError(null);
+            }
+          }}
+          onConfirm={() => {
+            void handleConfirmDelete();
+          }}
+        />
       </div>
     </AppLayout>
   );
