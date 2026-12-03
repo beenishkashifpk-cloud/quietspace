@@ -58,7 +58,7 @@
 - **Acceptance Criteria:** Distractions persist in PostgreSQL strictly scoped by user ownership.
 
 ### Chunk 5 — Slice 4 Frontend: Distraction Logging UI & History
-- **Status:** Pending
+- **Status:** Completed
 - **Objectives:** Add distraction types, Zod schema, service, hooks, quick-log distraction panel on `/focus` (during/after sessions) and distraction history view/filter/delete (`/distractions` or integrated panel + nav).
 - **Dependencies:** Chunks 3 & 4
 - **Files:** `frontend/src/types/distraction.ts`, `schemas/distractionSchemas.ts`, `services/distractionService.ts`, `hooks/useDistractions.ts`, `components/focus/DistractionLogger.tsx`, `pages/DistractionsPage.tsx` (or `/focus` + `/distractions`), `AppLayout.tsx`, `App.tsx`, `tests/DistractionsPage.test.tsx`, docs.

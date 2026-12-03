@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { DeleteSessionDialog } from "../components/focus/DeleteSessionDialog";
+import { DistractionLogger } from "../components/focus/DistractionLogger";
 import {
   FocusHistoryList,
   type FocusHistoryFilterState,
@@ -233,6 +234,15 @@ export function FocusPage() {
             onClearError={() => setActionError(null)}
           />
         )}
+
+        <DistractionLogger
+          targetSession={
+            activeFocusQuery.data ??
+            lastCompletedSession ??
+            historyQuery.data?.items[0] ??
+            null
+          }
+        />
 
         {historyFeedback ? (
           <div

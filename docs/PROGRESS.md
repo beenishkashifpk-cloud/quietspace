@@ -1,7 +1,7 @@
 # QuietSpace — Project Progress
 
 **Last Updated:** 3 December 2026  
-**Project Status:** Slices 0–3 complete; Slice 4 Backend (Distraction Logging Model, Migration & API) complete and verified. Next: Chunk 5 (Distraction Frontend UI).
+**Project Status:** Slices 0–4 (Tasks, Focus Timer & Distraction Logging Backend + Frontend) complete and verified. Next: Slice 5 (Goals Management).
 
 ## 1. Repository & Database Snapshot
 
@@ -19,7 +19,8 @@
 - **Chunk 1 — Slice 3 Frontend A (`f2c70f2`):** `types/focus.ts`, `schemas/focusSchemas.ts`, `utils/focusTime.ts`, `services/focusService.ts`, `hooks/useFocus.ts`, `pages/FocusPage.tsx` shell, `AppLayout` Focus link, `/focus` protected route, `tests/focusTime.test.ts`.
 - **Chunk 2 — Slice 3 Frontend B (`ec1f2f5`):** `components/focus/FocusTimerCard.tsx` (Pomodoro/Break/Custom `1–240m`, optional task picker, Start/Pause/Resume/Stop confirmation/Complete, `visibilitychange` re-sync, idempotent `00:00` auto-complete, expired/paused recovery), `pages/FocusPage.tsx`, `tests/FocusPage.test.tsx`.
 - **Chunk 3 — Slice 3 Frontend C (`f6a93bd`):** `components/focus/FocusHistoryList.tsx` & `DeleteSessionDialog.tsx` (type/status filters, pagination, `204` confirmation dialog, finalized-only delete guard), `pages/FocusPage.tsx`, `tests/FocusPage.test.tsx`, `docs/TESTING.md`.
-- **Chunk 4 — Slice 4 Backend (Current):** `models/distraction.py`, Alembic migration `c4f20caf5078` (`distractions` with composite FK `fk_distractions_session_user ON DELETE CASCADE`), `schemas/distraction.py`, `services/distraction_service.py`, `api/v1/distractions.py`, `test_distractions_{unit,integration}.py`.
+- **Chunk 4 — Slice 4 Backend (`ffb9e98`):** `models/distraction.py`, Alembic migration `c4f20caf5078` (`distractions` with composite FK `fk_distractions_session_user ON DELETE CASCADE`), `schemas/distraction.py`, `services/distraction_service.py`, `api/v1/distractions.py`, `test_distractions_{unit,integration}.py`.
+- **Chunk 5 — Slice 4 Frontend (Current):** `types/distraction.ts`, `schemas/distractionSchemas.ts`, `services/distractionService.ts`, `hooks/useDistractions.ts`, `components/focus/DistractionLogger.tsx`, `pages/FocusPage.tsx`, `tests/Distractions.test.tsx`, `docs/TESTING.md`.
 
 ## 3. Latest Verified Test Results
 
@@ -28,10 +29,10 @@
 | Alembic schema check | `.\.venv\Scripts\alembic.exe check` | `No new upgrade operations detected.` (`c4f20caf5078`) |
 | Backend full suite | `.\.venv\Scripts\pytest.exe -v` | **40 passed** (2 non-fatal Starlette deprecation warnings) |
 | Backend linter | `.\.venv\Scripts\ruff.exe check .` | **All checks passed!** |
-| Frontend tests (Vitest) | `npm.cmd run test` | **35 passed** across 6 files |
+| Frontend tests (Vitest) | `npm.cmd run test` | **37 passed** across 7 files |
 | Frontend TypeScript | `npm.cmd run typecheck` | **Passed** (`tsc --noEmit` exit `0`) |
 | Frontend build | `npm.cmd run build` | **Passed** (`vite build` exit `0`) |
 
 ## 4. Next Up
 
-- **Chunk 5:** Slice 4 Frontend — Distraction quick-logging UI in `/focus`, category summary, history filters, delete confirmation, and Vitest tests.
+- **Chunk 6:** Slice 5 Backend — Goal ORM model (`goals`), Alembic migration, Pydantic schemas, timezone-aware activity-backed progress computation, `/api/v1/goals` REST API, and tests.
