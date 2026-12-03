@@ -38,3 +38,20 @@ All task endpoints require authentication (`401` if unauthenticated). `POST`, `P
 - `PATCH /api/v1/tasks/{task_id}` (`200` / `404`)
   - Partial update supporting clearing `description` or `due_date` via `null`. Server sets `completed_at` on `completed` and clears it on `pending`, `in_progress`, or `cancelled`.
 - `DELETE /api/v1/tasks/{task_id}` (`204 No Content` / `404`)
+
+## Focus Sessions (Slice 3)
+
+All focus endpoints require authentication (`401`). `POST` and `DELETE` require `X-CSRF-Token` and valid `Origin`/`Referer` (`403`). Server timestamps are the source of truth; `actual_duration` excludes paused seconds and is capped at `planned_duration`.
+
+- `POST /api/v1/focus/start` (`201` / `409` / `404`)
+  - Body: `{"session_type": "focus|short_break|long_break", "planned_duration": 60..14400 | null, "task_id": "<uuid> | null"}`.
+  - Uses user preferences (`preferred_focus_minutes * 60`, `preferred_break_minutes * 60`, or `900`s for `long_break`) when `planned_duration` is omitted. Rejects concurrent active/paused sessions (`409`) and unowned `task_id` (`404`).
+- `GET /api/v1/focus/active` (`200`)
+  - Returns the active/paused `FocusSessionPublic` (including `elapsed_seconds`, `remaining_seconds`, `is_expired`, `server_now`, `task_title`) or `null`.
+- `POST /api/v1/focus/{session_id}/pause` (`200` / `409` / `404`) — Transitions `active -> paused`.
+- `POST /api/v1/focus/{session_id}/resume` (`200` / `409` / `404`) — Transitions `paused -> active`, accumulating paused seconds.
+- `POST /api/v1/focus/{session_id}/stop` (`200` / `409` / `404`) — Finalizes `active|paused -> stopped`.
+- `POST /api/v1/focus/{session_id}/complete` (`200` / `409` / `404`) — Idempotently finalizes `active|paused -> completed` (`409` if already `stopped`).
+- `GET /api/v1/focus/sessions` (`200`) — Paginated history (`status`, `session_type`, `task_id`, `page`, `page_size`) sorted `started_at DESC, id ASC`.
+- `GET /api/v1/focus/sessions/{session_id}` (`200` / `404`)
+- `DELETE /api/v1/focus/sessions/{session_id}` (`204 No Content` / `409` / `404`) — Deletes `completed` or `stopped` sessions only (`409` for `active` or `paused`).

@@ -16,25 +16,23 @@ cd backend
 ```
 
 ### PostgreSQL Integration Tests Only
-Covers real DB health (`SELECT 1`), Slice 1 auth/security (`register`, `login`/session rotation, `logout`/expiry revocation, strict `Origin`/`Referer` + CSRF, password change, rate limiting), and Slice 2 task CRUD, completion lifecycle, filtering/search/pagination, and IDOR ownership isolation:
+Covers real DB health (`SELECT 1`), Slice 1 auth/security (`register`, `login`/session rotation, `logout`/expiry revocation, strict `Origin`/`Referer` + CSRF, password change, rate limiting), Slice 2 task CRUD/completion/filtering/IDOR isolation, and Slice 3 focus lifecycle, pause-time exclusion, duration capping, concurrent start/complete locks, refresh recovery, `DELETE` status restrictions, and task deletion `SET NULL` preservation:
 ```powershell
 cd backend
 .\.venv\Scripts\pytest.exe -m integration -v
 ```
 
-### Backend Linter (`ruff`)
+### Backend Linter & Migrations (`ruff`, `alembic`)
 ```powershell
 cd backend
 .\.venv\Scripts\ruff.exe check .
+.\.venv\Scripts\alembic.exe check
 ```
 
 ## Frontend Tests & Type Checks (`frontend/`)
 
 ### Vitest + React Testing Library
-Covers:
-- Slice 0 health states (`App.test.tsx`)
-- Slice 1 registration, login, logout CSRF header, route protection, and network/server outage handling (`AuthFlow.test.tsx`)
-- Slice 2 datetime UTC/local utilities (`dateTime.test.ts`) and task CRUD, filters, sort, pagination, delete confirmation, and `401` session expiry recovery (`TasksPage.test.tsx`)
+Covers Slice 0 health states (`App.test.tsx`), Slice 1 auth & outage handling (`AuthFlow.test.tsx`), and Slice 2 datetime utilities & task UI (`dateTime.test.ts`, `TasksPage.test.tsx`):
 ```powershell
 cd frontend
 npm.cmd run test

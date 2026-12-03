@@ -1,11 +1,13 @@
 # QuietSpace Database Design
 
-## Entity Relationship Diagram (Slices 1–2)
+## Entity Relationship Diagram (Slices 1–3)
 
 ```mermaid
 erDiagram
     users ||--o{ sessions : owns
     users ||--o{ tasks : owns
+    users ||--o{ focus_sessions : owns
+    tasks ||--o{ focus_sessions : "tracks focus for"
 
     users {
         uuid id PK
@@ -43,6 +45,22 @@ erDiagram
         timestamptz created_at
         timestamptz updated_at
     }
+
+    focus_sessions {
+        uuid id PK
+        uuid user_id FK
+        uuid task_id FK
+        varchar session_type
+        int planned_duration
+        int actual_duration
+        varchar status
+        timestamptz started_at
+        timestamptz paused_at
+        int total_paused_seconds
+        timestamptz ended_at
+        timestamptz created_at
+        timestamptz updated_at
+    }
 ```
 
 ## Applied Migrations
@@ -60,7 +78,17 @@ erDiagram
 - **Table:** `tasks`
 - **Key constraints & indexes:**
   - `tasks.user_id` foreign key to `users.id` with `ON DELETE CASCADE`
-  - Composite unique constraint `uq_tasks_id_user_id` (`(id, user_id)`) for future Slice 3 composite foreign keys
+  - Composite unique constraint `uq_tasks_id_user_id` (`(id, user_id)`)
   - `ck_tasks_priority_valid`: `priority IN ('low', 'medium', 'high', 'urgent')`
   - `ck_tasks_status_valid`: `status IN ('pending', 'in_progress', 'completed', 'cancelled')`
   - Indexes: `ix_tasks_user_id`, `ix_tasks_user_id_status`, `ix_tasks_user_id_due_date`, `ix_tasks_user_id_priority`
+
+### Slice 3 — `98539b47c9f3` (`create focus_sessions table`)
+- **Table:** `focus_sessions`
+- **Key constraints & indexes:**
+  - `focus_sessions.user_id` foreign key to `users.id` with `ON DELETE CASCADE`
+  - Composite foreign key `fk_focus_sessions_task_user` (`(task_id, user_id) -> tasks(id, user_id) ON DELETE SET NULL (task_id)`) ensuring cross-user task isolation while preserving focus history when a task is deleted
+  - Composite unique constraint `uq_focus_sessions_id_user_id` (`(id, user_id)`) for Slice 4 `distractions`
+  - Partial unique index `uq_focus_sessions_one_active_per_user` (`(user_id) WHERE status IN ('active', 'paused')`)
+  - Check constraints for `session_type`, `status`, `planned_duration` (`60..14400`), `actual_duration >= 0`, `total_paused_seconds >= 0`, and paused-timestamp invariant
+  - Indexes: `ix_focus_sessions_task_id`, `ix_focus_sessions_user_id`, `ix_focus_sessions_user_id_started_at`, `ix_focus_sessions_user_id_status`
