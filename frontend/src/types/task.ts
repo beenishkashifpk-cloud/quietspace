@@ -35,6 +35,8 @@ export interface TaskListParams {
   status?: TaskStatus;
   priority?: TaskPriority;
   overdue?: boolean;
+  due_from?: string;
+  due_to?: string;
   search?: string;
   sort_by?: TaskSortField;
   sort_order?: SortOrder;

@@ -62,6 +62,12 @@ export function AppLayout({ children }: AppLayoutProps) {
               <NavLink to="/analytics" className={navLinkClass}>
                 Analytics
               </NavLink>
+              <NavLink to="/calendar" className={navLinkClass}>
+                Calendar
+              </NavLink>
+              <NavLink to="/settings" className={navLinkClass}>
+                Settings
+              </NavLink>
             </nav>
           </div>
 

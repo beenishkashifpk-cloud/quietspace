@@ -98,7 +98,7 @@
 - **Acceptance Criteria:** Zero hardcoded/fake analytics; responsive Recharts charts; all tests pass.
 
 ### Chunk 10 — Slice 7: User Profile, Timezone Settings, Account Deletion & Calendar
-- **Status:** Pending
+- **Status:** Completed
 - **Objectives:** Implement backend `GET/PATCH/DELETE /api/v1/users/me` (name, email update with current-password check, IANA timezone, preferred focus/break minutes, password-confirmed hard account deletion inside DB transaction + cookie clearing) + frontend `/settings` (`SettingsPage.tsx` integrating change password + deletion confirmation) and clean `/calendar` (`CalendarPage.tsx` Daily/Weekly/Monthly due-date task view via `GET /tasks?due_from=...&due_to=...`).
 - **Dependencies:** Chunk 9
 - **Files:** `backend/app/schemas/user.py`, `services/user_service.py`, `api/v1/users.py`, `api/v1/router.py`, `tests/test_users_integration.py`, `frontend/src/pages/{SettingsPage,CalendarPage}.tsx`, `AppLayout.tsx`, `App.tsx`, `tests/{SettingsPage,CalendarPage}.test.tsx`, docs.

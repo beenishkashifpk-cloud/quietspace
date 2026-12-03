@@ -19,6 +19,12 @@ export function buildTaskQueryString(params: TaskListParams = {}): string {
   if (typeof params.overdue === "boolean") {
     query.set("overdue", String(params.overdue));
   }
+  if (params.due_from) {
+    query.set("due_from", params.due_from);
+  }
+  if (params.due_to) {
+    query.set("due_to", params.due_to);
+  }
   if (params.search && params.search.trim().length > 0) {
     query.set("search", params.search.trim());
   }

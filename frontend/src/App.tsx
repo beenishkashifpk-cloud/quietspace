@@ -5,11 +5,13 @@ import { ProtectedRoute } from "./components/layout/ProtectedRoute";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { AccountShellPage } from "./pages/AccountShellPage";
 import { AnalyticsPage } from "./pages/AnalyticsPage";
+import { CalendarPage } from "./pages/CalendarPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { FocusPage } from "./pages/FocusPage";
 import { GoalsPage } from "./pages/GoalsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { RegisterPage } from "./pages/RegisterPage";
+import { SettingsPage } from "./pages/SettingsPage";
 import { TasksPage } from "./pages/TasksPage";
 import { fetchHealth, HealthCheckError } from "./services/healthService";
 
@@ -210,6 +212,22 @@ export function App() {
             element={
               <ProtectedRoute>
                 <GoalsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/calendar"
+            element={
+              <ProtectedRoute>
+                <CalendarPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/settings"
+            element={
+              <ProtectedRoute>
+                <SettingsPage />
               </ProtectedRoute>
             }
           />

@@ -33,3 +33,16 @@ export interface ChangePasswordPayload {
 export interface MessageResponse {
   message: string;
 }
+
+export interface UpdateProfilePayload {
+  name?: string;
+  email?: string;
+  current_password?: string;
+  timezone?: string;
+  preferred_focus_minutes?: number;
+  preferred_break_minutes?: number;
+}
+
+export interface DeleteAccountPayload {
+  current_password: string;
+}

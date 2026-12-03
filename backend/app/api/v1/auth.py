@@ -58,7 +58,7 @@ def _set_auth_cookies(response: Response, issued: IssuedSession) -> None:
     )
 
 
-def _clear_auth_cookies(response: Response) -> None:
+def clear_auth_cookies(response: Response) -> None:
     """Expire both session and CSRF cookies on the client."""
     settings = get_settings()
     for cookie_name in (settings.SESSION_COOKIE_NAME, settings.CSRF_COOKIE_NAME):
@@ -126,7 +126,7 @@ def logout(
     """Revoke the active server-side session and clear auth cookies."""
     session, _ = session_and_user
     revoke_session(db, session)
-    _clear_auth_cookies(response)
+    clear_auth_cookies(response)
     return MessageResponse(message="Logged out successfully.")
 
 

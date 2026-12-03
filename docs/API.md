@@ -83,3 +83,11 @@ Protected read-only endpoints computing real metrics dynamically in the user's I
 - `GET /api/v1/analytics/weekly?weeks=8` (`200 OK`) — Continuous Monday–Sunday weekly breakdown (`weeks` 1–52).
 - `GET /api/v1/analytics/monthly?months=6` (`200 OK`) — Continuous calendar month breakdown (`months` 1–24).
 - `GET /api/v1/analytics/distractions?days=30` (`200 OK`) — Distraction category shares, distractions per focus session, and daily trend (`days` 1–365).
+
+## 8. User Profile & Account Deletion (`/api/v1/users/me`)
+
+Protected by session authentication; mutations enforce CSRF + strict `Origin`/`Referer`.
+
+- `GET /api/v1/users/me` (`200 OK`) — Returns current user profile, IANA timezone, and default focus/break durations.
+- `PATCH /api/v1/users/me` (`200 OK` / `400` / `403` / `409` / `422`) — Updates `name`, `timezone` (validated IANA identifier), `preferred_focus_minutes` (`1–180`), `preferred_break_minutes` (`1–60`), and `email` (email changes require valid `current_password`).
+- `DELETE /api/v1/users/me` (`204 No Content` / `403`) — Verifies `{ current_password }`, hard-deletes all user rows across `distractions`, `goals`, `focus_sessions`, `tasks`, `sessions`, and `users` inside one database transaction, and clears session/CSRF cookies.
