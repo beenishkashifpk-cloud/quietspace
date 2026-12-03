@@ -4,6 +4,8 @@ import { GuestOnlyRoute } from "./components/layout/GuestOnlyRoute";
 import { ProtectedRoute } from "./components/layout/ProtectedRoute";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { AccountShellPage } from "./pages/AccountShellPage";
+import { AnalyticsPage } from "./pages/AnalyticsPage";
+import { DashboardPage } from "./pages/DashboardPage";
 import { FocusPage } from "./pages/FocusPage";
 import { GoalsPage } from "./pages/GoalsPage";
 import { LoginPage } from "./pages/LoginPage";
@@ -167,7 +169,23 @@ export function App() {
             path="/app"
             element={
               <ProtectedRoute>
+                <DashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/account"
+            element={
+              <ProtectedRoute>
                 <AccountShellPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/analytics"
+            element={
+              <ProtectedRoute>
+                <AnalyticsPage />
               </ProtectedRoute>
             }
           />

@@ -59,3 +59,14 @@ export function formatDurationLabel(totalSeconds: number): string {
   }
   return `${minutes}m ${seconds}s`;
 }
+
+export function formatHoursMinutes(totalSeconds: number): string {
+  const safe = Math.max(0, Math.floor(totalSeconds));
+  const totalMinutes = Math.round(safe / 60);
+  if (totalMinutes < 60) {
+    return `${totalMinutes}m`;
+  }
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return minutes === 0 ? `${hours}h` : `${hours}h ${minutes}m`;
+}

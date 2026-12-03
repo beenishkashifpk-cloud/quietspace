@@ -1,7 +1,7 @@
 # QuietSpace — Project Progress
 
 **Last Updated:** 3 December 2026  
-**Project Status:** Slices 0–5 complete; Slice 6 Backend (Focus Intelligence Engine & Analytics API) complete and verified. Next: Chunk 9 (Dashboard & Analytics UI with Recharts).
+**Project Status:** Slices 0–6 (Tasks, Focus Timer, Distractions, Goals & Focus Intelligence Dashboard/Analytics) complete and verified. Next: Slice 7 (Profile, Timezone Settings, Account Deletion & Calendar).
 
 ## 1. Repository & Database Snapshot
 
@@ -23,7 +23,8 @@
 - **Chunk 5 — Slice 4 Frontend (`c4bca64`):** `types/distraction.ts`, `schemas/distractionSchemas.ts`, `services/distractionService.ts`, `hooks/useDistractions.ts`, `components/focus/DistractionLogger.tsx`, `pages/FocusPage.tsx`, `tests/Distractions.test.tsx`, `docs/TESTING.md`.
 - **Chunk 6 — Slice 5 Backend (`fb59274`):** `models/goal.py`, Alembic migration `521db29afa35` (`goals`), `schemas/goal.py`, timezone-aware activity progress engine (`services/goal_service.py`), `api/v1/goals.py`, `test_goals_{unit,integration}.py`.
 - **Chunk 7 — Slice 5 Frontend (`cb6ae32`):** `types/goal.ts`, `schemas/goalSchemas.ts`, `services/goalService.ts`, `hooks/useGoals.ts`, `components/goals/{GoalCard,GoalFormModal,DeleteGoalDialog}.tsx`, `pages/GoalsPage.tsx`, `AppLayout` Goals link, `/goals` route, `tests/GoalsPage.test.tsx`.
-- **Chunk 8 — Slice 6 Backend (Current):** `schemas/analytics.py`, `services/analytics_service.py` (12 real-data metrics in user IANA timezone with DST boundary accuracy & zero-baseline handling), `api/v1/analytics.py`, `test_analytics_{unit,integration}.py`, `docs/API.md`.
+- **Chunk 8 — Slice 6 Backend (`1172f7e`):** `schemas/analytics.py`, `services/analytics_service.py` (12 real-data metrics in user IANA timezone with DST boundary accuracy & zero-baseline handling), `api/v1/analytics.py`, `test_analytics_{unit,integration}.py`, `docs/API.md`.
+- **Chunk 9 — Slice 6 Frontend (Current):** Installed `recharts`, built `types/analytics.ts`, `services/analyticsService.ts`, `hooks/useAnalytics.ts`, `components/analytics/{FocusTrendChart,DistractionBreakdownChart}.tsx`, `pages/{DashboardPage,AnalyticsPage}.tsx`, `/app`, `/account` & `/analytics` routes, `tests/AnalyticsPage.test.tsx`.
 
 ## 3. Latest Verified Test Results
 
@@ -32,10 +33,10 @@
 | Alembic schema check | `.\.venv\Scripts\alembic.exe check` | `No new upgrade operations detected.` (`521db29afa35`) |
 | Backend full suite | `.\.venv\Scripts\pytest.exe -v` | **52 passed** (2 non-fatal Starlette deprecation warnings) |
 | Backend linter | `.\.venv\Scripts\ruff.exe check .` | **All checks passed!** |
-| Frontend tests (Vitest) | `npm.cmd run test` | **40 passed** across 8 files |
+| Frontend tests (Vitest) | `npm.cmd run test` | **43 passed** across 9 files |
 | Frontend TypeScript | `npm.cmd run typecheck` | **Passed** (`tsc --noEmit` exit `0`) |
 | Frontend build | `npm.cmd run build` | **Passed** (`vite build` exit `0`) |
 
 ## 4. Next Up
 
-- **Chunk 9:** Slice 6 Frontend — Install `recharts`, build Workspace Dashboard (`/app`) and Analytics page (`/analytics`) with real-data charts, empty states, and Vitest coverage.
+- **Chunk 10:** Slice 7 — Profile & timezone settings (`GET/PATCH/DELETE /api/v1/users/me`), `/settings` page with account deletion confirmation, and `/calendar` task planner.

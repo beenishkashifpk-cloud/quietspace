@@ -90,7 +90,7 @@
 - **Acceptance Criteria:** Every metric matches mathematical definitions over real PostgreSQL rows.
 
 ### Chunk 9 — Slice 6 Frontend: Dashboard & Focus Intelligence Analytics (Recharts)
-- **Status:** Pending
+- **Status:** Completed
 - **Objectives:** Install `recharts`, build the real-data **Dashboard** (`/app` integrating today's date, welcome greeting, task KPIs, active goals, focus today/weekly, recent sessions, quick-add task, start-focus CTA, and productivity chart) and **Analytics & Weekly Reports** (`/analytics` with daily/weekly/monthly trend charts, historical week switcher, distraction breakdown, and metric definitions).
 - **Dependencies:** Chunks 3, 5, 7, 8
 - **Files:** `frontend/package.json` (`recharts`), `types/analytics.ts`, `services/analyticsService.ts`, `hooks/useAnalytics.ts`, `components/dashboard/*`, `components/analytics/*`, `pages/DashboardPage.tsx`, `pages/AnalyticsPage.tsx`, `AppLayout.tsx`, `App.tsx`, `tests/{DashboardPage,AnalyticsPage,AuthFlow}.test.tsx`, docs.
