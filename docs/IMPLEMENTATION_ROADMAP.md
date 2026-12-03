@@ -26,7 +26,7 @@
 - **Acceptance Criteria:** Docs match code, all tests & linters pass, working tree clean, pushed to `origin/main`.
 
 ### Chunk 1 — Slice 3 Frontend A: Focus Types, Time Sync Utils, Service & Hooks
-- **Status:** Pending
+- **Status:** Completed
 - **Objectives:** Implement typed `/api/v1/focus` client, Zod validation (`1–240` min), server-anchored countdown math (`focusTime.ts`), TanStack Query hooks (`useFocus.ts` with `retryAuth` on `401`), `AppLayout` Focus navigation link, and `/focus` route shell.
 - **Dependencies:** Chunk 0
 - **Files:** `frontend/src/types/focus.ts`, `schemas/focusSchemas.ts`, `utils/focusTime.ts`, `services/focusService.ts`, `hooks/useFocus.ts`, `pages/FocusPage.tsx` (shell), `components/layout/AppLayout.tsx`, `App.tsx`, `tests/focusTime.test.ts`.
