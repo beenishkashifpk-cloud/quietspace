@@ -9,7 +9,7 @@ Sequential, chunk-based implementation plan transforming QuietSpace into a cohes
 | Chunk | Title | Status |
 | :--- | :--- | :--- |
 | Chunk 0 | Full Audit & Redesign Roadmap | Completed |
-| Chunk 1 | Design System Foundation, Theme Context & Icon Set | Pending |
+| Chunk 1 | Design System Foundation, Theme Context & Icon Set | Completed |
 | Chunk 2 | Reusable UI Component Primitives & Unit Tests | Pending |
 | Chunk 3 | Application Navigation Shell (Sidebar + Drawer) & Auth Pages | Pending |
 | Chunk 4 | Public Experience (`/`, `/status`, `404`) | Pending |
@@ -36,10 +36,10 @@ Sequential, chunk-based implementation plan transforming QuietSpace into a cohes
 ---
 
 ### Chunk 1 — Design System Foundation, Theme Context & Icon Set
-- **Status:** Pending
+- **Status:** Completed
 - **Objective:** Establish semantic Light/Dark CSS tokens, Tailwind `darkMode: "class"` mapping, typography scale (`Inter` + `JetBrains Mono` + `tabular-nums`), motion keyframes + `prefers-reduced-motion`, zero-FOUC `index.html` script, `ThemeContext`, and crisp internal SVG icon library.
 - **Exact Scope:** CSS variables for canvas/surface/elevated/subtle/borders/text/accent/status/focus/scrim/disabled, `ThemeProvider` (`light | dark | system`), `localStorage` persistence + OS media listener, SVG icon set (`frontend/src/components/icons/`).
-- **Files Involved:** `frontend/index.html`, `frontend/tailwind.config.js`, `frontend/src/index.css`, `frontend/src/context/ThemeContext.tsx`, `frontend/src/main.tsx`, `frontend/src/components/icons/Icons.tsx`, `frontend/tests/ThemeContext.test.tsx`.
+- **Files Involved:** `frontend/index.html`, `frontend/tailwind.config.js`, `frontend/src/index.css`, `frontend/src/context/ThemeContext.tsx`, `frontend/src/App.tsx`, `frontend/src/components/icons/Icons.tsx`, `frontend/tests/ThemeContext.test.tsx`.
 - **Dependencies:** Chunk 0.
 - **Acceptance Criteria:** Toggling Light/Dark/System updates `.dark` class cleanly with WCAG AA contrast, zero FOUC script valid, `prefers-reduced-motion` disables motion utilities.
 - **Tests Required:** `ThemeContext.test.tsx` (persistence, OS fallback, media listener), `npm.cmd run test`, `npm.cmd run typecheck`, `npm.cmd run build`.

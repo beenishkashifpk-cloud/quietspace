@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { GuestOnlyRoute } from "./components/layout/GuestOnlyRoute";
 import { ProtectedRoute } from "./components/layout/ProtectedRoute";
 import { AuthProvider } from "./context/AuthContext";
+import { ThemeProvider } from "./context/ThemeContext";
 import { AccountShellPage } from "./pages/AccountShellPage";
 import { AnalyticsPage } from "./pages/AnalyticsPage";
 import { CalendarPage } from "./pages/CalendarPage";
@@ -18,9 +19,10 @@ import { TasksPage } from "./pages/TasksPage";
 
 export function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <Routes>
+    <ThemeProvider>
+      <BrowserRouter>
+        <AuthProvider>
+          <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/status" element={<StatusPage />} />
           <Route
@@ -107,6 +109,7 @@ export function App() {
         </Routes>
       </AuthProvider>
     </BrowserRouter>
+  </ThemeProvider>
   );
 }
 

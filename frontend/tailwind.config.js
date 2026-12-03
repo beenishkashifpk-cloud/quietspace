@@ -1,27 +1,68 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: "class",
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
       colors: {
-        canvas: "#F7F6F2",
-        surface: "#FFFFFF",
+        canvas: "rgb(var(--bg-canvas) / <alpha-value>)",
+        surface: "rgb(var(--bg-surface) / <alpha-value>)",
+        elevated: "rgb(var(--bg-elevated) / <alpha-value>)",
+        subtle: "rgb(var(--bg-subtle) / <alpha-value>)",
+        line: {
+          DEFAULT: "rgb(var(--border-subtle) / <alpha-value>)",
+          strong: "rgb(var(--border-strong) / <alpha-value>)",
+        },
         ink: {
-          primary: "#202124",
-          secondary: "#747780",
+          primary: "rgb(var(--text-primary) / <alpha-value>)",
+          secondary: "rgb(var(--text-secondary) / <alpha-value>)",
+          muted: "rgb(var(--text-muted) / <alpha-value>)",
         },
         accent: {
-          DEFAULT: "#7566D8",
-          hover: "#6353C7",
+          DEFAULT: "rgb(var(--accent-primary) / <alpha-value>)",
+          hover: "rgb(var(--accent-hover) / <alpha-value>)",
+          ink: "rgb(var(--accent-ink) / <alpha-value>)",
+          soft: "rgb(var(--accent-soft) / <alpha-value>)",
         },
         status: {
-          success: "#23865B",
-          warning: "#E5A33A",
-          error: "#D94B4B",
+          success: "rgb(var(--status-success) / <alpha-value>)",
+          "success-bg": "rgb(var(--status-success-bg) / <alpha-value>)",
+          warning: "rgb(var(--status-warning) / <alpha-value>)",
+          "warning-bg": "rgb(var(--status-warning-bg) / <alpha-value>)",
+          danger: "rgb(var(--status-danger) / <alpha-value>)",
+          "danger-bg": "rgb(var(--status-danger-bg) / <alpha-value>)",
+          error: "rgb(var(--status-danger) / <alpha-value>)",
+          info: "rgb(var(--status-info) / <alpha-value>)",
+          "info-bg": "rgb(var(--status-info-bg) / <alpha-value>)",
         },
       },
       fontFamily: {
         sans: ['"Inter"', "system-ui", "-apple-system", "sans-serif"],
+        mono: ['"JetBrains Mono"', "ui-monospace", "SFMono-Regular", "monospace"],
+      },
+      boxShadow: {
+        card: "var(--shadow-card)",
+        popover: "var(--shadow-popover)",
+        modal: "var(--shadow-modal)",
+      },
+      keyframes: {
+        "fade-in": {
+          "0%": { opacity: "0" },
+          "100%": { opacity: "1" },
+        },
+        "slide-up": {
+          "0%": { opacity: "0", transform: "translateY(8px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
+        "scale-in": {
+          "0%": { opacity: "0", transform: "scale(0.97)" },
+          "100%": { opacity: "1", transform: "scale(1)" },
+        },
+      },
+      animation: {
+        "fade-in": "fade-in 180ms cubic-bezier(0.22, 1, 0.36, 1)",
+        "slide-up": "slide-up 220ms cubic-bezier(0.22, 1, 0.36, 1)",
+        "scale-in": "scale-in 200ms cubic-bezier(0.22, 1, 0.36, 1)",
       },
     },
   },

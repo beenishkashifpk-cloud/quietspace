@@ -1,13 +1,13 @@
 # QuietSpace — Project Progress
 
-**Last Updated:** 3 December 2026  
-**Project Status:** MVP Complete (Slices 0–9 / Chunks 0–12 implemented, verified across backend, frontend, PostgreSQL 16 migrations, and live E2E browser journeys).
+**Last Updated:** 4 December 2026  
+**Project Status:** MVP Complete (Slices 0–9 / Chunks 0–12 verified); Frontend Redesign In Progress (Chunk 0 & Chunk 1 Completed).
 
 ## 1. Repository & Database Snapshot
 
 - **Git Branch:** `main` (`origin`: `https://github.com/beenishkashifpk-cloud/quietspace.git`)
 - **Current Database Migration Revision:** `521db29afa35 (head)` — `create goals table` (`alembic check`: zero pending changes)
-- **Active Roadmap:** See [IMPLEMENTATION_ROADMAP.md](./IMPLEMENTATION_ROADMAP.md)
+- **Active Roadmaps:** [IMPLEMENTATION_ROADMAP.md](./IMPLEMENTATION_ROADMAP.md) (MVP) & [FRONTEND_REDESIGN_ROADMAP.md](./FRONTEND_REDESIGN_ROADMAP.md) (UI Redesign)
 
 ## 2. Completed Work
 
@@ -28,6 +28,8 @@
 - **Chunk 10 — Slice 7 (`54a0b18`):** Backend `schemas/user.py`, `services/user_service.py`, `api/v1/users.py` (`GET/PATCH/DELETE /api/v1/users/me`), `test_users_integration.py`; Frontend `services/userService.ts`, `schemas/userSchemas.ts`, `hooks/useUser.ts`, `pages/{SettingsPage,CalendarPage}.tsx`, `/calendar` & `/settings` routes, `tests/{SettingsPage,CalendarPage}.test.tsx`.
 - **Chunk 11 — Slice 8 (`b9ffd10`):** Public `LandingPage.tsx` (`/`), `StatusPage.tsx` (`/status`), `NotFoundPage.tsx` (`*`), `hooks/useDocumentMeta.ts` (`noindex` on private routes), skip links, `frontend/index.html` Open Graph tags, `public/{robots.txt,sitemap.xml}`, `tests/{App,LandingPage}.test.tsx`.
 - **Chunk 12 — Slice 9 (Final):** Production deployment configs (`frontend/vercel.json`, `backend/Dockerfile`, `backend/.dockerignore`, `backend/requirements.txt` `tzdata`, `render.yaml`, `docs/DEPLOYMENT.md`), updated `README.md` & `.env.example`, fixed stale-render auto-complete race in `FocusTimerCard.tsx` discovered during live browser testing (with regression check in `FocusPage.test.tsx`), and verified all user journeys end-to-end against live FastAPI + Vite + PostgreSQL 16.
+- **Redesign Chunk 0 (`7bf148d`) — Audit & Roadmap:** Inspected full frontend codebase and Vitest constraints; documented baseline findings and sequential execution plan in `docs/FRONTEND_REDESIGN_AUDIT.md` and `docs/FRONTEND_REDESIGN_ROADMAP.md`.
+- **Redesign Chunk 1 — Design System Foundation, Theme Context & Icons:** Configured Light & Dark RGB CSS variables (`frontend/src/index.css`), Tailwind semantic token mappings & `darkMode: "class"` (`frontend/tailwind.config.js`), zero-FOUC inline theme script & `JetBrains Mono` (`frontend/index.html`), `ThemeProvider` (`frontend/src/context/ThemeContext.tsx`, integrated in `frontend/src/App.tsx`), internal 1.6px SVG icon set (`frontend/src/components/icons/Icons.tsx`), and `frontend/tests/ThemeContext.test.tsx`.
 
 ## 3. Latest Verified Test Results
 
@@ -36,11 +38,11 @@
 | Alembic schema check | `.\.venv\Scripts\alembic.exe check` | `No new upgrade operations detected.` (`521db29afa35`) |
 | Backend full suite | `.\.venv\Scripts\pytest.exe -v` | **54 passed** (2 non-fatal Starlette deprecation warnings) |
 | Backend linter | `.\.venv\Scripts\ruff.exe check .` | **All checks passed!** |
-| Frontend tests (Vitest) | `npm.cmd run test` | **50 passed** across 12 files |
+| Frontend tests (Vitest) | `npm.cmd run test` | **54 passed** across 13 files |
 | Frontend TypeScript | `npm.cmd run typecheck` | **Passed** (`tsc --noEmit` exit `0`) |
 | Frontend build | `npm.cmd run build` | **Passed** (`vite build` exit `0`) |
-| Live E2E Browser Smoke | `http://localhost:5173` + `:8000` | **Passed** across `/`, `/status`, `/register`, `/app`, `/tasks`, `/focus`, `/goals`, `/analytics`, `/calendar`, `/settings` -> `/login` |
+| Live E2E Browser Smoke | `http://localhost:5173` | **Chunk 1 Light/Dark CSS tokens verified** (`:root` + `.dark` bundle tokens loaded, zero non-API errors, `1440×900` & `375×812` clean) |
 
 ## 4. Next Up
 
-- All planned MVP chunks (`0`–`12`) are completed and synchronized with `origin/main`. Ready for production deployment or optional v2 roadmap features.
+- **Redesign Chunk 2:** Reusable UI component library (`frontend/src/components/ui/*.tsx`), `useChartTheme` hook, and `frontend/tests/uiPrimitives.test.tsx`.
