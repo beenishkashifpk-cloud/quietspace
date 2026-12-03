@@ -1,7 +1,7 @@
 # QuietSpace — Project Progress
 
 **Last Updated:** 3 December 2026  
-**Project Status:** Slices 0–4 complete; Slice 5 Backend (Goals ORM Model, Migration & Activity-Backed API) complete and verified. Next: Chunk 7 (Goals Frontend UI).
+**Project Status:** Slices 0–5 (Tasks, Focus Timer, Distractions & Goals Backend + Frontend) complete and verified. Next: Slice 6 (Focus Intelligence Engine & Analytics).
 
 ## 1. Repository & Database Snapshot
 
@@ -21,7 +21,8 @@
 - **Chunk 3 — Slice 3 Frontend C (`f6a93bd`):** `components/focus/FocusHistoryList.tsx` & `DeleteSessionDialog.tsx` (type/status filters, pagination, `204` confirmation dialog, finalized-only delete guard), `pages/FocusPage.tsx`, `tests/FocusPage.test.tsx`, `docs/TESTING.md`.
 - **Chunk 4 — Slice 4 Backend (`ffb9e98`):** `models/distraction.py`, Alembic migration `c4f20caf5078` (`distractions` with composite FK `fk_distractions_session_user ON DELETE CASCADE`), `schemas/distraction.py`, `services/distraction_service.py`, `api/v1/distractions.py`, `test_distractions_{unit,integration}.py`.
 - **Chunk 5 — Slice 4 Frontend (`c4bca64`):** `types/distraction.ts`, `schemas/distractionSchemas.ts`, `services/distractionService.ts`, `hooks/useDistractions.ts`, `components/focus/DistractionLogger.tsx`, `pages/FocusPage.tsx`, `tests/Distractions.test.tsx`, `docs/TESTING.md`.
-- **Chunk 6 — Slice 5 Backend (Current):** `models/goal.py`, Alembic migration `521db29afa35` (`goals`), `schemas/goal.py`, timezone-aware activity progress engine (`services/goal_service.py`), `api/v1/goals.py`, `test_goals_{unit,integration}.py`.
+- **Chunk 6 — Slice 5 Backend (`fb59274`):** `models/goal.py`, Alembic migration `521db29afa35` (`goals`), `schemas/goal.py`, timezone-aware activity progress engine (`services/goal_service.py`), `api/v1/goals.py`, `test_goals_{unit,integration}.py`.
+- **Chunk 7 — Slice 5 Frontend (Current):** `types/goal.ts`, `schemas/goalSchemas.ts`, `services/goalService.ts`, `hooks/useGoals.ts`, `components/goals/{GoalCard,GoalFormModal,DeleteGoalDialog}.tsx`, `pages/GoalsPage.tsx`, `AppLayout` Goals link, `/goals` route, `tests/GoalsPage.test.tsx`.
 
 ## 3. Latest Verified Test Results
 
@@ -30,10 +31,10 @@
 | Alembic schema check | `.\.venv\Scripts\alembic.exe check` | `No new upgrade operations detected.` (`521db29afa35`) |
 | Backend full suite | `.\.venv\Scripts\pytest.exe -v` | **46 passed** (2 non-fatal Starlette deprecation warnings) |
 | Backend linter | `.\.venv\Scripts\ruff.exe check .` | **All checks passed!** |
-| Frontend tests (Vitest) | `npm.cmd run test` | **37 passed** across 7 files |
+| Frontend tests (Vitest) | `npm.cmd run test` | **40 passed** across 8 files |
 | Frontend TypeScript | `npm.cmd run typecheck` | **Passed** (`tsc --noEmit` exit `0`) |
 | Frontend build | `npm.cmd run build` | **Passed** (`vite build` exit `0`) |
 
 ## 4. Next Up
 
-- **Chunk 7:** Slice 5 Frontend — `/goals` page, goal creation/edit modal, live progress cards, manual progress control, archive/delete flows, and Vitest tests.
+- **Chunk 8:** Slice 6 Backend — Focus Intelligence Engine (`analytics_service.py`), 12 real-data metrics in user IANA timezone, `/api/v1/analytics/*` endpoints, and unit + PostgreSQL integration tests.

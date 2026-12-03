@@ -5,6 +5,7 @@ import { ProtectedRoute } from "./components/layout/ProtectedRoute";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { AccountShellPage } from "./pages/AccountShellPage";
 import { FocusPage } from "./pages/FocusPage";
+import { GoalsPage } from "./pages/GoalsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { TasksPage } from "./pages/TasksPage";
@@ -183,6 +184,14 @@ export function App() {
             element={
               <ProtectedRoute>
                 <FocusPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/goals"
+            element={
+              <ProtectedRoute>
+                <GoalsPage />
               </ProtectedRoute>
             }
           />

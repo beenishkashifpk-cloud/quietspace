@@ -56,6 +56,9 @@ export function AppLayout({ children }: AppLayoutProps) {
               <NavLink to="/focus" className={navLinkClass}>
                 Focus
               </NavLink>
+              <NavLink to="/goals" className={navLinkClass}>
+                Goals
+              </NavLink>
             </nav>
           </div>
 

@@ -74,7 +74,7 @@
 - **Acceptance Criteria:** Goal progress reflects real persisted records without fabricated values.
 
 ### Chunk 7 — Slice 5 Frontend: Goals Management UI & Progress Cards
-- **Status:** Pending
+- **Status:** Completed
 - **Objectives:** Build `/goals` page (`GoalsPage.tsx`, `GoalFormModal.tsx`, `GoalCard.tsx`, `DeleteGoalDialog.tsx`) with live progress bars, archived/expired indicators, status filtering, manual progress update control, and responsive UI.
 - **Dependencies:** Chunk 6
 - **Files:** `frontend/src/types/goal.ts`, `schemas/goalSchemas.ts`, `services/goalService.ts`, `hooks/useGoals.ts`, `components/goals/*`, `pages/GoalsPage.tsx`, `AppLayout.tsx`, `App.tsx`, `tests/GoalsPage.test.tsx`, docs.
