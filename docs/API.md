@@ -73,3 +73,13 @@ Protected by session authentication; mutations enforce CSRF + strict `Origin`/`R
 - `GET /api/v1/goals/{goal_id}` (`200 OK` / `404`)
 - `PATCH /api/v1/goals/{goal_id}` (`200 OK` / `404` / `422`) — Updates goal properties, freezes activity snapshot when transitioning to `archived`, and blocks manual edits to `current_value` on activity-backed goals.
 - `DELETE /api/v1/goals/{goal_id}` (`204 No Content` / `404`)
+
+## 7. Analytics (`/api/v1/analytics`)
+
+Protected read-only endpoints computing real metrics dynamically in the user's IANA timezone (breaks and active sessions excluded from focus totals; cancelled tasks excluded from completion-rate denominator; archived goals excluded from goal completion denominator).
+
+- `GET /api/v1/analytics/overview` (`200 OK`) — Returns total/daily/weekly/monthly focus seconds, average session duration, task & goal completion rates, peak productive hour window, most common distraction, 30-day consistency & streak days, week-over-week comparison (with `insufficient_baseline` status when previous week has 0 focus time), and planned vs completed task counts.
+- `GET /api/v1/analytics/daily?days=14` (`200 OK`) — Continuous daily focus, session, task, and distraction time series (`days` 1–90).
+- `GET /api/v1/analytics/weekly?weeks=8` (`200 OK`) — Continuous Monday–Sunday weekly breakdown (`weeks` 1–52).
+- `GET /api/v1/analytics/monthly?months=6` (`200 OK`) — Continuous calendar month breakdown (`months` 1–24).
+- `GET /api/v1/analytics/distractions?days=30` (`200 OK`) — Distraction category shares, distractions per focus session, and daily trend (`days` 1–365).

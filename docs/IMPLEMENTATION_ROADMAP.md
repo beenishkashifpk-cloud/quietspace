@@ -82,7 +82,7 @@
 - **Acceptance Criteria:** Goals CRUD and real-data progress indicators pass all tests.
 
 ### Chunk 8 — Slice 6 Backend: Focus Intelligence Engine & Analytics API
-- **Status:** Pending
+- **Status:** Completed
 - **Objectives:** Implement timezone-aware analytics service computing all 12 core metrics strictly from PostgreSQL (`total_focus_seconds`, `average_session_seconds`, `daily/weekly/monthly_focus_seconds`, `task_completion_rate`, `goal_completion_rate`, `most_productive_hour_window`, `most_common_distraction`, `focus_consistency_days`, `week_over_week_comparison` with insufficient-data handling, `planned_vs_completed_tasks`) and expose `/api/v1/analytics/{overview,daily,weekly,monthly,distractions}`.
 - **Dependencies:** Chunks 4 & 6
 - **Files:** `backend/app/schemas/analytics.py`, `services/analytics_service.py`, `api/v1/analytics.py`, `api/v1/router.py`, `tests/test_analytics_{unit,integration}.py`, `docs/API.md`, `docs/PRD.md`, `docs/PROGRESS.md`.
