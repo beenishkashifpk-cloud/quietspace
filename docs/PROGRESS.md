@@ -1,7 +1,7 @@
 # QuietSpace — Project Progress
 
 **Last Updated:** 3 December 2026  
-**Project Status:** Slices 0–2 complete; Slice 3 Backend complete; Slice 3 Frontend Foundation (Chunk 1) complete and verified.
+**Project Status:** Slices 0–2 complete; Slice 3 Backend complete; Slice 3 Frontend Timer & Recovery (Chunk 2) complete and verified.
 
 ## 1. Repository & Database Snapshot
 
@@ -16,7 +16,8 @@
 - **Slice 2 — Task Management (`1acc6b8`, `343678d`):** `tasks` table (`4768e1a1f513`), ownership-scoped CRUD, search/filter/sort/pagination, server-managed `completed_at`, React UI & UTC↔local datetime utilities.
 - **Slice 3 Step 1 — FocusSession Database Model (`9a07a18`):** `focus_sessions` table (`98539b47c9f3`) with PostgreSQL 16 composite FK `ON DELETE SET NULL (task_id)`, `uq_focus_sessions_id_user_id`, and partial unique active-session index.
 - **Slice 3 Step 2 — Focus Session Backend API (`1822773`):** `schemas/focus.py`, `services/focus_service.py`, `api/v1/focus.py`, `test_focus_unit.py`, `test_focus_integration.py` (server-authoritative timing, row locks, concurrent start/complete safety, `completed`/`stopped`-only delete guard).
-- **Chunk 1 — Slice 3 Frontend A (Current):** `types/focus.ts`, `schemas/focusSchemas.ts`, `utils/focusTime.ts`, `services/focusService.ts`, `hooks/useFocus.ts`, `pages/FocusPage.tsx` shell, `AppLayout` Focus link, `/focus` protected route, `tests/focusTime.test.ts`.
+- **Chunk 1 — Slice 3 Frontend A (`f2c70f2`):** `types/focus.ts`, `schemas/focusSchemas.ts`, `utils/focusTime.ts`, `services/focusService.ts`, `hooks/useFocus.ts`, `pages/FocusPage.tsx` shell, `AppLayout` Focus link, `/focus` protected route, `tests/focusTime.test.ts`.
+- **Chunk 2 — Slice 3 Frontend B (Current):** `components/focus/FocusTimerCard.tsx` (Pomodoro/Break/Custom `1–240m`, optional task picker, Start/Pause/Resume/Stop confirmation/Complete, `visibilitychange` re-sync, idempotent `00:00` auto-complete, expired/paused recovery), `pages/FocusPage.tsx`, `tests/FocusPage.test.tsx`.
 
 ## 3. Latest Verified Test Results
 
@@ -25,10 +26,10 @@
 | Alembic schema check | `.\.venv\Scripts\alembic.exe check` | `No new upgrade operations detected.` (`98539b47c9f3`) |
 | Backend full suite | `.\.venv\Scripts\pytest.exe -v` | **34 passed** (2 non-fatal Starlette deprecation warnings) |
 | Backend linter | `.\.venv\Scripts\ruff.exe check .` | **All checks passed!** |
-| Frontend tests (Vitest) | `npm.cmd run test` | **27 passed** across 5 files |
+| Frontend tests (Vitest) | `npm.cmd run test` | **33 passed** across 6 files |
 | Frontend TypeScript | `npm.cmd run typecheck` | **Passed** (`tsc --noEmit` exit `0`) |
 | Frontend build | `npm.cmd run build` | **Passed** (`vite build` exit `0`) |
 
 ## 4. Next Up
 
-- **Chunk 2:** Slice 3 Frontend B — Focus timer controls, presets, custom duration, task picker, `visibilitychange` re-sync, idempotent `00:00` auto-complete, and refresh recovery.
+- **Chunk 3:** Slice 3 Frontend C — Focus session history filters, pagination, and delete confirmation dialog.

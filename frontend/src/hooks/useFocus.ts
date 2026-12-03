@@ -63,17 +63,17 @@ export function useFocusHistoryQuery(params: FocusSessionListParams) {
   return query;
 }
 
-function useFocusActionMutation<TVariables>(
-  mutationFn: (variables: TVariables) => Promise<FocusSession | void>,
+function useFocusActionMutation<TVariables, TResult = FocusSession>(
+  mutationFn: (variables: TVariables) => Promise<TResult>,
   updateActiveCache: (
     queryClient: ReturnType<typeof useQueryClient>,
-    result: FocusSession | void,
+    result: TResult,
   ) => void,
 ) {
   const queryClient = useQueryClient();
   const { retryAuth } = useAuth();
 
-  return useMutation({
+  return useMutation<TResult, Error, TVariables>({
     mutationFn,
     onSuccess: (result) => {
       updateActiveCache(queryClient, result);
@@ -88,40 +88,34 @@ function useFocusActionMutation<TVariables>(
 }
 
 export function useStartFocusMutation() {
-  return useFocusActionMutation<FocusSessionStartPayload>(
+  return useFocusActionMutation<FocusSessionStartPayload, FocusSession>(
     (payload) => startFocusSession(payload),
     (qc, session) => {
-      if (session) {
-        qc.setQueryData(ACTIVE_FOCUS_QUERY_KEY, session);
-      }
+      qc.setQueryData(ACTIVE_FOCUS_QUERY_KEY, session);
     },
   );
 }
 
 export function usePauseFocusMutation() {
-  return useFocusActionMutation<string>(
+  return useFocusActionMutation<string, FocusSession>(
     (sessionId) => pauseFocusSession(sessionId),
     (qc, session) => {
-      if (session) {
-        qc.setQueryData(ACTIVE_FOCUS_QUERY_KEY, session);
-      }
+      qc.setQueryData(ACTIVE_FOCUS_QUERY_KEY, session);
     },
   );
 }
 
 export function useResumeFocusMutation() {
-  return useFocusActionMutation<string>(
+  return useFocusActionMutation<string, FocusSession>(
     (sessionId) => resumeFocusSession(sessionId),
     (qc, session) => {
-      if (session) {
-        qc.setQueryData(ACTIVE_FOCUS_QUERY_KEY, session);
-      }
+      qc.setQueryData(ACTIVE_FOCUS_QUERY_KEY, session);
     },
   );
 }
 
 export function useStopFocusMutation() {
-  return useFocusActionMutation<string>(
+  return useFocusActionMutation<string, FocusSession>(
     (sessionId) => stopFocusSession(sessionId),
     (qc) => {
       qc.setQueryData(ACTIVE_FOCUS_QUERY_KEY, null);
@@ -130,7 +124,7 @@ export function useStopFocusMutation() {
 }
 
 export function useCompleteFocusMutation() {
-  return useFocusActionMutation<string>(
+  return useFocusActionMutation<string, FocusSession>(
     (sessionId) => completeFocusSession(sessionId),
     (qc) => {
       qc.setQueryData(ACTIVE_FOCUS_QUERY_KEY, null);
@@ -139,7 +133,7 @@ export function useCompleteFocusMutation() {
 }
 
 export function useDeleteFocusMutation() {
-  return useFocusActionMutation<string>(
+  return useFocusActionMutation<string, void>(
     (sessionId) => deleteFocusSession(sessionId),
     () => {
       // Deletion is allowed only for finalized sessions; active cache unaffected.

@@ -34,7 +34,7 @@
 - **Acceptance Criteria:** `/focus` route renders cleanly behind `ProtectedRoute`; `focusTime` calculations are pure and server-anchored.
 
 ### Chunk 2 — Slice 3 Frontend B: Focus Timer Controls, Presets, Task Picker & Refresh Recovery
-- **Status:** Pending
+- **Status:** Completed
 - **Objectives:** Build `FocusTimerCard.tsx` supporting Pomodoro (`25m` / user pref), Short Break (`5m` / user pref), Long Break (`15m`), Custom (`1–240m`), optional task selector, Start/Pause/Resume/Stop (with confirmation)/Complete, refresh recovery via `GET /focus/active`, `visibilitychange` re-sync, and idempotent auto-complete at `00:00`.
 - **Dependencies:** Chunk 1
 - **Files:** `frontend/src/components/focus/FocusTimerCard.tsx`, `pages/FocusPage.tsx`, `tests/FocusPage.test.tsx`.
