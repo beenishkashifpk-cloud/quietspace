@@ -55,3 +55,11 @@ All focus endpoints require authentication (`401`). `POST` and `DELETE` require 
 - `GET /api/v1/focus/sessions` (`200`) — Paginated history (`status`, `session_type`, `task_id`, `page`, `page_size`) sorted `started_at DESC, id ASC`.
 - `GET /api/v1/focus/sessions/{session_id}` (`200` / `404`)
 - `DELETE /api/v1/focus/sessions/{session_id}` (`204 No Content` / `409` / `404`) — Deletes `completed` or `stopped` sessions only (`409` for `active` or `paused`).
+
+## 5. Distractions (`/api/v1/focus/{session_id}/distractions`, `/api/v1/distractions`)
+
+Protected by session authentication; mutations enforce CSRF + strict `Origin`/`Referer`.
+
+- `POST /api/v1/focus/{session_id}/distractions` (`201 Created` / `404`) — Logs `{ category, note? }` (`note` max `500` chars) for a focus session owned by the current user.
+- `GET /api/v1/distractions` (`200 OK`) — Paginated user distractions ordered newest first; supports `category`, `focus_session_id`, `date_from`, `date_to`, `page`, `page_size`, and returns `category_counts`.
+- `DELETE /api/v1/distractions/{distraction_id}` (`204 No Content` / `404`) — Permanently removes a user-owned distraction log entry.

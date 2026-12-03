@@ -1,13 +1,15 @@
 # QuietSpace Database Design
 
-## Entity Relationship Diagram (Slices 1–3)
+## Entity Relationship Diagram (Slices 1–4)
 
 ```mermaid
 erDiagram
     users ||--o{ sessions : owns
     users ||--o{ tasks : owns
     users ||--o{ focus_sessions : owns
+    users ||--o{ distractions : owns
     tasks ||--o{ focus_sessions : "tracks focus for"
+    focus_sessions ||--o{ distractions : "logs interruptions"
 
     users {
         uuid id PK
@@ -61,6 +63,16 @@ erDiagram
         timestamptz created_at
         timestamptz updated_at
     }
+
+    distractions {
+        uuid id PK
+        uuid focus_session_id FK
+        uuid user_id FK
+        varchar category
+        text note
+        timestamptz logged_at
+        timestamptz created_at
+    }
 ```
 
 ## Applied Migrations
@@ -92,3 +104,12 @@ erDiagram
   - Partial unique index `uq_focus_sessions_one_active_per_user` (`(user_id) WHERE status IN ('active', 'paused')`)
   - Check constraints for `session_type`, `status`, `planned_duration` (`60..14400`), `actual_duration >= 0`, `total_paused_seconds >= 0`, and paused-timestamp invariant
   - Indexes: `ix_focus_sessions_task_id`, `ix_focus_sessions_user_id`, `ix_focus_sessions_user_id_started_at`, `ix_focus_sessions_user_id_status`
+
+### Slice 4 — `c4f20caf5078` (`create distractions table`)
+- **Table:** `distractions`
+- **Key constraints & indexes:**
+  - `distractions.user_id` foreign key to `users.id` with `ON DELETE CASCADE`
+  - Composite foreign key `fk_distractions_session_user` (`(focus_session_id, user_id) -> focus_sessions(id, user_id) ON DELETE CASCADE`) guaranteeing strict cross-user ownership at the database level
+  - `ck_distractions_category_valid`: `phone | social_media | notifications | noise | other_people | tiredness | personal_interruption | other`
+  - `ck_distractions_note_length`: optional text up to `500` characters
+  - Indexes: `ix_distractions_focus_session_id`, `ix_distractions_user_id`, `ix_distractions_user_id_category`, `ix_distractions_user_id_logged_at`

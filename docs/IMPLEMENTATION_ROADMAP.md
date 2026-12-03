@@ -50,7 +50,7 @@
 - **Acceptance Criteria:** Complete Focus Timer experience works end-to-end; all tests pass; committed & pushed.
 
 ### Chunk 4 — Slice 4 Backend: Distraction Model, Migration & REST API
-- **Status:** Pending
+- **Status:** Completed
 - **Objectives:** Implement `Distraction` model (`distractions` table with composite FK `(focus_session_id, user_id) -> focus_sessions(id, user_id) ON DELETE CASCADE` and 8 approved categories), Alembic migration, schemas, service, and endpoints (`POST /api/v1/focus/{session_id}/distractions`, `GET /api/v1/distractions`, `DELETE /api/v1/distractions/{distraction_id}`).
 - **Dependencies:** Chunk 0
 - **Files:** `backend/app/models/distraction.py`, `models/{__init__,user,focus_session}.py`, `migrations/versions/<rev>_create_distractions_table.py`, `schemas/distraction.py`, `services/distraction_service.py`, `api/v1/distractions.py`, `api/v1/router.py`, `tests/test_distractions_{unit,integration}.py`, `docs/{DATABASE,API,PROGRESS}.md`.
