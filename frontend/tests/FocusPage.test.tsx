@@ -75,6 +75,7 @@ describe("QuietSpace Slice 3 FocusPage Timer & Recovery", () => {
 
   it("renders user presets, validates custom duration, and starts custom session with CSRF token and task_id", async () => {
     const startBodies: Array<{ body: Record<string, unknown>; csrf: string | null }> = [];
+    let unexpectedCompleteCalls = 0;
 
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
       const url = String(input);
@@ -117,6 +118,10 @@ describe("QuietSpace Slice 3 FocusPage Timer & Recovery", () => {
           ),
           { status: 201, headers: { "Content-Type": "application/json" } },
         );
+      }
+      if (url.includes("/complete")) {
+        unexpectedCompleteCalls += 1;
+        return new Response(JSON.stringify({}), { status: 200 });
       }
       return new Response(JSON.stringify({}), { status: 404 });
     });
@@ -168,6 +173,7 @@ describe("QuietSpace Slice 3 FocusPage Timer & Recovery", () => {
       planned_duration: 2700,
       task_id: sampleTask.id,
     });
+    expect(unexpectedCompleteCalls).toBe(0);
   });
 
   it("handles Pause, Resume, and confirmed Stop lifecycle transitions", async () => {

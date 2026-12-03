@@ -1,7 +1,7 @@
 # QuietSpace — Project Progress
 
 **Last Updated:** 3 December 2026  
-**Project Status:** Slices 0–8 (Full-Stack Product + Public Landing, Status, SEO & 404) complete and verified. Next: Chunk 12 (Deployment Config, Final E2E/Browser Verification & Docs).
+**Project Status:** MVP Complete (Slices 0–9 / Chunks 0–12 implemented, verified across backend, frontend, PostgreSQL 16 migrations, and live E2E browser journeys).
 
 ## 1. Repository & Database Snapshot
 
@@ -26,7 +26,8 @@
 - **Chunk 8 — Slice 6 Backend (`1172f7e`):** `schemas/analytics.py`, `services/analytics_service.py` (12 real-data metrics in user IANA timezone with DST boundary accuracy & zero-baseline handling), `api/v1/analytics.py`, `test_analytics_{unit,integration}.py`, `docs/API.md`.
 - **Chunk 9 — Slice 6 Frontend (`cac286f`):** Installed `recharts`, built `types/analytics.ts`, `services/analyticsService.ts`, `hooks/useAnalytics.ts`, `components/analytics/{FocusTrendChart,DistractionBreakdownChart}.tsx`, `pages/{DashboardPage,AnalyticsPage}.tsx`, `/app`, `/account` & `/analytics` routes, `tests/AnalyticsPage.test.tsx`.
 - **Chunk 10 — Slice 7 (`54a0b18`):** Backend `schemas/user.py`, `services/user_service.py`, `api/v1/users.py` (`GET/PATCH/DELETE /api/v1/users/me`), `test_users_integration.py`; Frontend `services/userService.ts`, `schemas/userSchemas.ts`, `hooks/useUser.ts`, `pages/{SettingsPage,CalendarPage}.tsx`, `/calendar` & `/settings` routes, `tests/{SettingsPage,CalendarPage}.test.tsx`.
-- **Chunk 11 — Slice 8 (Current):** Public `LandingPage.tsx` (`/`), `StatusPage.tsx` (`/status`), `NotFoundPage.tsx` (`*`), `hooks/useDocumentMeta.ts` (`noindex` on private routes), skip links, `frontend/index.html` Open Graph tags, `public/{robots.txt,sitemap.xml}`, `tests/{App,LandingPage}.test.tsx`.
+- **Chunk 11 — Slice 8 (`b9ffd10`):** Public `LandingPage.tsx` (`/`), `StatusPage.tsx` (`/status`), `NotFoundPage.tsx` (`*`), `hooks/useDocumentMeta.ts` (`noindex` on private routes), skip links, `frontend/index.html` Open Graph tags, `public/{robots.txt,sitemap.xml}`, `tests/{App,LandingPage}.test.tsx`.
+- **Chunk 12 — Slice 9 (Final):** Production deployment configs (`frontend/vercel.json`, `backend/Dockerfile`, `backend/.dockerignore`, `backend/requirements.txt` `tzdata`, `render.yaml`, `docs/DEPLOYMENT.md`), updated `README.md` & `.env.example`, fixed stale-render auto-complete race in `FocusTimerCard.tsx` discovered during live browser testing (with regression check in `FocusPage.test.tsx`), and verified all user journeys end-to-end against live FastAPI + Vite + PostgreSQL 16.
 
 ## 3. Latest Verified Test Results
 
@@ -38,7 +39,8 @@
 | Frontend tests (Vitest) | `npm.cmd run test` | **50 passed** across 12 files |
 | Frontend TypeScript | `npm.cmd run typecheck` | **Passed** (`tsc --noEmit` exit `0`) |
 | Frontend build | `npm.cmd run build` | **Passed** (`vite build` exit `0`) |
+| Live E2E Browser Smoke | `http://localhost:5173` + `:8000` | **Passed** across `/`, `/status`, `/register`, `/app`, `/tasks`, `/focus`, `/goals`, `/analytics`, `/calendar`, `/settings` -> `/login` |
 
 ## 4. Next Up
 
-- **Chunk 12:** Slice 9 — Production deployment readiness (`vercel.json`, `Dockerfile`, `render.yaml`, `docs/DEPLOYMENT.md`), final `README.md` & documentation review, complete verification & live E2E smoke test, and final push to `origin/main`.
+- All planned MVP chunks (`0`–`12`) are completed and synchronized with `origin/main`. Ready for production deployment or optional v2 roadmap features.

@@ -76,15 +76,38 @@ export function FocusTimerCard({
   const [selectedTaskId, setSelectedTaskId] = useState<string>("");
   const [confirmingStop, setConfirmingStop] = useState(false);
 
-  // Anchor countdown target timestamp whenever server session state updates
-  const [targetEndMs, setTargetEndMs] = useState<number | null>(() =>
-    activeSession && activeSession.status === "active"
-      ? computeRemainingTargetMs(activeSession)
-      : null,
-  );
-  const [liveRemaining, setLiveRemaining] = useState<number>(() =>
-    activeSession ? Math.max(0, activeSession.remaining_seconds) : 0,
-  );
+  // Synchronize timer anchor explicitly against the current server session snapshot
+  // so transitioning from null -> active never triggers auto-complete on stale 0s state.
+  const sessionSignature = activeSession
+    ? `${activeSession.id}:${activeSession.status}:${activeSession.remaining_seconds}:${activeSession.updated_at}`
+    : null;
+
+  const [timerSync, setTimerSync] = useState<{
+    signature: string;
+    targetEndMs: number | null;
+    remaining: number;
+  } | null>(() => {
+    if (!activeSession || !sessionSignature) {
+      return null;
+    }
+    return {
+      signature: sessionSignature,
+      targetEndMs:
+        activeSession.status === "active"
+          ? computeRemainingTargetMs(activeSession)
+          : null,
+      remaining: Math.max(0, activeSession.remaining_seconds),
+    };
+  });
+
+  const isSyncCurrent =
+    sessionSignature !== null && timerSync?.signature === sessionSignature;
+
+  const liveRemaining = activeSession
+    ? isSyncCurrent
+      ? timerSync.remaining
+      : Math.max(0, activeSession.remaining_seconds)
+    : 0;
 
   // Guard against duplicate automatic completion calls for the same session ID
   const autoCompletedSessionIdRef = useRef<string | null>(null);
@@ -105,43 +128,54 @@ export function FocusTimerCard({
 
   // Re-anchor countdown whenever activeSession state changes from the server
   useEffect(() => {
-    if (!activeSession) {
-      setTargetEndMs(null);
-      setLiveRemaining(0);
+    if (!activeSession || !sessionSignature) {
+      setTimerSync(null);
       setConfirmingStop(false);
       autoCompletedSessionIdRef.current = null;
       return;
     }
 
-    if (activeSession.status === "active") {
-      const nextTarget = computeRemainingTargetMs(activeSession);
-      setTargetEndMs(nextTarget);
-      setLiveRemaining(Math.max(0, activeSession.remaining_seconds));
-    } else {
-      setTargetEndMs(null);
-      setLiveRemaining(Math.max(0, activeSession.remaining_seconds));
-    }
-  }, [
-    activeSession?.id,
-    activeSession?.status,
-    activeSession?.remaining_seconds,
-    activeSession?.updated_at,
-  ]);
+    setTimerSync({
+      signature: sessionSignature,
+      targetEndMs:
+        activeSession.status === "active"
+          ? computeRemainingTargetMs(activeSession)
+          : null,
+      remaining: Math.max(0, activeSession.remaining_seconds),
+    });
+  }, [activeSession, sessionSignature]);
 
   // 250ms tick interval for active sessions (resilient to throttling via wall-clock target)
   useEffect(() => {
-    if (!activeSession || activeSession.status !== "active" || targetEndMs === null) {
+    if (
+      !activeSession ||
+      activeSession.status !== "active" ||
+      !isSyncCurrent ||
+      timerSync?.targetEndMs === null ||
+      timerSync?.targetEndMs === undefined
+    ) {
       return;
     }
 
+    const activeTargetEndMs = timerSync.targetEndMs;
+    const activeSig = sessionSignature;
+
     const updateTick = () => {
-      setLiveRemaining(computeLiveRemainingSeconds(activeSession, targetEndMs));
+      const nextRemaining = computeLiveRemainingSeconds(
+        activeSession,
+        activeTargetEndMs,
+      );
+      setTimerSync((prev) =>
+        prev && prev.signature === activeSig
+          ? { ...prev, remaining: nextRemaining }
+          : prev,
+      );
     };
 
     updateTick();
     const timerId = window.setInterval(updateTick, 250);
     return () => window.clearInterval(timerId);
-  }, [activeSession, targetEndMs]);
+  }, [activeSession, isSyncCurrent, timerSync?.targetEndMs, sessionSignature]);
 
   // Re-synchronize with server whenever user returns to this browser tab
   useEffect(() => {
@@ -167,7 +201,8 @@ export function FocusTimerCard({
       return;
     }
 
-    const reachedZero = activeSession.is_expired || liveRemaining <= 0;
+    const reachedZero =
+      activeSession.is_expired || (isSyncCurrent && liveRemaining <= 0);
     if (!reachedZero) {
       return;
     }
@@ -178,7 +213,7 @@ export function FocusTimerCard({
 
     autoCompletedSessionIdRef.current = activeSession.id;
     void onComplete(activeSession.id, { auto: true });
-  }, [activeSession, liveRemaining, onComplete]);
+  }, [activeSession, isSyncCurrent, liveRemaining, onComplete]);
 
   const selectableTasks = useMemo(
     () => tasks.filter((task) => task.status !== "cancelled"),
@@ -263,7 +298,8 @@ export function FocusTimerCard({
 
   if (activeSession) {
     const isPaused = activeSession.status === "paused";
-    const isExpired = activeSession.is_expired || liveRemaining === 0;
+    const isExpired =
+      activeSession.is_expired || (isSyncCurrent && liveRemaining === 0);
 
     return (
       <section
