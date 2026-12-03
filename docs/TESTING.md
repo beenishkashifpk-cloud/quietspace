@@ -32,7 +32,7 @@ cd backend
 ## Frontend Tests & Type Checks (`frontend/`)
 
 ### Vitest + React Testing Library
-Covers Slice 0 health states (`App.test.tsx`), Slice 1 auth & outage handling (`AuthFlow.test.tsx`), Slice 2 datetime utilities & task UI (`dateTime.test.ts`, `TasksPage.test.tsx`), Slice 3 focus timer sync, recovery, filtering & deletion (`focusTime.test.ts`, `FocusPage.test.tsx`), Slice 4 distraction logging & category filtering (`Distractions.test.tsx`), Slice 5 goals management & activity progress (`GoalsPage.test.tsx`), Slice 6 dashboard KPIs, Recharts trends & empty analytics states (`AnalyticsPage.test.tsx`), and Slice 7 profile/timezone settings, account deletion & calendar views (`SettingsPage.test.tsx`, `CalendarPage.test.tsx`):
+Covers Slice 0/8 health states (`/status`) & custom 404 (`App.test.tsx`), public landing page & SEO metadata (`LandingPage.test.tsx`), Slice 1 auth & outage handling (`AuthFlow.test.tsx`), Slice 2 datetime utilities & task UI (`dateTime.test.ts`, `TasksPage.test.tsx`), Slice 3 focus timer sync, recovery, filtering & deletion (`focusTime.test.ts`, `FocusPage.test.tsx`), Slice 4 distraction logging & category filtering (`Distractions.test.tsx`), Slice 5 goals management & activity progress (`GoalsPage.test.tsx`), Slice 6 dashboard KPIs, Recharts trends & empty analytics states (`AnalyticsPage.test.tsx`), and Slice 7 profile/timezone settings, account deletion & calendar views (`SettingsPage.test.tsx`, `CalendarPage.test.tsx`):
 ```powershell
 cd frontend
 npm.cmd run test

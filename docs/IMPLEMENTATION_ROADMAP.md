@@ -106,7 +106,7 @@
 - **Acceptance Criteria:** Full profile/settings/account deletion and calendar planning integrated and verified.
 
 ### Chunk 11 — Slice 8: Public Landing Page, SEO, Custom 404 & Accessibility Polish
-- **Status:** Pending
+- **Status:** Completed
 - **Objectives:** Replace the temporary `/` health-status page with a clean, distinctive, accessible QuietSpace landing page (navbar, hero, features overview, how it works, honest UI preview, FAQ, footer, login/register CTAs — zero fake testimonials/metrics), custom 404 page, `robots.txt`, `sitemap.xml`, Open Graph meta tags, `noindex` handling on private routes, and `/status` route for live health probing.
 - **Dependencies:** Chunk 10
 - **Files:** `frontend/public/{robots.txt,sitemap.xml}`, `frontend/index.html`, `pages/{LandingPage,NotFoundPage,StatusPage}.tsx`, `App.tsx`, `tests/{LandingPage,App}.test.tsx`.

@@ -1,7 +1,7 @@
 # QuietSpace — Project Progress
 
 **Last Updated:** 3 December 2026  
-**Project Status:** Slices 0–7 (Backend + Frontend Workspace, Tasks, Focus, Distractions, Goals, Analytics, Settings & Calendar) complete and verified. Next: Slice 8 (Landing Page, SEO, Custom 404 & Accessibility).
+**Project Status:** Slices 0–8 (Full-Stack Product + Public Landing, Status, SEO & 404) complete and verified. Next: Chunk 12 (Deployment Config, Final E2E/Browser Verification & Docs).
 
 ## 1. Repository & Database Snapshot
 
@@ -25,7 +25,8 @@
 - **Chunk 7 — Slice 5 Frontend (`cb6ae32`):** `types/goal.ts`, `schemas/goalSchemas.ts`, `services/goalService.ts`, `hooks/useGoals.ts`, `components/goals/{GoalCard,GoalFormModal,DeleteGoalDialog}.tsx`, `pages/GoalsPage.tsx`, `AppLayout` Goals link, `/goals` route, `tests/GoalsPage.test.tsx`.
 - **Chunk 8 — Slice 6 Backend (`1172f7e`):** `schemas/analytics.py`, `services/analytics_service.py` (12 real-data metrics in user IANA timezone with DST boundary accuracy & zero-baseline handling), `api/v1/analytics.py`, `test_analytics_{unit,integration}.py`, `docs/API.md`.
 - **Chunk 9 — Slice 6 Frontend (`cac286f`):** Installed `recharts`, built `types/analytics.ts`, `services/analyticsService.ts`, `hooks/useAnalytics.ts`, `components/analytics/{FocusTrendChart,DistractionBreakdownChart}.tsx`, `pages/{DashboardPage,AnalyticsPage}.tsx`, `/app`, `/account` & `/analytics` routes, `tests/AnalyticsPage.test.tsx`.
-- **Chunk 10 — Slice 7 (Current):** Backend `schemas/user.py`, `services/user_service.py`, `api/v1/users.py` (`GET/PATCH/DELETE /api/v1/users/me`), `test_users_integration.py`; Frontend `services/userService.ts`, `schemas/userSchemas.ts`, `hooks/useUser.ts`, `pages/{SettingsPage,CalendarPage}.tsx`, `/calendar` & `/settings` routes, `tests/{SettingsPage,CalendarPage}.test.tsx`.
+- **Chunk 10 — Slice 7 (`54a0b18`):** Backend `schemas/user.py`, `services/user_service.py`, `api/v1/users.py` (`GET/PATCH/DELETE /api/v1/users/me`), `test_users_integration.py`; Frontend `services/userService.ts`, `schemas/userSchemas.ts`, `hooks/useUser.ts`, `pages/{SettingsPage,CalendarPage}.tsx`, `/calendar` & `/settings` routes, `tests/{SettingsPage,CalendarPage}.test.tsx`.
+- **Chunk 11 — Slice 8 (Current):** Public `LandingPage.tsx` (`/`), `StatusPage.tsx` (`/status`), `NotFoundPage.tsx` (`*`), `hooks/useDocumentMeta.ts` (`noindex` on private routes), skip links, `frontend/index.html` Open Graph tags, `public/{robots.txt,sitemap.xml}`, `tests/{App,LandingPage}.test.tsx`.
 
 ## 3. Latest Verified Test Results
 
@@ -34,10 +35,10 @@
 | Alembic schema check | `.\.venv\Scripts\alembic.exe check` | `No new upgrade operations detected.` (`521db29afa35`) |
 | Backend full suite | `.\.venv\Scripts\pytest.exe -v` | **54 passed** (2 non-fatal Starlette deprecation warnings) |
 | Backend linter | `.\.venv\Scripts\ruff.exe check .` | **All checks passed!** |
-| Frontend tests (Vitest) | `npm.cmd run test` | **47 passed** across 11 files |
+| Frontend tests (Vitest) | `npm.cmd run test` | **50 passed** across 12 files |
 | Frontend TypeScript | `npm.cmd run typecheck` | **Passed** (`tsc --noEmit` exit `0`) |
 | Frontend build | `npm.cmd run build` | **Passed** (`vite build` exit `0`) |
 
 ## 4. Next Up
 
-- **Chunk 11:** Slice 8 — Public Landing Page (`/`), live health page (`/status`), custom 404 page, `robots.txt`, `sitemap.xml`, SEO/Open Graph + `noindex` metadata, and Vitest tests.
+- **Chunk 12:** Slice 9 — Production deployment readiness (`vercel.json`, `Dockerfile`, `render.yaml`, `docs/DEPLOYMENT.md`), final `README.md` & documentation review, complete verification & live E2E smoke test, and final push to `origin/main`.

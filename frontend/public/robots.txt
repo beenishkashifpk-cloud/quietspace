@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Allow: /status
+Allow: /login
+Allow: /register
+Disallow: /app
+Disallow: /tasks
+Disallow: /focus
+Disallow: /goals
+Disallow: /analytics
+Disallow: /calendar
+Disallow: /settings
+Disallow: /account

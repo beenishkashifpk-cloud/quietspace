@@ -1,0 +1,103 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import App from "../src/App";
+
+function renderApp(initialPath = "/") {
+  window.history.pushState({}, "", initialPath);
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: {
+        retry: false,
+      },
+    },
+  });
+
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <App />
+    </QueryClientProvider>,
+  );
+}
+
+describe("QuietSpace Slice 8 LandingPage & SEO Meta", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("renders accessible public landing page for guests with login/register CTAs and indexable metadata", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.includes("/api/v1/auth/me")) {
+        return new Response(JSON.stringify({ detail: "Authentication required." }), {
+          status: 401,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      return new Response(JSON.stringify({}), { status: 404 });
+    });
+
+    renderApp("/");
+
+    expect(
+      await screen.findByRole("heading", {
+        name: /Design your time\. Protect your focus\. Achieve more\./i,
+      }),
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByRole("link", { name: "Start Focusing Today" }),
+    ).toHaveAttribute("href", "/register");
+    expect(
+      screen.getByRole("link", { name: "Sign in to Workspace" }),
+    ).toHaveAttribute("href", "/login");
+    expect(
+      screen.getByRole("heading", { name: "Built for sustained deep work" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Frequently Asked Questions" }),
+    ).toBeInTheDocument();
+    expect(
+      document.querySelector('meta[name="robots"]')?.getAttribute("content"),
+    ).toBe("index, follow");
+  });
+
+  it("shows Open Workspace CTA on / when authenticated and sets noindex on private workspace", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.includes("/api/v1/auth/me")) {
+        return new Response(
+          JSON.stringify({
+            user: {
+              id: "11111111-1111-1111-1111-111111111111",
+              name: "Alex Rivera",
+              email: "alex@example.com",
+              timezone: "UTC",
+              preferred_focus_minutes: 25,
+              preferred_break_minutes: 5,
+              created_at: "2026-12-02T00:00:00Z",
+            },
+            csrf_token: "csrf-land-1",
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      return new Response(JSON.stringify({}), { status: 404 });
+    });
+
+    renderApp("/");
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("link", { name: /Open Workspace \(Alex Rivera\)/i }),
+      ).toHaveAttribute("href", "/app");
+    });
+
+    renderApp("/settings");
+    await waitFor(() => {
+      expect(
+        document.querySelector('meta[name="robots"]')?.getAttribute("content"),
+      ).toBe("noindex, nofollow");
+    });
+  });
+});

@@ -3,7 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 
-function renderApp(initialPath = "/") {
+function renderApp(initialPath = "/status") {
   window.history.pushState({}, "", initialPath);
   const queryClient = new QueryClient({
     defaultOptions: {
@@ -20,12 +20,12 @@ function renderApp(initialPath = "/") {
   );
 }
 
-describe("QuietSpace Foundation Health", () => {
+describe("QuietSpace Foundation Health & 404 Routing", () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it("shows loading state and then renders connected health status", async () => {
+  it("shows loading state and then renders connected health status on /status", async () => {
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
       const url = String(input);
       if (url.includes("/api/v1/auth/me")) {
@@ -40,7 +40,7 @@ describe("QuietSpace Foundation Health", () => {
       });
     });
 
-    renderApp("/");
+    renderApp("/status");
 
     expect(screen.getByText(/Checking backend health/i)).toBeInTheDocument();
 
@@ -64,7 +64,7 @@ describe("QuietSpace Foundation Health", () => {
       });
     });
 
-    renderApp("/");
+    renderApp("/status");
 
     await waitFor(() => {
       expect(
@@ -85,10 +85,35 @@ describe("QuietSpace Foundation Health", () => {
       throw new Error("Network error");
     });
 
-    renderApp("/");
+    renderApp("/status");
 
     await waitFor(() => {
       expect(screen.getByText(/Backend API unreachable/i)).toBeInTheDocument();
     });
+  });
+
+  it("renders custom 404 NotFoundPage with noindex meta on unknown routes", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.includes("/api/v1/auth/me")) {
+        return new Response(JSON.stringify({ detail: "Authentication required." }), {
+          status: 401,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      return new Response(JSON.stringify({}), { status: 404 });
+    });
+
+    renderApp("/non-existent-route");
+
+    expect(
+      await screen.findByRole("heading", {
+        name: /This page isn't in your workspace/i,
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Return Home" })).toHaveAttribute("href", "/");
+    expect(
+      document.querySelector('meta[name="robots"]')?.getAttribute("content"),
+    ).toBe("noindex, nofollow");
   });
 });
