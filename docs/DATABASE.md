@@ -1,6 +1,6 @@
 # QuietSpace Database Design
 
-## Entity Relationship Diagram (Slices 1–4)
+## Entity Relationship Diagram (Slices 1–5)
 
 ```mermaid
 erDiagram
@@ -8,6 +8,7 @@ erDiagram
     users ||--o{ tasks : owns
     users ||--o{ focus_sessions : owns
     users ||--o{ distractions : owns
+    users ||--o{ goals : sets
     tasks ||--o{ focus_sessions : "tracks focus for"
     focus_sessions ||--o{ distractions : "logs interruptions"
 
@@ -73,6 +74,22 @@ erDiagram
         timestamptz logged_at
         timestamptz created_at
     }
+
+    goals {
+        uuid id PK
+        uuid user_id FK
+        varchar title
+        text description
+        varchar period_type
+        varchar metric_type
+        int target_value
+        int current_value
+        date start_date
+        date end_date
+        varchar status
+        timestamptz created_at
+        timestamptz updated_at
+    }
 ```
 
 ## Applied Migrations
@@ -113,3 +130,13 @@ erDiagram
   - `ck_distractions_category_valid`: `phone | social_media | notifications | noise | other_people | tiredness | personal_interruption | other`
   - `ck_distractions_note_length`: optional text up to `500` characters
   - Indexes: `ix_distractions_focus_session_id`, `ix_distractions_user_id`, `ix_distractions_user_id_category`, `ix_distractions_user_id_logged_at`
+
+### Slice 5 — `521db29afa35` (`create goals table`)
+- **Table:** `goals`
+- **Key constraints & indexes:**
+  - `goals.user_id` foreign key to `users.id` with `ON DELETE CASCADE`
+  - `ck_goals_period_type_valid`: `daily | weekly | monthly`
+  - `ck_goals_metric_type_valid`: `focus_minutes | tasks_completed | manual`
+  - `ck_goals_status_valid`: `active | completed | archived`
+  - `ck_goals_target_value_positive` (`1..100000`), `ck_goals_current_value_non_negative` (`0..1000000`), `ck_goals_date_range_valid` (`end_date >= start_date`)
+  - Indexes: `ix_goals_user_id`, `ix_goals_user_id_status`, `ix_goals_user_id_dates`

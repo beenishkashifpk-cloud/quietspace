@@ -63,3 +63,13 @@ Protected by session authentication; mutations enforce CSRF + strict `Origin`/`R
 - `POST /api/v1/focus/{session_id}/distractions` (`201 Created` / `404`) — Logs `{ category, note? }` (`note` max `500` chars) for a focus session owned by the current user.
 - `GET /api/v1/distractions` (`200 OK`) — Paginated user distractions ordered newest first; supports `category`, `focus_session_id`, `date_from`, `date_to`, `page`, `page_size`, and returns `category_counts`.
 - `DELETE /api/v1/distractions/{distraction_id}` (`204 No Content` / `404`) — Permanently removes a user-owned distraction log entry.
+
+## 6. Goals (`/api/v1/goals`)
+
+Protected by session authentication; mutations enforce CSRF + strict `Origin`/`Referer`.
+
+- `POST /api/v1/goals` (`201 Created`) — Creates a `daily | weekly | monthly` goal tracking `focus_minutes | tasks_completed | manual` (only `manual` accepts `current_value`).
+- `GET /api/v1/goals` (`200 OK`) — Paginated goals (`status`, `period_type`, `page`, `page_size`) returning server-computed timezone-aware `current_value`, `progress_percentage`, and `is_expired`.
+- `GET /api/v1/goals/{goal_id}` (`200 OK` / `404`)
+- `PATCH /api/v1/goals/{goal_id}` (`200 OK` / `404` / `422`) — Updates goal properties, freezes activity snapshot when transitioning to `archived`, and blocks manual edits to `current_value` on activity-backed goals.
+- `DELETE /api/v1/goals/{goal_id}` (`204 No Content` / `404`)

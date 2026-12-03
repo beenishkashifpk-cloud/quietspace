@@ -66,7 +66,7 @@
 - **Acceptance Criteria:** Users can log and manage distractions linked to focus sessions seamlessly.
 
 ### Chunk 6 — Slice 5 Backend: Goals Model, Migration & Activity-Backed API
-- **Status:** Pending
+- **Status:** Completed
 - **Objectives:** Implement `Goal` model (`period_type`: `daily | weekly | monthly`, `metric_type`: `focus_minutes | tasks_completed | manual`, `target_value`, `current_value` for manual only, `start_date`, `end_date`, `status`: `active | completed | archived`), migration, schemas, timezone-aware dynamic progress service (computing from `focus_sessions` where `session_type='focus'` and `tasks` where `status='completed'` inside `[start_date, end_date]` in user's IANA timezone), and CRUD endpoints (`/api/v1/goals`).
 - **Dependencies:** Chunk 0
 - **Files:** `backend/app/models/goal.py`, `models/{__init__,user}.py`, `migrations/versions/<rev>_create_goals_table.py`, `schemas/goal.py`, `services/goal_service.py`, `api/v1/goals.py`, `api/v1/router.py`, `tests/test_goals_{unit,integration}.py`, docs.
