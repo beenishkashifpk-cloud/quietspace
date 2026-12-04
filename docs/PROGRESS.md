@@ -1,7 +1,7 @@
 # QuietSpace — Project Progress
 
 **Last Updated:** 4 December 2026  
-**Project Status:** MVP Complete (Slices 0–9 / Chunks 0–12 verified); Frontend Redesign In Progress (Chunks 0–2 Completed).
+**Project Status:** MVP Complete (Slices 0–9 / Chunks 0–12 verified); Frontend Redesign In Progress (Chunks 0–3 Completed).
 
 ## 1. Repository & Database Snapshot
 
@@ -30,7 +30,8 @@
 - **Chunk 12 — Slice 9 (Final):** Production deployment configs (`frontend/vercel.json`, `backend/Dockerfile`, `backend/.dockerignore`, `backend/requirements.txt` `tzdata`, `render.yaml`, `docs/DEPLOYMENT.md`), updated `README.md` & `.env.example`, fixed stale-render auto-complete race in `FocusTimerCard.tsx` discovered during live browser testing (with regression check in `FocusPage.test.tsx`), and verified all user journeys end-to-end against live FastAPI + Vite + PostgreSQL 16.
 - **Redesign Chunk 0 (`7bf148d`) — Audit & Roadmap:** Inspected full frontend codebase and Vitest constraints; documented baseline findings and sequential execution plan in `docs/FRONTEND_REDESIGN_AUDIT.md` and `docs/FRONTEND_REDESIGN_ROADMAP.md`.
 - **Redesign Chunk 1 (`dd5697c`) — Design System Foundation, Theme Context & Icons:** Configured Light & Dark RGB CSS variables (`frontend/src/index.css`), Tailwind semantic token mappings & `darkMode: "class"` (`frontend/tailwind.config.js`), zero-FOUC inline theme script & `JetBrains Mono` (`frontend/index.html`), `ThemeProvider` (`frontend/src/context/ThemeContext.tsx`, integrated in `frontend/src/App.tsx`), internal 1.6px SVG icon set (`frontend/src/components/icons/Icons.tsx`), and `frontend/tests/ThemeContext.test.tsx`.
-- **Redesign Chunk 2 — Reusable UI Component Primitives & Chart Theme:** Built `Button`, `Card`, `StatCard`, `Input`, `Textarea`, `Select`, `Toggle`, `Badge`, `Tooltip`, `SegmentedControl`/`Tabs`, `ProgressBar`, `ProgressRing`, `Modal`, `ConfirmationDialog`, `EmptyState`, `Skeleton`, `FeedbackBanner`, and `useChartTheme()` hook in `frontend/src/components/ui/*` + `frontend/src/hooks/useChartTheme.ts`, verified by `frontend/tests/uiPrimitives.test.tsx`.
+- **Redesign Chunk 2 (`74285b6`) — Reusable UI Component Primitives & Chart Theme:** Built `Button`, `Card`, `StatCard`, `Input`, `Textarea`, `Select`, `Toggle`, `Badge`, `Tooltip`, `SegmentedControl`/`Tabs`, `ProgressBar`, `ProgressRing`, `Modal`, `ConfirmationDialog`, `EmptyState`, `Skeleton`, `FeedbackBanner`, and `useChartTheme()` hook in `frontend/src/components/ui/*` + `frontend/src/hooks/useChartTheme.ts`, verified by `frontend/tests/uiPrimitives.test.tsx`.
+- **Redesign Chunk 3 — Application Navigation Shell & Auth Pages:** Replaced wrapping header with collapsible `240px`/`72px` desktop sidebar (`sessionStorage`-backed), `56px` sticky utility bar with passive active-session pill + `ThemeToggle`, `375px` mobile slide-over drawer, `ZenModeContext`, editorial split-screen `AuthSplitLayout`, and redesigned `LoginPage`/`RegisterPage` with password visibility toggles; verified via 60 Vitest tests + live Light/Dark Desktop & Mobile browser QA.
 
 ## 3. Latest Verified Test Results
 
@@ -39,11 +40,11 @@
 | Alembic schema check | `.\.venv\Scripts\alembic.exe check` | `No new upgrade operations detected.` (`521db29afa35`) |
 | Backend full suite | `.\.venv\Scripts\pytest.exe -v` | **54 passed** (2 non-fatal Starlette deprecation warnings) |
 | Backend linter | `.\.venv\Scripts\ruff.exe check .` | **All checks passed!** |
-| Frontend tests (Vitest) | `npm.cmd run test` | **59 passed** across 14 files |
+| Frontend tests (Vitest) | `npm.cmd run test` | **60 passed** across 14 files |
 | Frontend TypeScript | `npm.cmd run typecheck` | **Passed** (`tsc --noEmit` exit `0`) |
 | Frontend build | `npm.cmd run build` | **Passed** (`vite build` exit `0`) |
-| Live E2E Browser Smoke | `http://localhost:5173` | **Chunk 1 Light/Dark CSS tokens verified** (`:root` + `.dark` bundle tokens loaded, zero non-API errors, `1440×900` & `375×812` clean) |
+| Live E2E Browser Smoke | `http://localhost:5173` + `:8000` | **Chunk 3 verified** across `/login`, `/register`, `/app` (Light & Dark, `1440×900` & `375×812`, sidebar collapse, mobile drawer, password toggle, sign-out) |
 
 ## 4. Next Up
 
-- **Redesign Chunk 3:** Application Navigation Shell (`AppLayout` collapsible sidebar + mobile drawer + utility bar), `ProtectedRoute`/`GuestOnlyRoute`/`AuthErrorState`, and split-screen Light/Dark `LoginPage` & `RegisterPage`.
+- **Redesign Chunk 4:** Public Experience (`LandingPage.tsx`, `StatusPage.tsx`, `NotFoundPage.tsx`) with interactive static product showcase tabs, bento feature vignettes, 3-step workflow, accessible FAQ accordion, and Light/Dark navbar.

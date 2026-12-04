@@ -306,4 +306,54 @@ describe("QuietSpace Slice 1 Authentication UI", () => {
 
     expect(screen.getByRole("button", { name: /Retry/i })).toBeInTheDocument();
   });
+
+  it("toggles password visibility on login and collapses/expands workspace sidebar without polluting localStorage", async () => {
+    let authenticated = false;
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.includes("/api/v1/auth/me")) {
+        if (!authenticated) {
+          return new Response(JSON.stringify({ detail: "Authentication required." }), {
+            status: 401,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+        return new Response(
+          JSON.stringify({ user: sampleUser, csrf_token: "csrf-shell" }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      if (url.includes("/api/v1/auth/login")) {
+        authenticated = true;
+        return new Response(
+          JSON.stringify({ user: sampleUser, csrf_token: "csrf-shell" }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      return new Response(JSON.stringify({}), { status: 404 });
+    });
+
+    renderApp("/login");
+
+    const pwdInput = await screen.findByLabelText(/^Password$/i);
+    expect(pwdInput).toHaveAttribute("type", "password");
+
+    fireEvent.click(screen.getByRole("button", { name: /Show password/i }));
+    expect(pwdInput).toHaveAttribute("type", "text");
+
+    fireEvent.click(screen.getByRole("button", { name: /Hide password/i }));
+    expect(pwdInput).toHaveAttribute("type", "password");
+
+    fireEvent.change(screen.getByLabelText(/^Email$/i), {
+      target: { value: "alex@example.com" },
+    });
+    fireEvent.change(pwdInput, { target: { value: "StrongPass123" } });
+    fireEvent.click(screen.getByRole("button", { name: /Sign in/i }));
+
+    const collapseBtn = await screen.findByRole("button", { name: /Collapse sidebar/i });
+    fireEvent.click(collapseBtn);
+    expect(screen.getByRole("button", { name: /Expand sidebar/i })).toBeInTheDocument();
+    expect(window.localStorage.length).toBe(0);
+    window.sessionStorage.clear();
+  });
 });

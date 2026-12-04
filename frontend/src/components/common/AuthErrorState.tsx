@@ -1,4 +1,6 @@
 import { Link } from "react-router-dom";
+import { AlertCircleIcon } from "../icons/Icons";
+import { Button } from "../ui/Button";
 
 interface AuthErrorStateProps {
   message: string;
@@ -11,28 +13,25 @@ export function AuthErrorState({ message, isRetrying, onRetry }: AuthErrorStateP
     <div className="flex min-h-screen items-center justify-center bg-canvas px-6 py-12 text-ink-primary">
       <div
         role="alert"
-        className="w-full max-w-md rounded-2xl border border-status-error/30 bg-surface p-8 shadow-sm"
+        className="w-full max-w-md rounded-2xl border border-status-danger/30 bg-surface p-8 shadow-card"
       >
-        <p className="text-xs font-semibold uppercase tracking-wider text-status-error">
-          Session Check Unavailable
-        </p>
-        <h1 className="mt-2 text-xl font-semibold tracking-tight">
+        <div className="inline-flex items-center gap-2 rounded-full bg-status-danger-bg px-2.5 py-1 text-xs font-semibold text-status-danger">
+          <AlertCircleIcon className="h-3.5 w-3.5" />
+          <span>Session Check Unavailable</span>
+        </div>
+
+        <h1 className="mt-3 text-xl font-semibold tracking-tight text-ink-primary">
           Could not verify authentication status
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-ink-secondary">{message}</p>
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={onRetry}
-            disabled={isRetrying}
-            className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white transition hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 disabled:opacity-60"
-          >
+          <Button variant="primary" loading={isRetrying} onClick={onRetry}>
             {isRetrying ? "Retrying..." : "Retry"}
-          </button>
+          </Button>
           <Link
-            to="/"
-            className="rounded-lg border border-black/15 px-4 py-2 text-sm font-medium text-ink-primary transition hover:bg-canvas"
+            to="/status"
+            className="inline-flex h-9 items-center justify-center rounded-lg border border-line bg-surface px-4 text-sm font-medium text-ink-primary transition-colors hover:bg-subtle"
           >
             Back to Status
           </Link>

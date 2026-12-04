@@ -65,14 +65,16 @@ export function Badge({
 
 export interface TooltipProps {
   content: string;
-  side?: "top" | "bottom" | "right";
+  side?: "top" | "top-end" | "bottom" | "bottom-end" | "right";
   children: ReactNode;
   className?: string;
 }
 
 const POSITION_CLASSES = {
   top: "bottom-full left-1/2 -translate-x-1/2 mb-1.5",
+  "top-end": "bottom-full right-0 mb-1.5",
   bottom: "top-full left-1/2 -translate-x-1/2 mt-1.5",
+  "bottom-end": "top-full right-0 mt-1.5",
   right: "left-full top-1/2 -translate-y-1/2 ml-2",
 };
 
@@ -90,7 +92,7 @@ export function Tooltip({
         id={tooltipId}
         role="tooltip"
         className={cn(
-          "pointer-events-none absolute z-40 whitespace-nowrap rounded-lg border border-line bg-elevated px-2.5 py-1 text-[11px] font-medium text-ink-primary opacity-0 shadow-popover transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100",
+          "pointer-events-none absolute z-40 hidden sm:block whitespace-nowrap rounded-lg border border-line bg-elevated px-2.5 py-1 text-[11px] font-medium text-ink-primary opacity-0 shadow-popover transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100",
           POSITION_CLASSES[side],
         )}
       >

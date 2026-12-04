@@ -11,7 +11,7 @@ Sequential, chunk-based implementation plan transforming QuietSpace into a cohes
 | Chunk 0 | Full Audit & Redesign Roadmap | Completed |
 | Chunk 1 | Design System Foundation, Theme Context & Icon Set | Completed |
 | Chunk 2 | Reusable UI Component Primitives & Unit Tests | Completed |
-| Chunk 3 | Application Navigation Shell (Sidebar + Drawer) & Auth Pages | Pending |
+| Chunk 3 | Application Navigation Shell (Sidebar + Drawer) & Auth Pages | Completed |
 | Chunk 4 | Public Experience (`/`, `/status`, `404`) | Pending |
 | Chunk 5 | Workspace Dashboard (`/app`) | Pending |
 | Chunk 6 | Focus Timer, Focus Mode & Distraction Logger (`/focus`) | Pending |
@@ -60,7 +60,7 @@ Sequential, chunk-based implementation plan transforming QuietSpace into a cohes
 ---
 
 ### Chunk 3 — Application Navigation Shell & Auth Pages (`/login`, `/register`)
-- **Status:** Pending
+- **Status:** Completed
 - **Objective:** Replace the wrapping 2-row header with a scalable desktop sidebar (`240px` expanded / `72px` collapsed) + slim `56px` utility bar (active timer indicator, theme toggle, compact user account/sign-out menu) + mobile slide-over drawer, and redesign `/login` and `/register` with an editorial split layout and password visibility toggle.
 - **Exact Scope:** Refactor `AppLayout.tsx`, `ProtectedRoute.tsx`, `GuestOnlyRoute.tsx`, `AuthErrorState.tsx`, `LoginPage.tsx`, `RegisterPage.tsx`; preserve existing CSRF/cookie/redirect security and update `AuthFlow.test.tsx` only if menu placement changes interaction steps (keeping 100% security assertions).
 - **Files Involved:** `frontend/src/components/layout/{AppLayout,ProtectedRoute,GuestOnlyRoute}.tsx`, `frontend/src/components/common/AuthErrorState.tsx`, `frontend/src/pages/{LoginPage,RegisterPage}.tsx`, `frontend/tests/AuthFlow.test.tsx`.
