@@ -16,7 +16,7 @@ Sequential, chunk-based implementation plan transforming QuietSpace into a cohes
 | Chunk 5 | Workspace Dashboard (`/app`) | Completed |
 | Chunk 6 | Focus Timer, Focus Mode & Distraction Logger (`/focus`) | Completed |
 | Chunk 7 | Tasks & Calendar Planner (`/tasks`, `/calendar`) | Completed |
-| Chunk 8 | Goals & Focus Intelligence Analytics (`/goals`, `/analytics`) | Pending |
+| Chunk 8 | Goals & Focus Intelligence Analytics (`/goals`, `/analytics`) | Completed |
 | Chunk 9 | Settings, Appearance, Account & Accessibility Polish (`/settings`, `/account`) | Pending |
 | Chunk 10 | Final Cross-App Visual QA, Regression Suite & Synchronization | Pending |
 
@@ -120,7 +120,7 @@ Sequential, chunk-based implementation plan transforming QuietSpace into a cohes
 ---
 
 ### Chunk 8 — Goals & Focus Intelligence Analytics (`/goals`, `/analytics`)
-- **Status:** Pending
+- **Status:** Completed
 - **Objective:** Redesign `GoalsPage`, `GoalCard`, `GoalFormModal`, `DeleteGoalDialog` (clearer auto-tracked vs manual check-in UI, expired/archived pills, animated bars), and `AnalyticsPage` + `DistractionBreakdownChart` (theme-reactive charts via `useChartTheme()`, clean week-over-week comparison badge, honest metric cards, distraction category proportion rows).
 - **Exact Scope:** Refactor `GoalsPage.tsx`, `components/goals/*.tsx`, `AnalyticsPage.tsx`, `DistractionBreakdownChart.tsx`.
 - **Files Involved:** `frontend/src/pages/{GoalsPage,AnalyticsPage}.tsx`, `frontend/src/components/goals/*.tsx`, `frontend/src/components/analytics/DistractionBreakdownChart.tsx`, `frontend/tests/{GoalsPage,AnalyticsPage}.test.tsx`.

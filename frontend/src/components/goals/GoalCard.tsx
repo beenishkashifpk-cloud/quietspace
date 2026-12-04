@@ -5,6 +5,8 @@ import type {
   GoalPeriodType,
   GoalStatus,
 } from "../../types/goal";
+import { CheckIcon, EditIcon, TrashIcon } from "../icons/Icons";
+import { Badge, Button, Card, ProgressBar, type BadgeTone } from "../ui";
 
 interface GoalCardProps {
   goal: Goal;
@@ -27,19 +29,10 @@ const METRIC_LABELS: Record<GoalMetricType, { label: string; unit: string }> = {
   manual: { label: "Manual Target", unit: "units" },
 };
 
-const STATUS_BADGES: Record<GoalStatus, { label: string; className: string }> = {
-  active: {
-    label: "Active",
-    className: "border-accent/30 bg-accent/10 text-accent",
-  },
-  completed: {
-    label: "Completed",
-    className: "border-status-success/30 bg-status-success/10 text-status-success",
-  },
-  archived: {
-    label: "Archived",
-    className: "border-black/15 bg-canvas text-ink-secondary",
-  },
+const STATUS_META: Record<GoalStatus, { label: string; tone: BadgeTone }> = {
+  active: { label: "Active", tone: "accent" },
+  completed: { label: "Completed", tone: "success" },
+  archived: { label: "Archived", tone: "neutral" },
 };
 
 export function GoalCard({
@@ -57,7 +50,7 @@ export function GoalCard({
   }, [goal.current_value]);
 
   const metricInfo = METRIC_LABELS[goal.metric_type];
-  const statusInfo = STATUS_BADGES[goal.status];
+  const statusInfo = STATUS_META[goal.status];
   const isManualEditable =
     goal.metric_type === "manual" && goal.status !== "archived";
 
@@ -69,173 +62,180 @@ export function GoalCard({
     await onManualProgressUpdate(goal, parsed);
   };
 
+  const progressTone =
+    goal.status === "completed" || goal.progress_percentage >= 100
+      ? "success"
+      : goal.is_expired
+        ? "warning"
+        : "accent";
+
   return (
-    <article
-      aria-label={`Goal ${goal.title}`}
-      className="flex flex-col justify-between rounded-xl border border-black/10 bg-surface p-5 shadow-sm"
-    >
-      <div>
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center rounded-full border border-black/10 bg-canvas px-2.5 py-0.5 text-xs font-medium text-ink-primary">
-              {PERIOD_LABELS[goal.period_type]}
-            </span>
-            <span className="inline-flex items-center rounded-full border border-accent/25 bg-accent/5 px-2.5 py-0.5 text-xs font-medium text-accent">
-              {metricInfo.label}
-            </span>
-            <span
-              className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusInfo.className}`}
-            >
+    <article aria-label={`Goal ${goal.title}`} className="h-full">
+      <Card
+        variant="interactive"
+        padding="md"
+        className="flex h-full flex-col justify-between"
+      >
+        <div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Badge tone="neutral">{PERIOD_LABELS[goal.period_type]}</Badge>
+            <Badge tone="info">{metricInfo.label}</Badge>
+            <Badge tone={statusInfo.tone} dot>
               {statusInfo.label}
-            </span>
-            {goal.is_expired ? (
-              <span className="inline-flex items-center rounded-full border border-status-warning/40 bg-status-warning/15 px-2.5 py-0.5 text-xs font-medium text-ink-primary">
-                Expired
+            </Badge>
+            {goal.is_expired ? <Badge tone="warning">Expired</Badge> : null}
+          </div>
+
+          <h3 className="mt-3.5 text-base font-semibold tracking-[-0.015em] text-ink-primary">
+            {goal.title}
+          </h3>
+          {goal.description ? (
+            <p className="mt-1 whitespace-pre-line text-xs sm:text-sm leading-relaxed text-ink-secondary">
+              {goal.description}
+            </p>
+          ) : null}
+
+          <div className="mt-4 rounded-xl border border-line bg-subtle/55 p-3.5 space-y-2">
+            <div className="flex items-baseline justify-between gap-2 text-xs">
+              <span className="font-mono font-semibold tabular-nums text-ink-primary">
+                {goal.current_value} / {goal.target_value} {metricInfo.unit}
               </span>
-            ) : null}
+              <span className="font-mono text-sm font-semibold tabular-nums text-accent-ink">
+                {goal.progress_percentage}%
+              </span>
+            </div>
+
+            <ProgressBar
+              value={goal.progress_percentage}
+              max={100}
+              size="md"
+              tone={progressTone}
+              ariaLabel={`Progress for ${goal.title}`}
+            />
+
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-ink-muted">
+              <span className="tabular-nums">
+                {goal.start_date} to {goal.end_date}
+              </span>
+              <span className="font-medium">
+                {goal.status === "archived"
+                  ? "Frozen on archive"
+                  : goal.metric_type === "manual"
+                    ? "Manual check-in"
+                    : "Auto-tracked"}
+              </span>
+            </div>
           </div>
+
+          {isManualEditable ? (
+            <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface p-2.5">
+              <label
+                htmlFor={`manual-progress-${goal.id}`}
+                className="text-xs font-medium text-ink-secondary"
+              >
+                Check-in:
+              </label>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={isUpdating || goal.current_value <= 0}
+                  onClick={() => {
+                    void onManualProgressUpdate(
+                      goal,
+                      Math.max(0, goal.current_value - 1),
+                    );
+                  }}
+                  aria-label={`Decrease manual progress for ${goal.title}`}
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-subtle text-xs font-semibold text-ink-primary transition-colors hover:bg-surface disabled:opacity-45"
+                >
+                  -1
+                </button>
+                <input
+                  id={`manual-progress-${goal.id}`}
+                  aria-label={`Manual progress for ${goal.title}`}
+                  type="number"
+                  min={0}
+                  max={1000000}
+                  value={manualDraft}
+                  onChange={(event) => setManualDraft(event.target.value)}
+                  disabled={isUpdating}
+                  className="h-8 w-20 rounded-lg border border-line bg-surface px-2.5 text-center font-mono text-xs tabular-nums text-ink-primary focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+                />
+                <button
+                  type="button"
+                  disabled={isUpdating}
+                  onClick={() => {
+                    void onManualProgressUpdate(goal, goal.current_value + 1);
+                  }}
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-subtle text-xs font-semibold text-ink-primary transition-colors hover:bg-surface disabled:opacity-45"
+                >
+                  +1
+                </button>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  disabled={isUpdating}
+                  onClick={() => {
+                    void handleSaveManual();
+                  }}
+                >
+                  Save
+                </Button>
+              </div>
+            </div>
+          ) : null}
         </div>
 
-        <h3 className="mt-3 text-base font-semibold text-ink-primary">
-          {goal.title}
-        </h3>
-        {goal.description ? (
-          <p className="mt-1 whitespace-pre-line text-xs text-ink-secondary">
-            {goal.description}
-          </p>
-        ) : null}
-
-        <div className="mt-4 space-y-1.5">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-medium text-ink-primary">
-              {goal.current_value} / {goal.target_value} {metricInfo.unit}
-            </span>
-            <span className="font-semibold text-accent">
-              {goal.progress_percentage}%
-            </span>
-          </div>
-          <div
-            role="progressbar"
-            aria-label={`Progress for ${goal.title}`}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(goal.progress_percentage)}
-            className="h-2 w-full overflow-hidden rounded-full bg-black/10"
-          >
-            <div
-              className={`h-full rounded-full transition-all duration-300 ${
-                goal.status === "completed" || goal.progress_percentage >= 100
-                  ? "bg-status-success"
-                  : goal.status === "archived"
-                    ? "bg-ink-secondary"
-                    : "bg-accent"
-              }`}
-              style={{ width: `${Math.min(100, goal.progress_percentage)}%` }}
-            />
-          </div>
-          <div className="flex items-center justify-between text-[11px] text-ink-secondary">
-            <span>
-              {goal.start_date} to {goal.end_date}
-            </span>
-            <span>
-              {goal.status === "archived"
-                ? "Frozen on archive"
-                : goal.metric_type === "manual"
-                  ? "Manual check-in"
-                  : "Auto-tracked"}
-            </span>
-          </div>
-        </div>
-
-        {isManualEditable ? (
-          <div className="mt-4 flex flex-wrap items-center gap-2 rounded-lg border border-black/10 bg-canvas p-2.5">
-            <label
-              htmlFor={`manual-progress-${goal.id}`}
-              className="text-xs font-medium text-ink-secondary"
-            >
-              Update value:
-            </label>
-            <input
-              id={`manual-progress-${goal.id}`}
-              aria-label={`Manual progress for ${goal.title}`}
-              type="number"
-              min={0}
-              max={1000000}
-              value={manualDraft}
-              onChange={(event) => setManualDraft(event.target.value)}
+        <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-line pt-3.5">
+          {goal.status === "active" ? (
+            <Button
+              variant="secondary"
+              size="sm"
               disabled={isUpdating}
-              className="w-20 rounded-md border border-black/15 bg-surface px-2 py-1 text-xs text-ink-primary focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-            />
-            <button
-              type="button"
-              disabled={isUpdating}
+              leftIcon={<CheckIcon className="h-3.5 w-3.5 text-status-success" />}
               onClick={() => {
-                void handleSaveManual();
+                void onStatusChange(goal, "completed");
               }}
-              className="rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-white hover:bg-accent-hover disabled:opacity-50"
             >
-              Save
-            </button>
-            <button
-              type="button"
-              disabled={isUpdating}
-              onClick={() => {
-                void onManualProgressUpdate(goal, goal.current_value + 1);
-              }}
-              className="rounded-md border border-black/15 bg-surface px-2 py-1 text-xs font-medium text-ink-primary hover:bg-black/5 disabled:opacity-50"
-            >
-              +1
-            </button>
-          </div>
-        ) : null}
-      </div>
+              Complete
+            </Button>
+          ) : null}
 
-      <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-black/10 pt-3">
-        {goal.status === "active" ? (
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="sm"
             disabled={isUpdating}
             onClick={() => {
-              void onStatusChange(goal, "completed");
+              void onStatusChange(
+                goal,
+                goal.status === "archived" ? "active" : "archived",
+              );
             }}
-            className="rounded-lg border border-status-success/35 bg-status-success/10 px-2.5 py-1 text-xs font-medium text-status-success hover:bg-status-success/15 disabled:opacity-50"
           >
-            Complete
-          </button>
-        ) : null}
+            {goal.status === "archived" ? "Restore" : "Archive"}
+          </Button>
 
-        <button
-          type="button"
-          disabled={isUpdating}
-          onClick={() => {
-            void onStatusChange(
-              goal,
-              goal.status === "archived" ? "active" : "archived",
-            );
-          }}
-          className="rounded-lg border border-black/15 bg-surface px-2.5 py-1 text-xs font-medium text-ink-primary hover:bg-canvas disabled:opacity-50"
-        >
-          {goal.status === "archived" ? "Restore" : "Archive"}
-        </button>
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={isUpdating}
+            leftIcon={<EditIcon className="h-3.5 w-3.5" />}
+            onClick={() => onEdit(goal)}
+          >
+            Edit
+          </Button>
 
-        <button
-          type="button"
-          disabled={isUpdating}
-          onClick={() => onEdit(goal)}
-          className="rounded-lg border border-black/15 bg-surface px-2.5 py-1 text-xs font-medium text-ink-primary hover:bg-canvas disabled:opacity-50"
-        >
-          Edit
-        </button>
-
-        <button
-          type="button"
-          disabled={isUpdating}
-          onClick={() => onDelete(goal)}
-          className="rounded-lg border border-status-error/30 bg-surface px-2.5 py-1 text-xs font-medium text-status-error hover:bg-status-error/10 disabled:opacity-50"
-        >
-          Delete
-        </button>
-      </div>
+          <Button
+            variant="danger-outline"
+            size="sm"
+            disabled={isUpdating}
+            leftIcon={<TrashIcon className="h-3.5 w-3.5" />}
+            onClick={() => onDelete(goal)}
+          >
+            Delete
+          </Button>
+        </div>
+      </Card>
     </article>
   );
 }

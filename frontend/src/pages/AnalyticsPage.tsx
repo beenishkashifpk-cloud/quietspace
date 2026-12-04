@@ -1,7 +1,19 @@
 import { useMemo, useState } from "react";
 import { DistractionBreakdownChart } from "../components/analytics/DistractionBreakdownChart";
-import { FocusTrendChart, type FocusTrendDatum } from "../components/analytics/FocusTrendChart";
+import {
+  FocusTrendChart,
+  type FocusTrendDatum,
+} from "../components/analytics/FocusTrendChart";
+import {
+  AnalyticsIcon,
+  CheckCircleIcon,
+  ChevronDownIcon,
+  ClockIcon,
+  FlameIcon,
+  SparkleCalmIcon,
+} from "../components/icons/Icons";
 import { AppLayout } from "../components/layout/AppLayout";
+import { Badge, FeedbackBanner, StatCard, cn } from "../components/ui";
 import {
   useAnalyticsOverviewQuery,
   useDailyAnalyticsQuery,
@@ -67,7 +79,9 @@ export function AnalyticsPage() {
         subtitle: "Monday–Sunday totals (current week marked partial until Sunday).",
         data: (weeklyQuery.data?.items ?? []).map(
           (item): FocusTrendDatum => ({
-            label: item.is_partial ? `${item.week_start.slice(5)}*` : item.week_start.slice(5),
+            label: item.is_partial
+              ? `${item.week_start.slice(5)}*`
+              : item.week_start.slice(5),
             focusMinutes: Math.round(item.focus_seconds / 60),
             completedTasks: item.completed_tasks,
           }),
@@ -105,17 +119,20 @@ export function AnalyticsPage() {
     if (wow.status === "insufficient_baseline") {
       return "Insufficient previous-week baseline (0m recorded last week).";
     }
-    const prefix = wow.percentage_change !== null && wow.percentage_change > 0 ? "+" : "";
-    const partialNote = wow.is_current_week_partial ? " (current week in progress)" : "";
+    const prefix =
+      wow.percentage_change !== null && wow.percentage_change > 0 ? "+" : "";
+    const partialNote = wow.is_current_week_partial
+      ? " (current week in progress)"
+      : "";
     return `${prefix}${wow.percentage_change}% vs last week (${formatHoursMinutes(wow.previous_week_seconds)})${partialNote}`;
   }, [overview]);
 
   return (
     <AppLayout>
-      <div className="space-y-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="space-y-6 animate-fade-in">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-ink-primary">
+            <h1 className="text-2xl font-semibold tracking-[-0.02em] text-ink-primary">
               Focus Analytics
             </h1>
             <p className="mt-1 text-sm text-ink-secondary">
@@ -126,111 +143,110 @@ export function AnalyticsPage() {
               .
             </p>
           </div>
+          {overview?.timezone ? (
+            <Badge tone="accent" dot>
+              {overview.timezone}
+            </Badge>
+          ) : null}
         </div>
 
         {overviewQuery.isLoading ? (
-          <div aria-label="Loading analytics overview" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div
+            aria-label="Loading analytics overview"
+            className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+          >
             {[0, 1, 2, 3].map((idx) => (
-              <div
-                key={idx}
-                className="h-28 animate-pulse rounded-xl border border-black/10 bg-surface"
-              />
+              <StatCard key={idx} label="Loading" value="—" loading />
             ))}
           </div>
         ) : overviewQuery.isError ? (
-          <section className="rounded-xl border border-status-error/25 bg-status-error/10 p-6">
-            <p className="text-sm font-medium text-status-error">
-              {overviewQuery.error instanceof ApiError
+          <FeedbackBanner
+            tone="error"
+            message={
+              overviewQuery.error instanceof ApiError
                 ? overviewQuery.error.message
-                : "Unable to load analytics overview."}
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                void overviewQuery.refetch();
-              }}
-              className="mt-3 rounded-lg border border-black/15 bg-surface px-3.5 py-1.5 text-xs font-medium text-ink-primary hover:bg-canvas"
-            >
-              Retry Overview
-            </button>
-          </section>
+                : "Unable to load analytics overview."
+            }
+            retryLabel="Retry Overview"
+            onRetry={() => {
+              void overviewQuery.refetch();
+            }}
+          />
         ) : overview ? (
           <>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <article className="rounded-xl border border-black/10 bg-surface p-5 shadow-sm">
-                <p className="text-xs font-medium text-ink-secondary">Total Focus Time</p>
-                <p className="mt-2 text-2xl font-semibold tracking-tight text-ink-primary">
-                  {formatHoursMinutes(overview.total_focus_seconds)}
-                </p>
-                <p className="mt-1 text-xs text-ink-secondary">
-                  {overview.total_focus_sessions} sessions · Avg{" "}
-                  {overview.average_session_seconds > 0
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <StatCard
+                label="Total Focus Time"
+                value={formatHoursMinutes(overview.total_focus_seconds)}
+                hint={`${overview.total_focus_sessions} sessions · Avg ${
+                  overview.average_session_seconds > 0
                     ? formatDurationLabel(overview.average_session_seconds)
-                    : "0m"}
-                </p>
-              </article>
+                    : "0m"
+                }`}
+                icon={<ClockIcon className="h-4 w-4" />}
+              />
 
-              <article className="rounded-xl border border-black/10 bg-surface p-5 shadow-sm">
-                <p className="text-xs font-medium text-ink-secondary">
-                  Daily / Weekly / Monthly
-                </p>
-                <p className="mt-2 text-lg font-semibold tracking-tight text-ink-primary">
-                  {formatHoursMinutes(overview.daily_focus_seconds)} ·{" "}
-                  {formatHoursMinutes(overview.weekly_focus_seconds)} ·{" "}
-                  {formatHoursMinutes(overview.monthly_focus_seconds)}
-                </p>
-                <p className="mt-1 text-xs text-ink-secondary">{wowSummary}</p>
-              </article>
+              <StatCard
+                label="Daily / Weekly / Monthly"
+                value={
+                  <span className="text-lg font-semibold">
+                    {formatHoursMinutes(overview.daily_focus_seconds)} &middot;{" "}
+                    {formatHoursMinutes(overview.weekly_focus_seconds)} &middot;{" "}
+                    {formatHoursMinutes(overview.monthly_focus_seconds)}
+                  </span>
+                }
+                hint={wowSummary}
+                icon={<AnalyticsIcon className="h-4 w-4" />}
+              />
 
-              <article className="rounded-xl border border-black/10 bg-surface p-5 shadow-sm">
-                <p className="text-xs font-medium text-ink-secondary">
-                  Tasks & Goals Completion
-                </p>
-                <p className="mt-2 text-2xl font-semibold tracking-tight text-ink-primary">
-                  {overview.task_completion_rate}% / {overview.goal_completion_rate}%
-                </p>
-                <p className="mt-1 text-xs text-ink-secondary">
-                  Tasks: {overview.planned_vs_completed_tasks.completed_tasks}/
-                  {overview.planned_vs_completed_tasks.eligible_tasks} (
-                  {overview.planned_vs_completed_tasks.cancelled_tasks} cancelled excl.) ·
-                  Goals: {overview.completed_goals_count}/
-                  {overview.active_goals_count + overview.completed_goals_count}
-                </p>
-              </article>
+              <StatCard
+                label="Tasks & Goals Completion"
+                value={`${overview.task_completion_rate}% / ${overview.goal_completion_rate}%`}
+                hint={`Tasks: ${overview.planned_vs_completed_tasks.completed_tasks}/${overview.planned_vs_completed_tasks.eligible_tasks} (${overview.planned_vs_completed_tasks.cancelled_tasks} excl.) · Goals: ${overview.completed_goals_count}/${overview.active_goals_count + overview.completed_goals_count}`}
+                icon={<CheckCircleIcon className="h-4 w-4" />}
+              />
 
-              <article className="rounded-xl border border-black/10 bg-surface p-5 shadow-sm">
-                <p className="text-xs font-medium text-ink-secondary">
-                  Peak Window & Consistency
-                </p>
-                <p className="mt-2 text-lg font-semibold tracking-tight text-ink-primary">
-                  {overview.most_productive_hour_window
-                    ? overview.most_productive_hour_window.label
-                    : "Insufficient data"}
-                </p>
-                <p className="mt-1 text-xs text-ink-secondary">
-                  Consistency: {overview.focus_consistency_days}/
-                  {overview.consistency_window_days} days · Streak:{" "}
-                  {overview.current_streak_days}d
-                </p>
-              </article>
+              <StatCard
+                label="Peak Window & Consistency"
+                value={
+                  overview.most_productive_hour_window ? (
+                    overview.most_productive_hour_window.label
+                  ) : (
+                    <span className="text-lg font-semibold">Insufficient data</span>
+                  )
+                }
+                hint={`Consistency: ${overview.focus_consistency_days}/${overview.consistency_window_days} days · Streak: ${overview.current_streak_days}d`}
+                icon={<SparkleCalmIcon className="h-4 w-4" />}
+              />
             </div>
 
             {overview.most_common_distraction ? (
-              <div className="rounded-xl border border-status-warning/30 bg-status-warning/10 px-4 py-3 text-xs text-ink-primary">
-                Most frequent distraction:{" "}
-                <strong>
-                  {DISTRACTION_CATEGORY_LABELS[overview.most_common_distraction.category]}
-                </strong>{" "}
-                ({overview.most_common_distraction.count} logs ·{" "}
-                {overview.most_common_distraction.share_percentage}% of interruptions).
+              <div className="flex items-center gap-2.5 rounded-2xl border border-status-warning/30 bg-status-warning-bg px-4 py-3 text-xs sm:text-sm text-ink-primary">
+                <FlameIcon className="h-4 w-4 shrink-0 text-status-warning" />
+                <span>
+                  Most frequent distraction:{" "}
+                  <strong>
+                    {
+                      DISTRACTION_CATEGORY_LABELS[
+                        overview.most_common_distraction.category
+                      ]
+                    }
+                  </strong>{" "}
+                  ({overview.most_common_distraction.count} logs &middot;{" "}
+                  {overview.most_common_distraction.share_percentage}% of interruptions).
+                </span>
               </div>
             ) : null}
           </>
         ) : null}
 
-        <div className="space-y-3">
+        <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div role="group" aria-label="Analytics trend granularity" className="flex flex-wrap gap-2">
+            <div
+              role="group"
+              aria-label="Analytics trend granularity"
+              className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-line bg-subtle p-1"
+            >
               {(
                 [
                   { id: "daily14", label: "Daily (14d)" },
@@ -244,11 +260,12 @@ export function AnalyticsPage() {
                   type="button"
                   aria-pressed={trendRange === tab.id}
                   onClick={() => setTrendRange(tab.id)}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                  className={cn(
+                    "rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-150",
                     trendRange === tab.id
-                      ? "bg-accent text-white shadow-sm"
-                      : "border border-black/15 bg-surface text-ink-primary hover:bg-canvas"
-                  }`}
+                      ? "bg-surface text-ink-primary shadow-sm border border-line/70"
+                      : "text-ink-secondary hover:text-ink-primary border border-transparent",
+                  )}
                 >
                   {tab.label}
                 </button>
@@ -256,20 +273,28 @@ export function AnalyticsPage() {
             </div>
 
             <div className="flex items-center gap-2">
-              <label htmlFor="distraction-window-select" className="text-xs text-ink-secondary">
+              <label
+                htmlFor="distraction-window-select"
+                className="text-xs font-medium text-ink-secondary"
+              >
                 Distraction window:
               </label>
-              <select
-                id="distraction-window-select"
-                aria-label="Distraction analytics window"
-                value={distractionDays}
-                onChange={(event) => setDistractionDays(Number(event.target.value))}
-                className="rounded-lg border border-black/15 bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-primary focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              >
-                <option value={14}>Last 14 days</option>
-                <option value={30}>Last 30 days</option>
-                <option value={90}>Last 90 days</option>
-              </select>
+              <div className="relative">
+                <select
+                  id="distraction-window-select"
+                  aria-label="Distraction analytics window"
+                  value={distractionDays}
+                  onChange={(event) =>
+                    setDistractionDays(Number(event.target.value))
+                  }
+                  className="h-9 appearance-none rounded-xl border border-line bg-surface pl-3 pr-8 text-xs font-medium text-ink-primary focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+                >
+                  <option value={14}>Last 14 days</option>
+                  <option value={30}>Last 30 days</option>
+                  <option value={90}>Last 90 days</option>
+                </select>
+                <ChevronDownIcon className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted" />
+              </div>
             </div>
           </div>
 

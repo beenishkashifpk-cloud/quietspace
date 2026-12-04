@@ -8,6 +8,14 @@ import type {
   GoalCreatePayload,
   GoalUpdatePayload,
 } from "../../types/goal";
+import {
+  Button,
+  FeedbackBanner,
+  Input,
+  Modal,
+  Select,
+  Textarea,
+} from "../ui";
 
 interface GoalFormModalProps {
   isOpen: boolean;
@@ -83,19 +91,6 @@ export function GoalFormModal({
     }
   }, [isOpen, editingGoal, reset]);
 
-  useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !isSubmitting) {
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, isSubmitting, onClose]);
-
   if (!isOpen) {
     return null;
   }
@@ -142,252 +137,126 @@ export function GoalFormModal({
   });
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 py-6"
-      role="presentation"
-      onClick={(event) => {
-        if (event.target === event.currentTarget && !isSubmitting) {
-          onClose();
-        }
-      }}
+    <Modal
+      open={isOpen}
+      onClose={onClose}
+      busy={isSubmitting}
+      title={editingGoal ? "Edit goal" : "Create goal"}
+      description={
+        editingGoal
+          ? "Adjust target thresholds, timeframe, or goal status."
+          : "Set a focus, task completion, or manual milestone."
+      }
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="goal-modal-title"
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-black/10 bg-surface p-6 shadow-xl"
-      >
-        <div className="flex items-center justify-between gap-3">
-          <h2 id="goal-modal-title" className="text-lg font-semibold tracking-tight">
-            {editingGoal ? "Edit goal" : "Create goal"}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={isSubmitting}
-            aria-label="Close goal modal"
-            className="rounded-lg px-2 py-1 text-sm text-ink-secondary hover:bg-canvas hover:text-ink-primary"
+      <form onSubmit={onSubmit} noValidate className="space-y-4">
+        {serverError ? <FeedbackBanner tone="error" message={serverError} /> : null}
+
+        <Input
+          id="goal-title"
+          label="Title"
+          type="text"
+          placeholder="e.g., Weekly Deep Work Sprint"
+          error={errors.title?.message}
+          {...register("title")}
+        />
+
+        <Textarea
+          id="goal-description"
+          label="Description (optional)"
+          rows={2}
+          placeholder="Context or milestone criteria..."
+          error={errors.description?.message}
+          {...register("description")}
+        />
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Select
+            id="goal-period"
+            label="Period"
+            disabled={Boolean(editingGoal)}
+            {...register("period_type")}
           >
-            ✕
-          </button>
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+          </Select>
+
+          <Select
+            id="goal-metric"
+            label="Metric"
+            disabled={Boolean(editingGoal)}
+            {...register("metric_type")}
+          >
+            <option value="focus_minutes">Focus Minutes</option>
+            <option value="tasks_completed">Tasks Completed</option>
+            <option value="manual">Manual Target</option>
+          </Select>
         </div>
 
-        <form onSubmit={onSubmit} noValidate className="mt-4 space-y-4">
-          {serverError ? (
-            <div
-              role="alert"
-              className="rounded-lg border border-status-error/30 bg-status-error/5 px-4 py-3 text-sm text-status-error"
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Input
+            id="goal-target"
+            label="Target value"
+            type="number"
+            min={1}
+            max={100000}
+            error={errors.target_value?.message}
+            {...register("target_value", { valueAsNumber: true })}
+          />
+
+          {selectedMetric === "manual" ? (
+            <Input
+              id="goal-current"
+              label="Current manual progress"
+              type="number"
+              min={0}
+              max={1000000}
+              error={errors.current_value?.message}
+              {...register("current_value", { valueAsNumber: true })}
+            />
+          ) : editingGoal ? (
+            <Select
+              id="goal-status"
+              label="Status"
+              {...register("status")}
             >
-              {serverError}
-            </div>
+              <option value="active">Active</option>
+              <option value="completed">Completed</option>
+              <option value="archived">Archived</option>
+            </Select>
           ) : null}
+        </div>
 
-          <div>
-            <label
-              htmlFor="goal-title"
-              className="mb-1.5 block text-xs font-medium text-ink-secondary"
-            >
-              Title
-            </label>
-            <input
-              id="goal-title"
-              type="text"
-              {...register("title")}
-              className="w-full rounded-lg border border-black/15 bg-surface px-3 py-2 text-sm text-ink-primary focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-            />
-            {errors.title ? (
-              <p role="alert" className="mt-1 text-xs text-status-error">
-                {errors.title.message}
-              </p>
-            ) : null}
-          </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Input
+            id="goal-start-date"
+            label="Start date (optional)"
+            type="date"
+            {...register("start_date")}
+          />
 
-          <div>
-            <label
-              htmlFor="goal-description"
-              className="mb-1.5 block text-xs font-medium text-ink-secondary"
-            >
-              Description (optional)
-            </label>
-            <textarea
-              id="goal-description"
-              rows={2}
-              {...register("description")}
-              className="w-full rounded-lg border border-black/15 bg-surface px-3 py-2 text-sm text-ink-primary focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-            />
-            {errors.description ? (
-              <p role="alert" className="mt-1 text-xs text-status-error">
-                {errors.description.message}
-              </p>
-            ) : null}
-          </div>
+          <Input
+            id="goal-end-date"
+            label="End date (optional)"
+            type="date"
+            error={errors.end_date?.message}
+            {...register("end_date")}
+          />
+        </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label
-                htmlFor="goal-period"
-                className="mb-1.5 block text-xs font-medium text-ink-secondary"
-              >
-                Period
-              </label>
-              <select
-                id="goal-period"
-                disabled={Boolean(editingGoal)}
-                {...register("period_type")}
-                className="w-full rounded-lg border border-black/15 bg-surface px-3 py-2 text-sm text-ink-primary disabled:bg-canvas disabled:text-ink-secondary"
-              >
-                <option value="daily">Daily</option>
-                <option value="weekly">Weekly</option>
-                <option value="monthly">Monthly</option>
-              </select>
-            </div>
-
-            <div>
-              <label
-                htmlFor="goal-metric"
-                className="mb-1.5 block text-xs font-medium text-ink-secondary"
-              >
-                Metric
-              </label>
-              <select
-                id="goal-metric"
-                disabled={Boolean(editingGoal)}
-                {...register("metric_type")}
-                className="w-full rounded-lg border border-black/15 bg-surface px-3 py-2 text-sm text-ink-primary disabled:bg-canvas disabled:text-ink-secondary"
-              >
-                <option value="focus_minutes">Focus Minutes</option>
-                <option value="tasks_completed">Tasks Completed</option>
-                <option value="manual">Manual Target</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label
-                htmlFor="goal-target"
-                className="mb-1.5 block text-xs font-medium text-ink-secondary"
-              >
-                Target value
-              </label>
-              <input
-                id="goal-target"
-                type="number"
-                min={1}
-                max={100000}
-                {...register("target_value", { valueAsNumber: true })}
-                className="w-full rounded-lg border border-black/15 bg-surface px-3 py-2 text-sm text-ink-primary focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              />
-              {errors.target_value ? (
-                <p role="alert" className="mt-1 text-xs text-status-error">
-                  {errors.target_value.message}
-                </p>
-              ) : null}
-            </div>
-
-            {selectedMetric === "manual" ? (
-              <div>
-                <label
-                  htmlFor="goal-current"
-                  className="mb-1.5 block text-xs font-medium text-ink-secondary"
-                >
-                  Current manual progress
-                </label>
-                <input
-                  id="goal-current"
-                  type="number"
-                  min={0}
-                  max={1000000}
-                  {...register("current_value", { valueAsNumber: true })}
-                  className="w-full rounded-lg border border-black/15 bg-surface px-3 py-2 text-sm text-ink-primary focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-                />
-                {errors.current_value ? (
-                  <p role="alert" className="mt-1 text-xs text-status-error">
-                    {errors.current_value.message}
-                  </p>
-                ) : null}
-              </div>
-            ) : editingGoal ? (
-              <div>
-                <label
-                  htmlFor="goal-status"
-                  className="mb-1.5 block text-xs font-medium text-ink-secondary"
-                >
-                  Status
-                </label>
-                <select
-                  id="goal-status"
-                  {...register("status")}
-                  className="w-full rounded-lg border border-black/15 bg-surface px-3 py-2 text-sm text-ink-primary"
-                >
-                  <option value="active">Active</option>
-                  <option value="completed">Completed</option>
-                  <option value="archived">Archived</option>
-                </select>
-              </div>
-            ) : null}
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label
-                htmlFor="goal-start-date"
-                className="mb-1.5 block text-xs font-medium text-ink-secondary"
-              >
-                Start date (optional)
-              </label>
-              <input
-                id="goal-start-date"
-                type="date"
-                {...register("start_date")}
-                className="w-full rounded-lg border border-black/15 bg-surface px-3 py-2 text-sm text-ink-primary focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="goal-end-date"
-                className="mb-1.5 block text-xs font-medium text-ink-secondary"
-              >
-                End date (optional)
-              </label>
-              <input
-                id="goal-end-date"
-                type="date"
-                {...register("end_date")}
-                className="w-full rounded-lg border border-black/15 bg-surface px-3 py-2 text-sm text-ink-primary focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              />
-              {errors.end_date ? (
-                <p role="alert" className="mt-1 text-xs text-status-error">
-                  {errors.end_date.message}
-                </p>
-              ) : null}
-            </div>
-          </div>
-
-          <div className="flex justify-end gap-3 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={isSubmitting}
-              className="rounded-lg border border-black/15 bg-surface px-4 py-2 text-sm font-medium text-ink-primary hover:bg-canvas disabled:opacity-60"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-accent-hover disabled:opacity-60"
-            >
-              {isSubmitting
-                ? "Saving..."
-                : editingGoal
-                  ? "Save changes"
-                  : "Create goal"}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div className="flex flex-wrap justify-end gap-2.5 border-t border-line pt-4">
+          <Button variant="secondary" onClick={onClose} disabled={isSubmitting}>
+            Cancel
+          </Button>
+          <Button type="submit" variant="primary" loading={isSubmitting}>
+            {isSubmitting
+              ? "Saving..."
+              : editingGoal
+                ? "Save changes"
+                : "Create goal"}
+          </Button>
+        </div>
+      </form>
+    </Modal>
   );
 }

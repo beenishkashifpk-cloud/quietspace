@@ -2,7 +2,16 @@ import { useEffect, useState } from "react";
 import { DeleteGoalDialog } from "../components/goals/DeleteGoalDialog";
 import { GoalCard } from "../components/goals/GoalCard";
 import { GoalFormModal } from "../components/goals/GoalFormModal";
+import { ChevronDownIcon, CloseIcon, PlusIcon } from "../components/icons/Icons";
 import { AppLayout } from "../components/layout/AppLayout";
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  FeedbackBanner,
+  SkeletonCard,
+} from "../components/ui";
 import {
   useCreateGoalMutation,
   useDeleteGoalMutation,
@@ -136,167 +145,164 @@ export function GoalsPage() {
 
   return (
     <AppLayout>
-      <div className="space-y-6">
+      <div className="space-y-6 animate-fade-in">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-ink-primary">
+            <h1 className="text-2xl font-semibold tracking-[-0.02em] text-ink-primary">
               Goals
             </h1>
             <p className="mt-1 text-sm text-ink-secondary">
               Track daily, weekly, and monthly focus targets backed by real activity.
             </p>
           </div>
-          <button
-            type="button"
+          <Button
+            variant="primary"
+            leftIcon={<PlusIcon className="h-4 w-4" />}
             onClick={() => {
               setEditingGoal(null);
               setIsModalOpen(true);
             }}
-            className="inline-flex items-center justify-center rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-accent-hover"
           >
             New Goal
-          </button>
+          </Button>
         </div>
 
-        <section
-          aria-label="Filter goals"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-black/10 bg-surface p-4 shadow-sm"
-        >
-          <div className="flex flex-wrap items-center gap-3">
-            <label htmlFor="goals-status-filter" className="sr-only">
-              Filter by goal status
-            </label>
-            <select
-              id="goals-status-filter"
-              aria-label="Filter by goal status"
-              value={statusFilter}
-              onChange={(event) => {
-                setStatusFilter(event.target.value as GoalStatus | "all");
-                setPage(1);
-              }}
-              className="rounded-lg border border-black/15 bg-surface px-3 py-1.5 text-xs font-medium text-ink-primary focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-            >
-              <option value="all">All statuses</option>
-              <option value="active">Active</option>
-              <option value="completed">Completed</option>
-              <option value="archived">Archived</option>
-            </select>
+        <section aria-label="Filter goals">
+          <Card
+            padding="sm"
+            className="flex flex-wrap items-center justify-between gap-3 p-4"
+          >
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="relative">
+                <label htmlFor="goals-status-filter" className="sr-only">
+                  Filter by goal status
+                </label>
+                <select
+                  id="goals-status-filter"
+                  aria-label="Filter by goal status"
+                  value={statusFilter}
+                  onChange={(event) => {
+                    setStatusFilter(event.target.value as GoalStatus | "all");
+                    setPage(1);
+                  }}
+                  className="h-9 appearance-none rounded-xl border border-line bg-surface pl-3 pr-8 text-xs font-medium text-ink-primary focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+                >
+                  <option value="all">All statuses</option>
+                  <option value="active">Active</option>
+                  <option value="completed">Completed</option>
+                  <option value="archived">Archived</option>
+                </select>
+                <ChevronDownIcon className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted" />
+              </div>
 
-            <label htmlFor="goals-period-filter" className="sr-only">
-              Filter by goal period
-            </label>
-            <select
-              id="goals-period-filter"
-              aria-label="Filter by goal period"
-              value={periodFilter}
-              onChange={(event) => {
-                setPeriodFilter(event.target.value as GoalPeriodType | "all");
-                setPage(1);
-              }}
-              className="rounded-lg border border-black/15 bg-surface px-3 py-1.5 text-xs font-medium text-ink-primary focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-            >
-              <option value="all">All periods</option>
-              <option value="daily">Daily</option>
-              <option value="weekly">Weekly</option>
-              <option value="monthly">Monthly</option>
-            </select>
+              <div className="relative">
+                <label htmlFor="goals-period-filter" className="sr-only">
+                  Filter by goal period
+                </label>
+                <select
+                  id="goals-period-filter"
+                  aria-label="Filter by goal period"
+                  value={periodFilter}
+                  onChange={(event) => {
+                    setPeriodFilter(event.target.value as GoalPeriodType | "all");
+                    setPage(1);
+                  }}
+                  className="h-9 appearance-none rounded-xl border border-line bg-surface pl-3 pr-8 text-xs font-medium text-ink-primary focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+                >
+                  <option value="all">All periods</option>
+                  <option value="daily">Daily</option>
+                  <option value="weekly">Weekly</option>
+                  <option value="monthly">Monthly</option>
+                </select>
+                <ChevronDownIcon className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted" />
+              </div>
 
-            {hasActiveFilters ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setStatusFilter("all");
-                  setPeriodFilter("all");
-                  setPage(1);
-                }}
-                className="rounded-lg border border-black/15 bg-canvas px-2.5 py-1.5 text-xs font-medium text-ink-primary hover:bg-black/5"
-              >
-                Clear filters
-              </button>
-            ) : null}
-          </div>
+              {hasActiveFilters ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  leftIcon={<CloseIcon className="h-3.5 w-3.5" />}
+                  onClick={() => {
+                    setStatusFilter("all");
+                    setPeriodFilter("all");
+                    setPage(1);
+                  }}
+                >
+                  Clear filters
+                </Button>
+              ) : null}
+            </div>
 
-          <span className="text-xs text-ink-secondary">
-            {total} {total === 1 ? "goal" : "goals"}
-          </span>
+            <Badge tone="neutral" size="md">
+              {total} {total === 1 ? "goal" : "goals"}
+            </Badge>
+          </Card>
         </section>
 
         {feedback ? (
-          <div
-            role={feedback.type === "error" ? "alert" : "status"}
-            className={`rounded-lg border px-4 py-3 text-sm ${
-              feedback.type === "error"
-                ? "border-status-error/30 bg-status-error/10 text-status-error"
-                : "border-status-success/30 bg-status-success/10 text-status-success"
-            }`}
-          >
-            {feedback.message}
-          </div>
+          <FeedbackBanner
+            tone={feedback.type}
+            message={feedback.message}
+            onDismiss={() => setFeedback(null)}
+          />
         ) : null}
 
         {goalsQuery.isLoading ? (
           <div aria-label="Loading goals" className="grid gap-4 sm:grid-cols-2">
-            {[0, 1].map((idx) => (
-              <div
-                key={idx}
-                className="h-48 animate-pulse rounded-xl border border-black/10 bg-surface"
-              />
-            ))}
+            <SkeletonCard rows={3} />
+            <SkeletonCard rows={3} />
           </div>
         ) : goalsQuery.isError ? (
-          <section className="rounded-xl border border-status-error/25 bg-status-error/10 p-6">
-            <p className="text-sm font-medium text-status-error">
-              {goalsQuery.error instanceof ApiError
+          <FeedbackBanner
+            tone="error"
+            message={
+              goalsQuery.error instanceof ApiError
                 ? goalsQuery.error.message
-                : "Unable to load goals."}
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                void goalsQuery.refetch();
-              }}
-              className="mt-3 rounded-lg border border-black/15 bg-surface px-3.5 py-1.5 text-xs font-medium text-ink-primary hover:bg-black/5"
-            >
-              Retry
-            </button>
-          </section>
+                : "Unable to load goals."
+            }
+            onRetry={() => {
+              void goalsQuery.refetch();
+            }}
+          />
         ) : goals.length === 0 ? (
-          <section className="rounded-xl border border-black/10 bg-surface p-10 text-center shadow-sm">
-            <p className="text-sm font-medium text-ink-primary">
-              {hasActiveFilters
+          <EmptyState
+            illustration={hasActiveFilters ? "search" : "goals"}
+            title={
+              hasActiveFilters
                 ? "No goals match the selected filters."
-                : "No goals set yet."}
-            </p>
-            <p className="mt-1 text-xs text-ink-secondary">
-              {hasActiveFilters
+                : "No goals set yet."
+            }
+            description={
+              hasActiveFilters
                 ? "Try clearing your filters or switching periods."
-                : "Set a daily, weekly, or monthly focus target to track your consistency."}
-            </p>
-            {hasActiveFilters ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setStatusFilter("all");
-                  setPeriodFilter("all");
-                  setPage(1);
-                }}
-                className="mt-4 rounded-lg border border-black/15 bg-surface px-3.5 py-1.5 text-xs font-medium text-ink-primary hover:bg-canvas"
-              >
-                Reset filters
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  setEditingGoal(null);
-                  setIsModalOpen(true);
-                }}
-                className="mt-4 rounded-lg bg-accent px-4 py-2 text-xs font-medium text-white hover:bg-accent-hover"
-              >
-                Create your first goal
-              </button>
-            )}
-          </section>
+                : "Set a daily, weekly, or monthly focus target to track your consistency."
+            }
+            action={
+              hasActiveFilters ? (
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setStatusFilter("all");
+                    setPeriodFilter("all");
+                    setPage(1);
+                  }}
+                >
+                  Reset filters
+                </Button>
+              ) : (
+                <Button
+                  variant="primary"
+                  leftIcon={<PlusIcon className="h-4 w-4" />}
+                  onClick={() => {
+                    setEditingGoal(null);
+                    setIsModalOpen(true);
+                  }}
+                >
+                  Create your first goal
+                </Button>
+              )
+            }
+          />
         ) : (
           <>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -320,27 +326,27 @@ export function GoalsPage() {
             </div>
 
             {totalPages > 1 ? (
-              <div className="flex items-center justify-between border-t border-black/10 pt-4">
-                <p className="text-xs text-ink-secondary">
+              <div className="flex items-center justify-between rounded-2xl border border-line bg-surface px-4 py-3 shadow-card">
+                <p className="text-xs text-ink-muted tabular-nums">
                   Page {page} of {totalPages}
                 </p>
                 <div className="flex items-center gap-2">
-                  <button
-                    type="button"
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     disabled={page <= 1 || goalsQuery.isFetching}
                     onClick={() => setPage((p) => p - 1)}
-                    className="rounded-lg border border-black/15 bg-surface px-3 py-1.5 text-xs font-medium text-ink-primary hover:bg-canvas disabled:opacity-50"
                   >
                     Previous
-                  </button>
-                  <button
-                    type="button"
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     disabled={page >= totalPages || goalsQuery.isFetching}
                     onClick={() => setPage((p) => p + 1)}
-                    className="rounded-lg border border-black/15 bg-surface px-3 py-1.5 text-xs font-medium text-ink-primary hover:bg-canvas disabled:opacity-50"
                   >
                     Next
-                  </button>
+                  </Button>
                 </div>
               </div>
             ) : null}

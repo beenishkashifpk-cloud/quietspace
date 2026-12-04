@@ -1,7 +1,7 @@
 # QuietSpace — Project Progress
 
 **Last Updated:** 4 December 2026  
-**Project Status:** MVP Complete (Slices 0–9 / Chunks 0–12 verified); Frontend Redesign In Progress (Chunks 0–7 Completed).
+**Project Status:** MVP Complete (Slices 0–9 / Chunks 0–12 verified); Frontend Redesign In Progress (Chunks 0–8 Completed).
 
 ## 1. Repository & Database Snapshot
 
@@ -35,7 +35,8 @@
 - **Redesign Chunk 4 (`fb97282`) — Public Experience (`/`, `/status`, `404`):** Built shared `PublicHeader` with `ThemeToggle`, redesigned `LandingPage` with interactive 3-tab product showcase (`Focus Studio`, `Tasks & Horizon`, `Intelligence`), bento feature cards, 3-step cadence workflow, accessible FAQ accordion, CTA band, plus cohesive `StatusPage` and `NotFoundPage`; fixed `375px`/`768px` header & tab wrapping caught in live browser QA; verified with 61 total Vitest tests & production build.
 - **Redesign Chunk 5 (`a77126a`) — Workspace Dashboard (`/app`):** Redesigned `DashboardPage` with timezone-localized greeting & date, live ticking active-session dock + progress bar, 4 equal-height tabular `StatCard`s, Upcoming Tasks preview (`useTasksQuery`), Active Goals summary, and theme-reactive `FocusTrendChart` (`useChartTheme()` + explicit Recharts dimensions eliminating jsdom sizing warnings); verified via `AnalyticsPage.test.tsx`, `AuthFlow.test.tsx`, `tsc --noEmit`, and `vite build`.
 - **Redesign Chunk 6 (`3a0b9c5`) — Focus Studio, Zen Mode & Distraction Experience (`/focus`):** Redesigned `FocusTimerCard` with circular SVG `ProgressRing` around `tabular-nums` `MM:SS`, ambient `Zen Mode` chrome-dimming toggle, tactile preset selector, 2-column studio pairing with `DistractionLogger`, plus redesigned `FocusHistoryList` and `DeleteSessionDialog` while preserving 100% of `sessionSignature`/`isSyncCurrent` race-free server timing; verified via 17 Focus & Distractions tests + `tsc --noEmit` + `vite build`.
-- **Redesign Chunk 7 — Tasks & Calendar Planner (`/tasks`, `/calendar`):** Upgraded `TaskFiltersBar` (search icon, custom-styled `Select` dropdowns, tactile `Toggle` switch for overdue filter), priority-striped `TaskList` cards, `TaskFormModal` & `DeleteTaskDialog`, and responsive Day/Week/Month `CalendarPage` grid with Today highlight & stacked mobile agenda; verified via 13 Tasks, Calendar & DateTime tests + `tsc --noEmit` + `vite build`.
+- **Redesign Chunk 7 (`c2603e9`) — Tasks & Calendar Planner (`/tasks`, `/calendar`):** Upgraded `TaskFiltersBar` (search icon, custom-styled `Select` dropdowns, tactile `Toggle` switch for overdue filter), priority-striped `TaskList` cards, `TaskFormModal` & `DeleteTaskDialog`, and responsive Day/Week/Month `CalendarPage` grid with Today highlight & stacked mobile agenda; verified via 13 Tasks, Calendar & DateTime tests + `tsc --noEmit` + `vite build`.
+- **Redesign Chunk 8 — Goals & Focus Intelligence Analytics (`/goals`, `/analytics`):** Redesigned `GoalCard` (animated progress bars, manual check-in `-1`/`+1` stepper, archive/expired pills), `GoalFormModal`, `DeleteGoalDialog`, `GoalsPage`, `AnalyticsPage`, and `DistractionBreakdownChart` (`useChartTheme()` category palette + proportion bars + explicit Recharts dimensions eliminating all remaining jsdom chart warnings); verified via `GoalsPage.test.tsx`, `AnalyticsPage.test.tsx`, `tsc --noEmit`, and `vite build`.
 
 ## 3. Latest Verified Test Results
 
@@ -51,4 +52,4 @@
 
 ## 4. Next Up
 
-- **Redesign Chunk 8:** Goals & Focus Intelligence Analytics (`/goals`, `/analytics` — `GoalsPage`, `GoalCard`, `GoalFormModal`, `DeleteGoalDialog`, `AnalyticsPage`, `DistractionBreakdownChart`).
+- **Redesign Chunk 9:** Settings, Appearance Selector (`Light` / `Dark` / `System`), Account Shell & Cross-Route Accessibility Polish (`/settings`, `/account`).
