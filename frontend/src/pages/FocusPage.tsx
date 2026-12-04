@@ -5,8 +5,12 @@ import {
   FocusHistoryList,
   type FocusHistoryFilterState,
 } from "../components/focus/FocusHistoryList";
-import { FocusTimerCard, extractFocusErrorMessage } from "../components/focus/FocusTimerCard";
-import { AppLayout } from "../components/layout/AppLayout";
+import {
+  FocusTimerCard,
+  extractFocusErrorMessage,
+} from "../components/focus/FocusTimerCard";
+import { AppLayout, useZenMode } from "../components/layout/AppLayout";
+import { Card, FeedbackBanner, Skeleton, cn } from "../components/ui";
 import { useAuth } from "../context/AuthContext";
 import {
   useActiveFocusQuery,
@@ -20,7 +24,11 @@ import {
 } from "../hooks/useFocus";
 import { useTasksQuery } from "../hooks/useTasks";
 import { ApiError } from "../services/apiClient";
-import type { FocusSession, FocusSessionListParams, FocusSessionStartPayload } from "../types/focus";
+import type {
+  FocusSession,
+  FocusSessionListParams,
+  FocusSessionStartPayload,
+} from "../types/focus";
 
 const DEFAULT_HISTORY_FILTERS: FocusHistoryFilterState = {
   status: "all",
@@ -29,8 +37,10 @@ const DEFAULT_HISTORY_FILTERS: FocusHistoryFilterState = {
 
 const HISTORY_PAGE_SIZE = 10;
 
-export function FocusPage() {
+function FocusStudioContent() {
   const { user } = useAuth();
+  const { zenMode } = useZenMode();
+
   const [actionError, setActionError] = useState<string | null>(null);
   const [lastCompletedSession, setLastCompletedSession] = useState<FocusSession | null>(
     null,
@@ -174,85 +184,98 @@ export function FocusPage() {
   };
 
   return (
-    <AppLayout>
-      <div className="space-y-6">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-ink-primary">
-              Focus Timer
-            </h1>
-            <p className="mt-1 text-sm text-ink-secondary">
-              Server-synchronized Pomodoro, break, and custom focus intervals.
-            </p>
-          </div>
+    <div className="space-y-6 animate-fade-in">
+      <div
+        className={cn(
+          "flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between transition-opacity duration-300",
+          zenMode && "opacity-30 hover:opacity-100",
+        )}
+      >
+        <div>
+          <h1 className="text-2xl font-semibold tracking-[-0.02em] text-ink-primary">
+            Focus Timer
+          </h1>
+          <p className="mt-1 text-sm text-ink-secondary">
+            Server-synchronized Pomodoro, break, and custom focus intervals.
+          </p>
         </div>
+      </div>
 
-        {activeFocusQuery.isLoading ? (
-          <section
-            aria-label="Loading focus timer"
-            className="rounded-xl border border-black/10 bg-surface p-8 text-center shadow-sm"
-          >
-            <p className="text-sm text-ink-secondary">Loading focus timer state...</p>
-          </section>
-        ) : activeFocusQuery.isError ? (
-          <section className="rounded-xl border border-status-error/25 bg-status-error/10 p-6">
-            <p className="text-sm font-medium text-status-error">
-              {activeFocusQuery.error instanceof ApiError
-                ? activeFocusQuery.error.message
-                : "Unable to load your focus timer state."}
-            </p>
-            <button
-              type="button"
-              onClick={() => {
+      {/* 2-Column Studio Grid: Timer + Live Interruption Capture */}
+      <div className="grid items-start gap-6 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          {activeFocusQuery.isLoading ? (
+            <section aria-label="Loading focus timer">
+              <Card padding="lg" className="flex flex-col items-center py-12 text-center">
+                <Skeleton className="h-44 w-44 rounded-full" />
+                <p className="mt-5 text-sm text-ink-secondary">
+                  Loading focus timer state...
+                </p>
+              </Card>
+            </section>
+          ) : activeFocusQuery.isError ? (
+            <FeedbackBanner
+              tone="error"
+              message={
+                activeFocusQuery.error instanceof ApiError
+                  ? activeFocusQuery.error.message
+                  : "Unable to load your focus timer state."
+              }
+              onRetry={() => {
                 void activeFocusQuery.refetch();
               }}
-              className="mt-3 rounded-lg border border-black/15 bg-surface px-3.5 py-1.5 text-xs font-medium text-ink-primary hover:bg-black/5"
-            >
-              Retry
-            </button>
-          </section>
-        ) : (
-          <FocusTimerCard
-            activeSession={activeFocusQuery.data ?? null}
-            tasks={tasksQuery.data?.items ?? []}
-            tasksLoading={tasksQuery.isLoading}
-            preferredFocusMinutes={user?.preferred_focus_minutes ?? 25}
-            preferredBreakMinutes={user?.preferred_break_minutes ?? 5}
-            isStarting={startMutation.isPending}
-            isPausing={pauseMutation.isPending}
-            isResuming={resumeMutation.isPending}
-            isStopping={stopMutation.isPending}
-            isCompleting={completeMutation.isPending}
-            lastCompletedSession={lastCompletedSession}
-            onStart={handleStart}
-            onPause={handlePause}
-            onResume={handleResume}
-            onStop={handleStop}
-            onComplete={handleComplete}
-            onResync={handleResync}
-            actionError={actionError}
-            onClearError={() => setActionError(null)}
+            />
+          ) : (
+            <FocusTimerCard
+              activeSession={activeFocusQuery.data ?? null}
+              tasks={tasksQuery.data?.items ?? []}
+              tasksLoading={tasksQuery.isLoading}
+              preferredFocusMinutes={user?.preferred_focus_minutes ?? 25}
+              preferredBreakMinutes={user?.preferred_break_minutes ?? 5}
+              isStarting={startMutation.isPending}
+              isPausing={pauseMutation.isPending}
+              isResuming={resumeMutation.isPending}
+              isStopping={stopMutation.isPending}
+              isCompleting={completeMutation.isPending}
+              lastCompletedSession={lastCompletedSession}
+              onStart={handleStart}
+              onPause={handlePause}
+              onResume={handleResume}
+              onStop={handleStop}
+              onComplete={handleComplete}
+              onResync={handleResync}
+              actionError={actionError}
+              onClearError={() => setActionError(null)}
+            />
+          )}
+        </div>
+
+        <div className="lg:col-span-5">
+          <DistractionLogger
+            targetSession={
+              activeFocusQuery.data ??
+              lastCompletedSession ??
+              historyQuery.data?.items[0] ??
+              null
+            }
           />
-        )}
+        </div>
+      </div>
 
-        <DistractionLogger
-          targetSession={
-            activeFocusQuery.data ??
-            lastCompletedSession ??
-            historyQuery.data?.items[0] ??
-            null
-          }
+      {historyFeedback ? (
+        <FeedbackBanner
+          tone="success"
+          message={historyFeedback}
+          onDismiss={() => setHistoryFeedback(null)}
         />
+      ) : null}
 
-        {historyFeedback ? (
-          <div
-            role="status"
-            className="rounded-lg border border-status-success/30 bg-status-success/10 px-4 py-3 text-sm text-status-success"
-          >
-            {historyFeedback}
-          </div>
-        ) : null}
-
+      <div
+        className={cn(
+          "transition-opacity duration-300",
+          zenMode && "opacity-25 hover:opacity-100 focus-within:opacity-100",
+        )}
+      >
         <FocusHistoryList
           sessions={historyQuery.data?.items ?? []}
           total={historyQuery.data?.total ?? 0}
@@ -263,9 +286,7 @@ export function FocusPage() {
           isFetching={historyQuery.isFetching}
           isError={historyQuery.isError}
           errorMessage={
-            historyQuery.error instanceof ApiError
-              ? historyQuery.error.message
-              : null
+            historyQuery.error instanceof ApiError ? historyQuery.error.message : null
           }
           onFilterChange={handleHistoryFilterChange}
           onClearFilters={handleClearHistoryFilters}
@@ -278,22 +299,30 @@ export function FocusPage() {
           }}
           onPageChange={setHistoryPage}
         />
-
-        <DeleteSessionDialog
-          session={deletingSession}
-          isDeleting={deleteMutation.isPending}
-          errorMessage={deleteError}
-          onCancel={() => {
-            if (!deleteMutation.isPending) {
-              setDeletingSession(null);
-              setDeleteError(null);
-            }
-          }}
-          onConfirm={() => {
-            void handleConfirmDelete();
-          }}
-        />
       </div>
+
+      <DeleteSessionDialog
+        session={deletingSession}
+        isDeleting={deleteMutation.isPending}
+        errorMessage={deleteError}
+        onCancel={() => {
+          if (!deleteMutation.isPending) {
+            setDeletingSession(null);
+            setDeleteError(null);
+          }
+        }}
+        onConfirm={() => {
+          void handleConfirmDelete();
+        }}
+      />
+    </div>
+  );
+}
+
+export function FocusPage() {
+  return (
+    <AppLayout>
+      <FocusStudioContent />
     </AppLayout>
   );
 }

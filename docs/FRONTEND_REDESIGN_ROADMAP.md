@@ -14,7 +14,7 @@ Sequential, chunk-based implementation plan transforming QuietSpace into a cohes
 | Chunk 3 | Application Navigation Shell (Sidebar + Drawer) & Auth Pages | Completed |
 | Chunk 4 | Public Experience (`/`, `/status`, `404`) | Completed |
 | Chunk 5 | Workspace Dashboard (`/app`) | Completed |
-| Chunk 6 | Focus Timer, Focus Mode & Distraction Logger (`/focus`) | Pending |
+| Chunk 6 | Focus Timer, Focus Mode & Distraction Logger (`/focus`) | Completed |
 | Chunk 7 | Tasks & Calendar Planner (`/tasks`, `/calendar`) | Pending |
 | Chunk 8 | Goals & Focus Intelligence Analytics (`/goals`, `/analytics`) | Pending |
 | Chunk 9 | Settings, Appearance, Account & Accessibility Polish (`/settings`, `/account`) | Pending |
@@ -96,7 +96,7 @@ Sequential, chunk-based implementation plan transforming QuietSpace into a cohes
 ---
 
 ### Chunk 6 — Focus Timer, Focus Mode & Distraction Experience (`/focus`)
-- **Status:** Pending
+- **Status:** Completed
 - **Objective:** Build QuietSpace's signature calm execution studio: circular SVG `ProgressRing` around crisp `tabular-nums` `MM:SS`, tactile mode/preset selector, task link selector, Start/Pause/Resume/Complete/Stop confirmation, subtle ambient **Zen Focus Mode toggle** (client-only dimming of outer chrome while keeping timer & distraction controls active), and streamlined 2-column desktop pairing with `DistractionLogger` & refined `FocusHistoryList` / `DeleteSessionDialog`.
 - **Exact Scope:** Redesign `FocusPage.tsx`, `FocusTimerCard.tsx`, `DistractionLogger.tsx`, `FocusHistoryList.tsx`, `DeleteSessionDialog.tsx`. Zero regression in `focusTime.ts`, stale-render auto-complete guard, `visibilitychange` resync, or expired recovery.
 - **Files Involved:** `frontend/src/pages/FocusPage.tsx`, `frontend/src/components/focus/*.tsx`, `frontend/tests/{FocusPage,Distractions}.test.tsx`.
