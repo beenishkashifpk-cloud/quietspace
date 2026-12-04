@@ -130,6 +130,7 @@ export function DistractionBreakdownChart({
                       boxShadow: "0 8px 24px rgba(0, 0, 0, 0.14)",
                     }}
                     labelStyle={{ color: palette.textPrimary, fontWeight: 600 }}
+                    itemStyle={{ color: palette.tooltipText }}
                   />
                   <Bar
                     dataKey="count"

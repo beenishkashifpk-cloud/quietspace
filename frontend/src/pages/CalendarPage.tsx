@@ -343,7 +343,7 @@ export function CalendarPage() {
                     key={key}
                     aria-label={`Schedule for ${key}`}
                     className={cn(
-                      "flex flex-col rounded-2xl border p-3.5 transition-colors",
+                      "flex min-w-0 flex-col overflow-hidden rounded-2xl border p-3.5 transition-colors",
                       isToday
                         ? "border-accent/45 bg-accent-soft/35 shadow-card"
                         : "border-line bg-surface shadow-card",
@@ -387,52 +387,81 @@ export function CalendarPage() {
                           return (
                             <li
                               key={task.id}
-                              className="rounded-xl border border-line bg-subtle/60 p-2.5 text-xs"
+                              className="min-w-0 overflow-hidden rounded-xl border border-line bg-subtle/60 p-2.5 text-xs"
                             >
-                              <div className="flex items-start justify-between gap-2">
-                                <span
+                              <div
+                                className={cn(
+                                  "min-w-0 gap-2",
+                                  viewMode === "day"
+                                    ? "flex items-center justify-between"
+                                    : "space-y-2",
+                                )}
+                              >
+                                <p
                                   className={cn(
-                                    "font-medium leading-snug",
+                                    "min-w-0 break-words font-medium leading-snug",
                                     completed
                                       ? "text-ink-muted line-through"
                                       : "text-ink-primary",
                                   )}
                                 >
                                   {task.title}
-                                </span>
-                                <Button
-                                  variant="secondary"
-                                  size="sm"
-                                  disabled={togglingId === task.id}
-                                  onClick={() => {
-                                    void handleToggleComplete(task);
-                                  }}
-                                  aria-label={
-                                    completed
-                                      ? `Reopen ${task.title}`
-                                      : `Mark ${task.title} complete`
-                                  }
-                                  className="h-6 px-2 text-[10px]"
-                                >
-                                  {completed ? "Undo" : "Done"}
-                                </Button>
-                              </div>
-                              <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                                <Badge
-                                  tone={PRIORITY_DOT_TONE[task.priority]}
-                                  size="sm"
-                                >
-                                  {task.priority}
-                                </Badge>
-                                {overdue ? (
-                                  <Badge tone="danger" size="sm">
-                                    Overdue
-                                  </Badge>
+                                </p>
+                                {viewMode === "day" ? (
+                                  <Button
+                                    variant="secondary"
+                                    size="sm"
+                                    disabled={togglingId === task.id}
+                                    onClick={() => {
+                                      void handleToggleComplete(task);
+                                    }}
+                                    aria-label={
+                                      completed
+                                        ? `Reopen ${task.title}`
+                                        : `Mark ${task.title} complete`
+                                    }
+                                    className="h-6 shrink-0 px-2 text-[10px]"
+                                  >
+                                    {completed ? "Undo" : "Done"}
+                                  </Button>
                                 ) : null}
-                                {task.due_date && viewMode === "day" ? (
-                                  <span className="text-[11px] text-ink-muted">
-                                    {formatDisplayDateTime(task.due_date)}
-                                  </span>
+                              </div>
+                              <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <Badge
+                                    tone={PRIORITY_DOT_TONE[task.priority]}
+                                    size="sm"
+                                  >
+                                    {task.priority}
+                                  </Badge>
+                                  {overdue ? (
+                                    <Badge tone="danger" size="sm">
+                                      Overdue
+                                    </Badge>
+                                  ) : null}
+                                  {task.due_date && viewMode === "day" ? (
+                                    <span className="text-[11px] text-ink-muted">
+                                      {formatDisplayDateTime(task.due_date)}
+                                    </span>
+                                  ) : null}
+                                </div>
+                                {viewMode !== "day" ? (
+                                  <Button
+                                    variant="secondary"
+                                    size="sm"
+                                    disabled={togglingId === task.id}
+                                    onClick={() => {
+                                      void handleToggleComplete(task);
+                                    }}
+                                    aria-label={
+                                      completed
+                                        ? `Reopen ${task.title}`
+                                        : `Mark ${task.title} complete`
+                                    }
+                                    className="h-6 shrink-0 px-2 text-[10px]"
+                                  >
+                                    {completed ? "Undo" : "Done"}
+                                  </Button>
                                 ) : null}
                               </div>
                             </li>

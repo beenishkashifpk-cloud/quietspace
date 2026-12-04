@@ -79,7 +79,9 @@ export function SegmentedControl<T extends string>({
             className={cn(
               "inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg font-medium transition-all duration-150 disabled:opacity-45 disabled:cursor-not-allowed",
               fullWidth && "flex-1",
-              size === "sm" ? "px-2.5 py-1 text-xs" : "px-3 py-1.5 text-xs sm:text-sm",
+              size === "sm"
+                ? "px-2 py-1 text-[11px] sm:px-2.5 sm:text-xs"
+                : "px-3 py-1.5 text-xs sm:text-sm",
               selected
                 ? "bg-surface text-ink-primary shadow-sm border border-line/70"
                 : "text-ink-secondary hover:text-ink-primary border border-transparent",

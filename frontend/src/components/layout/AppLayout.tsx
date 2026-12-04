@@ -473,7 +473,7 @@ export function AppLayout({ children }: AppLayoutProps) {
         {/* Main Content Column */}
         <div
           className={cn(
-            "flex min-h-screen flex-col transition-[padding] duration-200",
+            "flex min-h-screen min-w-0 flex-col overflow-x-clip transition-[padding] duration-200",
             collapsed ? "lg:pl-[72px]" : "lg:pl-60",
           )}
         >

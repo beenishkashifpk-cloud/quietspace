@@ -50,7 +50,7 @@ export function PublicHeader({ showSectionAnchors = false }: PublicHeaderProps) 
           {isAuthenticated ? (
             <Link
               to="/app"
-              className="inline-flex h-9 max-w-[185px] items-center justify-center truncate whitespace-nowrap rounded-lg bg-accent px-3 text-xs font-medium text-white shadow-sm transition-colors hover:bg-accent-hover sm:max-w-none sm:px-4 sm:text-sm"
+              className="inline-flex h-9 max-w-[205px] items-center justify-center truncate whitespace-nowrap rounded-lg bg-accent px-3 text-xs font-medium text-white shadow-sm transition-colors hover:bg-accent-hover sm:max-w-none sm:px-4 sm:text-sm"
             >
               Open Workspace ({user?.name})
             </Link>

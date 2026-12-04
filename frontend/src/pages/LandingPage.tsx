@@ -306,7 +306,7 @@ export function LandingPage() {
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
   return (
-    <div className="min-h-screen bg-canvas text-ink-primary">
+    <div className="min-h-screen overflow-x-hidden bg-canvas text-ink-primary">
       <a
         href="#landing-main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
@@ -322,7 +322,7 @@ export function LandingPage() {
       >
         {/* Hero Section */}
         <section className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="space-y-6 lg:col-span-6">
+          <div className="min-w-0 space-y-6 lg:col-span-6">
             <Badge tone="accent" size="md" dot>
               Calm Productivity &amp; Focus Architecture
             </Badge>
@@ -385,7 +385,7 @@ export function LandingPage() {
             </div>
           </div>
 
-          <div className="lg:col-span-6">
+          <div className="min-w-0 lg:col-span-6">
             <ProductPreviewShowcase />
           </div>
         </section>

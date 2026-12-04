@@ -49,6 +49,8 @@ function applyThemeToDocument(resolved: ResolvedTheme): void {
     return;
   }
   const root = document.documentElement;
+  root.classList.add("theme-switching");
+  root.style.colorScheme = resolved;
   if (resolved === "dark") {
     root.classList.add("dark");
   } else {
@@ -57,6 +59,15 @@ function applyThemeToDocument(resolved: ResolvedTheme): void {
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
     metaTheme.setAttribute("content", resolved === "dark" ? "#0E1015" : "#F8F7F3");
+  }
+  if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        root.classList.remove("theme-switching");
+      });
+    });
+  } else {
+    root.classList.remove("theme-switching");
   }
 }
 

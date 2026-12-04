@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { PlusIcon } from "../components/icons/Icons";
 import { AppLayout } from "../components/layout/AppLayout";
 import { DeleteTaskDialog } from "../components/tasks/DeleteTaskDialog";
 import {
@@ -185,11 +184,7 @@ export function TasksPage() {
             </p>
           </div>
 
-          <Button
-            variant="primary"
-            leftIcon={<PlusIcon className="h-4 w-4" />}
-            onClick={handleOpenCreate}
-          >
+          <Button variant="primary" onClick={handleOpenCreate}>
             + New Task
           </Button>
         </div>
