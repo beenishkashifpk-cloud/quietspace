@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 
@@ -99,5 +99,33 @@ describe("QuietSpace Slice 8 LandingPage & SEO Meta", () => {
         document.querySelector('meta[name="robots"]')?.getAttribute("content"),
       ).toBe("noindex, nofollow");
     });
+  });
+
+  it("switches interactive hero showcase tabs and toggles accessible FAQ accordion items", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({ detail: "Authentication required." }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+
+    renderApp("/");
+
+    expect(await screen.findByText("17:00")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Tasks & Horizon" }));
+    expect(screen.getByText("Priority Queue")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Intelligence" }));
+    expect(screen.getByText(/7-Day Focus Pulse/i)).toBeInTheDocument();
+
+    const secondFaqButton = screen.getByRole("button", {
+      name: /How are my account credentials and workspace sessions secured\?/i,
+    });
+    expect(secondFaqButton).toHaveAttribute("aria-expanded", "false");
+
+    fireEvent.click(secondFaqButton);
+    expect(secondFaqButton).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText(/Argon2id hashing/i)).toBeInTheDocument();
   });
 });

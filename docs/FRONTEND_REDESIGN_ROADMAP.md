@@ -12,7 +12,7 @@ Sequential, chunk-based implementation plan transforming QuietSpace into a cohes
 | Chunk 1 | Design System Foundation, Theme Context & Icon Set | Completed |
 | Chunk 2 | Reusable UI Component Primitives & Unit Tests | Completed |
 | Chunk 3 | Application Navigation Shell (Sidebar + Drawer) & Auth Pages | Completed |
-| Chunk 4 | Public Experience (`/`, `/status`, `404`) | Pending |
+| Chunk 4 | Public Experience (`/`, `/status`, `404`) | Completed |
 | Chunk 5 | Workspace Dashboard (`/app`) | Pending |
 | Chunk 6 | Focus Timer, Focus Mode & Distraction Logger (`/focus`) | Pending |
 | Chunk 7 | Tasks & Calendar Planner (`/tasks`, `/calendar`) | Pending |
@@ -72,7 +72,7 @@ Sequential, chunk-based implementation plan transforming QuietSpace into a cohes
 ---
 
 ### Chunk 4 — Public Experience (`/`, `/status`, `404`)
-- **Status:** Pending
+- **Status:** Completed
 - **Objective:** Transform Landing Page (`/`), Status Page (`/status`), and NotFound Page (`*`) into a cohesive commercial SaaS public presence with sticky theme-aware navbar, rich interactive static product showcase (Focus / Tasks / Analytics switcher), bento feature vignettes, connected 3-step workflow, accessible FAQ accordion, CTA band, footer, and preserved SEO/noindex rules.
 - **Exact Scope:** Redesign `LandingPage.tsx`, `StatusPage.tsx`, `NotFoundPage.tsx`; keep honest copy with zero fake stats/testimonials; preserve `useDocumentMeta` rules.
 - **Files Involved:** `frontend/src/pages/{LandingPage,StatusPage,NotFoundPage}.tsx`, `frontend/tests/{LandingPage,App}.test.tsx`.
