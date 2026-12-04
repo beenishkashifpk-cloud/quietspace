@@ -2,7 +2,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link } from "react-router-dom";
+import { SettingsIcon, TasksIcon } from "../components/icons/Icons";
 import { AppLayout } from "../components/layout/AppLayout";
+import { Badge, Button, Card, FeedbackBanner, Input } from "../components/ui";
 import { useAuth } from "../context/AuthContext";
 import {
   changePasswordSchema,
@@ -51,134 +53,115 @@ export function AccountShellPage() {
 
   return (
     <AppLayout>
-      <div className="space-y-6">
-        <section className="rounded-2xl border border-black/10 bg-surface p-6 shadow-sm sm:p-8">
+      <div className="space-y-6 animate-fade-in">
+        <Card padding="lg">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="rounded-full bg-canvas px-3 py-1 text-xs font-medium text-accent">
-              Authenticated Session · Workspace
-            </span>
-            <Link
-              to="/tasks"
-              className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white transition hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2"
-            >
-              Go to Tasks
-            </Link>
+            <Badge tone="accent" dot>
+              Authenticated Session &middot; Workspace
+            </Badge>
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                to="/settings"
+                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 text-xs sm:text-sm font-medium text-ink-primary transition-colors hover:bg-subtle"
+              >
+                <SettingsIcon className="h-4 w-4 text-ink-secondary" />
+                <span>Full Settings</span>
+              </Link>
+              <Link
+                to="/tasks"
+                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-accent px-4 text-xs sm:text-sm font-medium text-white shadow-sm transition-colors hover:bg-accent-hover"
+              >
+                <TasksIcon className="h-4 w-4" />
+                <span>Go to Tasks</span>
+              </Link>
+            </div>
           </div>
-          <h1 className="mt-4 text-2xl font-semibold tracking-tight">
+
+          <h1 className="mt-4 text-2xl font-semibold tracking-[-0.02em] text-ink-primary">
             Signed in as {user?.name}
           </h1>
-          <p className="mt-2 text-sm text-ink-secondary">
-            Your session is managed by PostgreSQL via an HttpOnly cookie with CSRF
-            protection. Manage your tasks in the Tasks workspace while additional
-            productivity modules are added in upcoming slices.
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-secondary">
+            Your session is managed server-side in PostgreSQL via an HttpOnly cookie with
+            CSRF and Origin protection.
           </p>
 
-          <dl className="mt-6 grid gap-4 rounded-xl border border-black/10 bg-canvas p-5 sm:grid-cols-3">
+          <dl className="mt-6 grid gap-4 rounded-2xl border border-line bg-subtle/60 p-5 sm:grid-cols-3">
             <div>
-              <dt className="text-xs font-medium text-ink-secondary">Email</dt>
-              <dd className="mt-1 text-sm font-medium">{user?.email}</dd>
+              <dt className="text-xs font-medium text-ink-muted">Email</dt>
+              <dd className="mt-1 truncate text-sm font-semibold text-ink-primary">
+                {user?.email}
+              </dd>
             </div>
             <div>
-              <dt className="text-xs font-medium text-ink-secondary">Timezone</dt>
-              <dd className="mt-1 text-sm font-medium">{user?.timezone}</dd>
+              <dt className="text-xs font-medium text-ink-muted">Timezone</dt>
+              <dd className="mt-1 text-sm font-semibold text-ink-primary">
+                {user?.timezone}
+              </dd>
             </div>
             <div>
-              <dt className="text-xs font-medium text-ink-secondary">Focus Preference</dt>
-              <dd className="mt-1 text-sm font-medium">
+              <dt className="text-xs font-medium text-ink-muted">Focus Preference</dt>
+              <dd className="mt-1 font-mono text-sm font-semibold tabular-nums text-ink-primary">
                 {user?.preferred_focus_minutes} min / {user?.preferred_break_minutes} min
               </dd>
             </div>
           </dl>
-        </section>
+        </Card>
 
-        <section className="rounded-2xl border border-black/10 bg-surface p-6 shadow-sm sm:p-8">
-          <h2 className="text-lg font-semibold tracking-tight">Change Password</h2>
-          <p className="mt-1 text-sm text-ink-secondary">
+        <Card padding="lg">
+          <h2 className="text-lg font-semibold tracking-[-0.015em] text-ink-primary">
+            Change Password
+          </h2>
+          <p className="mt-1 text-xs sm:text-sm text-ink-secondary">
             Updating your password revokes all older sessions and rotates your current
             cookie.
           </p>
 
-          {passwordStatus && (
-            <div
-              role={passwordStatus.type === "error" ? "alert" : "status"}
-              className={`mt-4 rounded-lg border px-4 py-3 text-sm ${
-                passwordStatus.type === "error"
-                  ? "border-status-error/30 bg-status-error/5 text-status-error"
-                  : "border-status-success/30 bg-status-success/5 text-status-success"
-              }`}
-            >
-              {passwordStatus.message}
-            </div>
-          )}
+          {passwordStatus ? (
+            <FeedbackBanner
+              tone={passwordStatus.type}
+              message={passwordStatus.message}
+              onDismiss={() => setPasswordStatus(null)}
+              className="mt-4"
+            />
+          ) : null}
 
           <form
             onSubmit={handleSubmit(onChangePassword)}
             noValidate
             className="mt-5 max-w-md space-y-4"
           >
-            <div>
-              <label htmlFor="current-password" className="block text-sm font-medium">
-                Current password
-              </label>
-              <input
-                id="current-password"
-                type="password"
-                autoComplete="current-password"
-                {...register("currentPassword")}
-                className="mt-1.5 w-full rounded-lg border border-black/15 bg-surface px-3.5 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              />
-              {errors.currentPassword && (
-                <p role="alert" className="mt-1 text-xs text-status-error">
-                  {errors.currentPassword.message}
-                </p>
-              )}
-            </div>
+            <Input
+              id="current-password"
+              label="Current password"
+              type="password"
+              autoComplete="current-password"
+              error={errors.currentPassword?.message}
+              {...register("currentPassword")}
+            />
 
-            <div>
-              <label htmlFor="new-password" className="block text-sm font-medium">
-                New password
-              </label>
-              <input
-                id="new-password"
-                type="password"
-                autoComplete="new-password"
-                {...register("newPassword")}
-                className="mt-1.5 w-full rounded-lg border border-black/15 bg-surface px-3.5 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              />
-              {errors.newPassword && (
-                <p role="alert" className="mt-1 text-xs text-status-error">
-                  {errors.newPassword.message}
-                </p>
-              )}
-            </div>
+            <Input
+              id="new-password"
+              label="New password"
+              type="password"
+              autoComplete="new-password"
+              error={errors.newPassword?.message}
+              {...register("newPassword")}
+            />
 
-            <div>
-              <label htmlFor="confirm-new-password" className="block text-sm font-medium">
-                Confirm new password
-              </label>
-              <input
-                id="confirm-new-password"
-                type="password"
-                autoComplete="new-password"
-                {...register("confirmNewPassword")}
-                className="mt-1.5 w-full rounded-lg border border-black/15 bg-surface px-3.5 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              />
-              {errors.confirmNewPassword && (
-                <p role="alert" className="mt-1 text-xs text-status-error">
-                  {errors.confirmNewPassword.message}
-                </p>
-              )}
-            </div>
+            <Input
+              id="confirm-new-password"
+              label="Confirm new password"
+              type="password"
+              autoComplete="new-password"
+              error={errors.confirmNewPassword?.message}
+              {...register("confirmNewPassword")}
+            />
 
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-white transition hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 disabled:opacity-60"
-            >
+            <Button type="submit" variant="primary" loading={isSubmitting}>
               {isSubmitting ? "Updating..." : "Update password"}
-            </button>
+            </Button>
           </form>
-        </section>
+        </Card>
       </div>
     </AppLayout>
   );

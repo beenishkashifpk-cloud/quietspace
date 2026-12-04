@@ -1,7 +1,7 @@
 # QuietSpace — Project Progress
 
 **Last Updated:** 4 December 2026  
-**Project Status:** MVP Complete (Slices 0–9 / Chunks 0–12 verified); Frontend Redesign In Progress (Chunks 0–8 Completed).
+**Project Status:** MVP Complete (Slices 0–9 / Chunks 0–12 verified); Frontend Redesign In Progress (Chunks 0–9 Completed; Chunk 10 Final QA in progress).
 
 ## 1. Repository & Database Snapshot
 
@@ -36,7 +36,8 @@
 - **Redesign Chunk 5 (`a77126a`) — Workspace Dashboard (`/app`):** Redesigned `DashboardPage` with timezone-localized greeting & date, live ticking active-session dock + progress bar, 4 equal-height tabular `StatCard`s, Upcoming Tasks preview (`useTasksQuery`), Active Goals summary, and theme-reactive `FocusTrendChart` (`useChartTheme()` + explicit Recharts dimensions eliminating jsdom sizing warnings); verified via `AnalyticsPage.test.tsx`, `AuthFlow.test.tsx`, `tsc --noEmit`, and `vite build`.
 - **Redesign Chunk 6 (`3a0b9c5`) — Focus Studio, Zen Mode & Distraction Experience (`/focus`):** Redesigned `FocusTimerCard` with circular SVG `ProgressRing` around `tabular-nums` `MM:SS`, ambient `Zen Mode` chrome-dimming toggle, tactile preset selector, 2-column studio pairing with `DistractionLogger`, plus redesigned `FocusHistoryList` and `DeleteSessionDialog` while preserving 100% of `sessionSignature`/`isSyncCurrent` race-free server timing; verified via 17 Focus & Distractions tests + `tsc --noEmit` + `vite build`.
 - **Redesign Chunk 7 (`c2603e9`) — Tasks & Calendar Planner (`/tasks`, `/calendar`):** Upgraded `TaskFiltersBar` (search icon, custom-styled `Select` dropdowns, tactile `Toggle` switch for overdue filter), priority-striped `TaskList` cards, `TaskFormModal` & `DeleteTaskDialog`, and responsive Day/Week/Month `CalendarPage` grid with Today highlight & stacked mobile agenda; verified via 13 Tasks, Calendar & DateTime tests + `tsc --noEmit` + `vite build`.
-- **Redesign Chunk 8 — Goals & Focus Intelligence Analytics (`/goals`, `/analytics`):** Redesigned `GoalCard` (animated progress bars, manual check-in `-1`/`+1` stepper, archive/expired pills), `GoalFormModal`, `DeleteGoalDialog`, `GoalsPage`, `AnalyticsPage`, and `DistractionBreakdownChart` (`useChartTheme()` category palette + proportion bars + explicit Recharts dimensions eliminating all remaining jsdom chart warnings); verified via `GoalsPage.test.tsx`, `AnalyticsPage.test.tsx`, `tsc --noEmit`, and `vite build`.
+- **Redesign Chunk 8 (`2243772`) — Goals & Focus Intelligence Analytics (`/goals`, `/analytics`):** Redesigned `GoalCard` (animated progress bars, manual check-in `-1`/`+1` stepper, archive/expired pills), `GoalFormModal`, `DeleteGoalDialog`, `GoalsPage`, `AnalyticsPage`, and `DistractionBreakdownChart` (`useChartTheme()` category palette + proportion bars + explicit Recharts dimensions eliminating all remaining jsdom chart warnings); verified via `GoalsPage.test.tsx`, `AnalyticsPage.test.tsx`, `tsc --noEmit`, and `vite build`.
+- **Redesign Chunk 9 — Settings, Appearance Selector & Account Shell (`/settings`, `/account`):** Added interactive 3-card `Light` / `Dark` / `System` Appearance radio group with visual canvas swatches, redesigned Profile/Timezone/Password/Danger Zone sections on `SettingsPage`, aligned `AccountShellPage`, and added Appearance radio tests in `SettingsPage.test.tsx`; verified via 10 Settings & AuthFlow tests + `tsc --noEmit` + `vite build`.
 
 ## 3. Latest Verified Test Results
 
@@ -45,11 +46,11 @@
 | Alembic schema check | `.\.venv\Scripts\alembic.exe check` | `No new upgrade operations detected.` (`521db29afa35`) |
 | Backend full suite | `.\.venv\Scripts\pytest.exe -v` | **54 passed** (2 non-fatal Starlette deprecation warnings) |
 | Backend linter | `.\.venv\Scripts\ruff.exe check .` | **All checks passed!** |
-| Frontend tests (Vitest) | `npm.cmd run test` | **61 passed** across 14 files |
+| Frontend tests (Vitest) | `npm.cmd run test` | **62 passed** across 14 files |
 | Frontend TypeScript | `npm.cmd run typecheck` | **Passed** (`tsc --noEmit` exit `0`) |
 | Frontend build | `npm.cmd run build` | **Passed** (`vite build` exit `0`) |
 | Live E2E Browser Smoke | `http://localhost:5173` + `:8000` | **Chunks 3 & 4 verified** across `/`, `/login`, `/register`, `/app` (Light & Dark, `1440×900`, `768×1024`, `375×812`) |
 
 ## 4. Next Up
 
-- **Redesign Chunk 9:** Settings, Appearance Selector (`Light` / `Dark` / `System`), Account Shell & Cross-Route Accessibility Polish (`/settings`, `/account`).
+- **Redesign Chunk 10:** Application-wide live visual QA across all routes (Light & Dark, Desktop/Tablet/Mobile), full frontend + backend regression suite, final documentation sync, and push to `origin/main`.

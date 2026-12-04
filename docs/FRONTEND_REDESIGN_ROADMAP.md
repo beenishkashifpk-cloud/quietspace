@@ -17,7 +17,7 @@ Sequential, chunk-based implementation plan transforming QuietSpace into a cohes
 | Chunk 6 | Focus Timer, Focus Mode & Distraction Logger (`/focus`) | Completed |
 | Chunk 7 | Tasks & Calendar Planner (`/tasks`, `/calendar`) | Completed |
 | Chunk 8 | Goals & Focus Intelligence Analytics (`/goals`, `/analytics`) | Completed |
-| Chunk 9 | Settings, Appearance, Account & Accessibility Polish (`/settings`, `/account`) | Pending |
+| Chunk 9 | Settings, Appearance, Account & Accessibility Polish (`/settings`, `/account`) | Completed |
 | Chunk 10 | Final Cross-App Visual QA, Regression Suite & Synchronization | Pending |
 
 ---
@@ -132,7 +132,7 @@ Sequential, chunk-based implementation plan transforming QuietSpace into a cohes
 ---
 
 ### Chunk 9 — Settings, Account & Accessibility Sweep (`/settings`, `/account`)
-- **Status:** Pending
+- **Status:** Completed
 - **Objective:** Redesign `SettingsPage.tsx` with visual 3-card **Appearance** selector (`Light`, `Dark`, `System`), structured sections (`Profile & Focus Defaults`, `Timezone`, `Security / Change Password`, `Danger Zone`), align `AccountShellPage.tsx` cleanly into the new design system, and execute an accessibility pass across all routes (landmarks, contrast, `:focus-visible`, ARIA attributes, Escape/Tab handling).
 - **Exact Scope:** Redesign `SettingsPage.tsx` and `AccountShellPage.tsx`; preserve existing validation, email confirmation password check, password rotation, and transactional deletion.
 - **Files Involved:** `frontend/src/pages/{SettingsPage,AccountShellPage}.tsx`, `frontend/tests/SettingsPage.test.tsx`.

@@ -253,4 +253,41 @@ describe("QuietSpace Slice 7 SettingsPage", () => {
     expect(deleteCsrf).toBe("csrf-del-acct");
     expect(deleteBody).toEqual({ current_password: "StrongPass123" });
   });
+
+  it("switches Workspace Appearance radio cards between Light, Dark, and System", async () => {
+    window.localStorage.clear();
+    document.documentElement.classList.remove("dark");
+
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(
+        JSON.stringify({ user: sampleUser, csrf_token: "csrf-appearance" }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      ),
+    );
+
+    renderApp("/settings");
+
+    const appearanceRegion = await screen.findByRole(
+      "region",
+      { name: "Workspace appearance" },
+      { timeout: 5000 },
+    );
+
+    const darkRadio = within(appearanceRegion).getByRole("radio", { name: /Dark/i });
+    fireEvent.click(darkRadio);
+    expect(darkRadio).toHaveAttribute("aria-checked", "true");
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(window.localStorage.getItem("quietspace-theme")).toBe("dark");
+
+    const lightRadio = within(appearanceRegion).getByRole("radio", { name: /Light/i });
+    fireEvent.click(lightRadio);
+    expect(lightRadio).toHaveAttribute("aria-checked", "true");
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
+    expect(window.localStorage.getItem("quietspace-theme")).toBe("light");
+
+    const systemRadio = within(appearanceRegion).getByRole("radio", { name: /System/i });
+    fireEvent.click(systemRadio);
+    expect(systemRadio).toHaveAttribute("aria-checked", "true");
+    expect(window.localStorage.getItem("quietspace-theme")).toBeNull();
+  });
 });
