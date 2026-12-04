@@ -13,7 +13,7 @@ Sequential, chunk-based implementation plan transforming QuietSpace into a cohes
 | Chunk 2 | Reusable UI Component Primitives & Unit Tests | Completed |
 | Chunk 3 | Application Navigation Shell (Sidebar + Drawer) & Auth Pages | Completed |
 | Chunk 4 | Public Experience (`/`, `/status`, `404`) | Completed |
-| Chunk 5 | Workspace Dashboard (`/app`) | Pending |
+| Chunk 5 | Workspace Dashboard (`/app`) | Completed |
 | Chunk 6 | Focus Timer, Focus Mode & Distraction Logger (`/focus`) | Pending |
 | Chunk 7 | Tasks & Calendar Planner (`/tasks`, `/calendar`) | Pending |
 | Chunk 8 | Goals & Focus Intelligence Analytics (`/goals`, `/analytics`) | Pending |
@@ -84,7 +84,7 @@ Sequential, chunk-based implementation plan transforming QuietSpace into a cohes
 ---
 
 ### Chunk 5 — Workspace Dashboard (`/app`)
-- **Status:** Pending
+- **Status:** Completed
 - **Objective:** Elevate `/app` into a balanced daily command center with contextual greeting + local date, highlighted active-session focus dock, 4 equal-height tabular KPI `StatCard`s, Recharts 7-day activity pulse with illustrated empty state CTA, Active Goals snapshot, and Upcoming Tasks preview (fetched via `useTasksQuery({ status: "pending", sort_by: "due_date", page_size: 4 })`).
 - **Exact Scope:** Refactor `DashboardPage.tsx` and update `FocusTrendChart.tsx` (`useChartTheme()` + numeric height). Maintain compatibility with `AuthFlow.test.tsx` & `AnalyticsPage.test.tsx`.
 - **Files Involved:** `frontend/src/pages/DashboardPage.tsx`, `frontend/src/components/analytics/FocusTrendChart.tsx`, `frontend/tests/{AnalyticsPage,AuthFlow}.test.tsx`.

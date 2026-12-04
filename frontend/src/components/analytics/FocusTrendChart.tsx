@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   Bar,
   BarChart,
@@ -7,6 +8,8 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { useChartTheme } from "../../hooks/useChartTheme";
+import { Card, EmptyState, FeedbackBanner, Skeleton } from "../ui";
 
 export interface FocusTrendDatum {
   label: string;
@@ -22,6 +25,7 @@ interface FocusTrendChartProps {
   isError: boolean;
   errorMessage?: string;
   onRetry?: () => void;
+  emptyAction?: ReactNode;
 }
 
 export function FocusTrendChart({
@@ -32,24 +36,27 @@ export function FocusTrendChart({
   isError,
   errorMessage,
   onRetry,
+  emptyAction,
 }: FocusTrendChartProps) {
+  const palette = useChartTheme();
   const hasAnyActivity = data.some(
     (item) => item.focusMinutes > 0 || item.completedTasks > 0,
   );
 
   return (
-    <section
+    <Card
       aria-label={title}
-      className="rounded-xl border border-black/10 bg-surface p-5 shadow-sm sm:p-6"
+      padding="md"
+      className="flex h-full flex-col justify-between"
     >
-      <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-base font-semibold tracking-tight text-ink-primary">
+          <h2 className="text-base font-semibold tracking-[-0.015em] text-ink-primary">
             {title}
           </h2>
-          <p className="text-xs text-ink-secondary">{subtitle}</p>
+          <p className="mt-0.5 text-xs text-ink-secondary">{subtitle}</p>
         </div>
-        <div className="flex items-center gap-3 text-xs text-ink-secondary">
+        <div className="flex items-center gap-3.5 text-xs font-medium text-ink-secondary">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-sm bg-accent" aria-hidden="true" />
             Focus min
@@ -65,71 +72,80 @@ export function FocusTrendChart({
       </div>
 
       {isLoading ? (
-        <div className="h-64 animate-pulse rounded-lg bg-canvas" />
+        <Skeleton className="h-64 w-full rounded-xl" />
       ) : isError ? (
-        <div className="rounded-lg border border-status-error/25 bg-status-error/10 p-4">
-          <p className="text-sm text-status-error">
-            {errorMessage ?? "Unable to load trend chart."}
-          </p>
-          {onRetry ? (
-            <button
-              type="button"
-              onClick={onRetry}
-              className="mt-2 rounded-lg border border-black/15 bg-surface px-3 py-1 text-xs font-medium text-ink-primary hover:bg-canvas"
-            >
-              Retry
-            </button>
-          ) : null}
-        </div>
+        <FeedbackBanner
+          tone="error"
+          message={errorMessage ?? "Unable to load trend chart."}
+          onRetry={onRetry}
+        />
       ) : !hasAnyActivity ? (
-        <div className="flex h-56 items-center justify-center rounded-lg border border-dashed border-black/15 bg-canvas px-4 text-center">
-          <p className="text-xs text-ink-secondary">
-            No focus sessions or completed tasks recorded in this window yet.
-          </p>
-        </div>
+        <EmptyState
+          illustration="analytics"
+          compact
+          title="Activity pulse ready"
+          description="No focus sessions or completed tasks recorded in this window yet."
+          action={emptyAction}
+        />
       ) : (
-        <div className="h-64 w-full" data-testid="focus-trend-chart">
+        <div className="w-full" data-testid="focus-trend-chart">
           <ResponsiveContainer
             width="100%"
-            height="100%"
+            height={256}
+            minWidth={240}
             initialDimension={{ width: 640, height: 256 }}
           >
-            <BarChart data={data} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E5E4DF" />
+            <BarChart
+              data={data}
+              margin={{ top: 8, right: 12, left: -14, bottom: 0 }}
+            >
+              <CartesianGrid
+                strokeDasharray="3 3"
+                vertical={false}
+                stroke={palette.gridStroke}
+              />
               <XAxis
                 dataKey="label"
-                tick={{ fill: "#747780", fontSize: 11 }}
-                axisLine={{ stroke: "#D5D4CE" }}
+                tick={{ fill: palette.textMuted, fontSize: 11 }}
+                axisLine={{ stroke: palette.gridStroke }}
+                tickLine={false}
               />
               <YAxis
-                tick={{ fill: "#747780", fontSize: 11 }}
-                axisLine={{ stroke: "#D5D4CE" }}
+                tick={{ fill: palette.textMuted, fontSize: 11 }}
+                axisLine={false}
+                tickLine={false}
                 allowDecimals={false}
               />
               <Tooltip
+                cursor={{ fill: palette.cursorFill }}
                 contentStyle={{
-                  backgroundColor: "#FFFFFF",
-                  borderColor: "rgba(32, 33, 36, 0.12)",
+                  backgroundColor: palette.tooltipBg,
+                  borderColor: palette.tooltipBorder,
+                  color: palette.tooltipText,
                   borderRadius: "0.75rem",
                   fontSize: "12px",
+                  boxShadow: "0 8px 24px rgba(0, 0, 0, 0.14)",
                 }}
+                labelStyle={{ color: palette.textPrimary, fontWeight: 600 }}
               />
               <Bar
                 dataKey="focusMinutes"
                 name="Focus minutes"
-                fill="#7566D8"
-                radius={[4, 4, 0, 0]}
+                fill={palette.accent}
+                radius={[5, 5, 0, 0]}
+                maxBarSize={32}
               />
               <Bar
                 dataKey="completedTasks"
                 name="Completed tasks"
-                fill="#23865B"
-                radius={[4, 4, 0, 0]}
+                fill={palette.success}
+                radius={[5, 5, 0, 0]}
+                maxBarSize={32}
               />
             </BarChart>
           </ResponsiveContainer>
         </div>
       )}
-    </section>
+    </Card>
   );
 }

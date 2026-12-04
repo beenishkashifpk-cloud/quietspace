@@ -1,7 +1,7 @@
 # QuietSpace — Project Progress
 
 **Last Updated:** 4 December 2026  
-**Project Status:** MVP Complete (Slices 0–9 / Chunks 0–12 verified); Frontend Redesign In Progress (Chunks 0–4 Completed).
+**Project Status:** MVP Complete (Slices 0–9 / Chunks 0–12 verified); Frontend Redesign In Progress (Chunks 0–5 Completed).
 
 ## 1. Repository & Database Snapshot
 
@@ -32,7 +32,8 @@
 - **Redesign Chunk 1 (`dd5697c`) — Design System Foundation, Theme Context & Icons:** Configured Light & Dark RGB CSS variables (`frontend/src/index.css`), Tailwind semantic token mappings & `darkMode: "class"` (`frontend/tailwind.config.js`), zero-FOUC inline theme script & `JetBrains Mono` (`frontend/index.html`), `ThemeProvider` (`frontend/src/context/ThemeContext.tsx`, integrated in `frontend/src/App.tsx`), internal 1.6px SVG icon set (`frontend/src/components/icons/Icons.tsx`), and `frontend/tests/ThemeContext.test.tsx`.
 - **Redesign Chunk 2 (`74285b6`) — Reusable UI Component Primitives & Chart Theme:** Built `Button`, `Card`, `StatCard`, `Input`, `Textarea`, `Select`, `Toggle`, `Badge`, `Tooltip`, `SegmentedControl`/`Tabs`, `ProgressBar`, `ProgressRing`, `Modal`, `ConfirmationDialog`, `EmptyState`, `Skeleton`, `FeedbackBanner`, and `useChartTheme()` hook in `frontend/src/components/ui/*` + `frontend/src/hooks/useChartTheme.ts`, verified by `frontend/tests/uiPrimitives.test.tsx`.
 - **Redesign Chunk 3 (`451aff1`) — Application Navigation Shell & Auth Pages:** Replaced wrapping header with collapsible `240px`/`72px` desktop sidebar (`sessionStorage`-backed), `56px` sticky utility bar with passive active-session pill + `ThemeToggle`, `375px` mobile slide-over drawer, `ZenModeContext`, editorial split-screen `AuthSplitLayout`, and redesigned `LoginPage`/`RegisterPage` with password visibility toggles; verified via 60 Vitest tests + live Light/Dark Desktop & Mobile browser QA.
-- **Redesign Chunk 4 — Public Experience (`/`, `/status`, `404`):** Built shared `PublicHeader` with `ThemeToggle`, redesigned `LandingPage` with interactive 3-tab product showcase (`Focus Studio`, `Tasks & Horizon`, `Intelligence`), bento feature cards, 3-step cadence workflow, accessible FAQ accordion, CTA band, plus cohesive `StatusPage` and `NotFoundPage`; fixed `375px`/`768px` header & tab wrapping caught in live browser QA; verified with 61 total Vitest tests & production build.
+- **Redesign Chunk 4 (`fb97282`) — Public Experience (`/`, `/status`, `404`):** Built shared `PublicHeader` with `ThemeToggle`, redesigned `LandingPage` with interactive 3-tab product showcase (`Focus Studio`, `Tasks & Horizon`, `Intelligence`), bento feature cards, 3-step cadence workflow, accessible FAQ accordion, CTA band, plus cohesive `StatusPage` and `NotFoundPage`; fixed `375px`/`768px` header & tab wrapping caught in live browser QA; verified with 61 total Vitest tests & production build.
+- **Redesign Chunk 5 — Workspace Dashboard (`/app`):** Redesigned `DashboardPage` with timezone-localized greeting & date, live ticking active-session dock + progress bar, 4 equal-height tabular `StatCard`s, Upcoming Tasks preview (`useTasksQuery`), Active Goals summary, and theme-reactive `FocusTrendChart` (`useChartTheme()` + explicit Recharts dimensions eliminating jsdom sizing warnings); verified via `AnalyticsPage.test.tsx`, `AuthFlow.test.tsx`, `tsc --noEmit`, and `vite build`.
 
 ## 3. Latest Verified Test Results
 
@@ -48,4 +49,4 @@
 
 ## 4. Next Up
 
-- **Redesign Chunk 5:** Workspace Dashboard (`/app`) — contextual greeting + local date, active focus dock, 4 aligned tabular KPI `StatCard`s, theme-reactive `FocusTrendChart`, Active Goals snapshot, and Upcoming Tasks preview.
+- **Redesign Chunk 6:** Focus Timer, Zen Focus Mode & Distraction Experience (`/focus` — `FocusPage`, `FocusTimerCard` circular `ProgressRing`, `DistractionLogger`, `FocusHistoryList`, `DeleteSessionDialog`).
