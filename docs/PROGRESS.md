@@ -1,7 +1,7 @@
 # QuietSpace — Project Progress
 
 **Last Updated:** 4 December 2026  
-**Project Status:** MVP Complete (Slices 0–9 / Chunks 0–12 verified); Frontend Redesign In Progress (Chunk 0 & Chunk 1 Completed).
+**Project Status:** MVP Complete (Slices 0–9 / Chunks 0–12 verified); Frontend Redesign In Progress (Chunks 0–2 Completed).
 
 ## 1. Repository & Database Snapshot
 
@@ -29,7 +29,8 @@
 - **Chunk 11 — Slice 8 (`b9ffd10`):** Public `LandingPage.tsx` (`/`), `StatusPage.tsx` (`/status`), `NotFoundPage.tsx` (`*`), `hooks/useDocumentMeta.ts` (`noindex` on private routes), skip links, `frontend/index.html` Open Graph tags, `public/{robots.txt,sitemap.xml}`, `tests/{App,LandingPage}.test.tsx`.
 - **Chunk 12 — Slice 9 (Final):** Production deployment configs (`frontend/vercel.json`, `backend/Dockerfile`, `backend/.dockerignore`, `backend/requirements.txt` `tzdata`, `render.yaml`, `docs/DEPLOYMENT.md`), updated `README.md` & `.env.example`, fixed stale-render auto-complete race in `FocusTimerCard.tsx` discovered during live browser testing (with regression check in `FocusPage.test.tsx`), and verified all user journeys end-to-end against live FastAPI + Vite + PostgreSQL 16.
 - **Redesign Chunk 0 (`7bf148d`) — Audit & Roadmap:** Inspected full frontend codebase and Vitest constraints; documented baseline findings and sequential execution plan in `docs/FRONTEND_REDESIGN_AUDIT.md` and `docs/FRONTEND_REDESIGN_ROADMAP.md`.
-- **Redesign Chunk 1 — Design System Foundation, Theme Context & Icons:** Configured Light & Dark RGB CSS variables (`frontend/src/index.css`), Tailwind semantic token mappings & `darkMode: "class"` (`frontend/tailwind.config.js`), zero-FOUC inline theme script & `JetBrains Mono` (`frontend/index.html`), `ThemeProvider` (`frontend/src/context/ThemeContext.tsx`, integrated in `frontend/src/App.tsx`), internal 1.6px SVG icon set (`frontend/src/components/icons/Icons.tsx`), and `frontend/tests/ThemeContext.test.tsx`.
+- **Redesign Chunk 1 (`dd5697c`) — Design System Foundation, Theme Context & Icons:** Configured Light & Dark RGB CSS variables (`frontend/src/index.css`), Tailwind semantic token mappings & `darkMode: "class"` (`frontend/tailwind.config.js`), zero-FOUC inline theme script & `JetBrains Mono` (`frontend/index.html`), `ThemeProvider` (`frontend/src/context/ThemeContext.tsx`, integrated in `frontend/src/App.tsx`), internal 1.6px SVG icon set (`frontend/src/components/icons/Icons.tsx`), and `frontend/tests/ThemeContext.test.tsx`.
+- **Redesign Chunk 2 — Reusable UI Component Primitives & Chart Theme:** Built `Button`, `Card`, `StatCard`, `Input`, `Textarea`, `Select`, `Toggle`, `Badge`, `Tooltip`, `SegmentedControl`/`Tabs`, `ProgressBar`, `ProgressRing`, `Modal`, `ConfirmationDialog`, `EmptyState`, `Skeleton`, `FeedbackBanner`, and `useChartTheme()` hook in `frontend/src/components/ui/*` + `frontend/src/hooks/useChartTheme.ts`, verified by `frontend/tests/uiPrimitives.test.tsx`.
 
 ## 3. Latest Verified Test Results
 
@@ -38,11 +39,11 @@
 | Alembic schema check | `.\.venv\Scripts\alembic.exe check` | `No new upgrade operations detected.` (`521db29afa35`) |
 | Backend full suite | `.\.venv\Scripts\pytest.exe -v` | **54 passed** (2 non-fatal Starlette deprecation warnings) |
 | Backend linter | `.\.venv\Scripts\ruff.exe check .` | **All checks passed!** |
-| Frontend tests (Vitest) | `npm.cmd run test` | **54 passed** across 13 files |
+| Frontend tests (Vitest) | `npm.cmd run test` | **59 passed** across 14 files |
 | Frontend TypeScript | `npm.cmd run typecheck` | **Passed** (`tsc --noEmit` exit `0`) |
 | Frontend build | `npm.cmd run build` | **Passed** (`vite build` exit `0`) |
 | Live E2E Browser Smoke | `http://localhost:5173` | **Chunk 1 Light/Dark CSS tokens verified** (`:root` + `.dark` bundle tokens loaded, zero non-API errors, `1440×900` & `375×812` clean) |
 
 ## 4. Next Up
 
-- **Redesign Chunk 2:** Reusable UI component library (`frontend/src/components/ui/*.tsx`), `useChartTheme` hook, and `frontend/tests/uiPrimitives.test.tsx`.
+- **Redesign Chunk 3:** Application Navigation Shell (`AppLayout` collapsible sidebar + mobile drawer + utility bar), `ProtectedRoute`/`GuestOnlyRoute`/`AuthErrorState`, and split-screen Light/Dark `LoginPage` & `RegisterPage`.

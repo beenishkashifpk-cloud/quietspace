@@ -10,7 +10,7 @@ Sequential, chunk-based implementation plan transforming QuietSpace into a cohes
 | :--- | :--- | :--- |
 | Chunk 0 | Full Audit & Redesign Roadmap | Completed |
 | Chunk 1 | Design System Foundation, Theme Context & Icon Set | Completed |
-| Chunk 2 | Reusable UI Component Primitives & Unit Tests | Pending |
+| Chunk 2 | Reusable UI Component Primitives & Unit Tests | Completed |
 | Chunk 3 | Application Navigation Shell (Sidebar + Drawer) & Auth Pages | Pending |
 | Chunk 4 | Public Experience (`/`, `/status`, `404`) | Pending |
 | Chunk 5 | Workspace Dashboard (`/app`) | Pending |
@@ -48,7 +48,7 @@ Sequential, chunk-based implementation plan transforming QuietSpace into a cohes
 ---
 
 ### Chunk 2 — Reusable UI Component Primitives & Unit Tests
-- **Status:** Pending
+- **Status:** Completed
 - **Objective:** Build a shared, accessible, theme-aware UI primitive library preventing ad-hoc styling across pages.
 - **Exact Scope:** `Button`, `Card`, `StatCard`, `Input`, `Textarea`, `Select` (styled accessible `<select>` preserving form/change semantics), `Toggle`, `Badge`, `Tooltip`, `Modal`, `ConfirmationDialog`, `Tabs`/`SegmentedControl`, `ProgressBar`, `ProgressRing`, `EmptyState` (with custom SVG illustrations), `Skeleton`, `FeedbackBanner`, and `useChartTheme` hook.
 - **Files Involved:** `frontend/src/components/ui/*.tsx`, `frontend/src/hooks/useChartTheme.ts`, `frontend/tests/uiPrimitives.test.tsx`.
