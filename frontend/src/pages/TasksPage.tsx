@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { PlusIcon } from "../components/icons/Icons";
 import { AppLayout } from "../components/layout/AppLayout";
 import { DeleteTaskDialog } from "../components/tasks/DeleteTaskDialog";
 import {
@@ -7,6 +8,7 @@ import {
 } from "../components/tasks/TaskFiltersBar";
 import { TaskFormModal } from "../components/tasks/TaskFormModal";
 import { TaskList } from "../components/tasks/TaskList";
+import { Button, FeedbackBanner } from "../components/ui";
 import {
   useCreateTaskMutation,
   useDebouncedValue,
@@ -172,44 +174,33 @@ export function TasksPage() {
 
   return (
     <AppLayout>
-      <div className="space-y-6">
+      <div className="space-y-6 animate-fade-in">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Tasks</h1>
+            <h1 className="text-2xl font-semibold tracking-[-0.02em] text-ink-primary">
+              Tasks
+            </h1>
             <p className="mt-1 text-sm text-ink-secondary">
               Organize priorities, track due dates, and keep your daily work clear.
             </p>
           </div>
 
-          <button
-            type="button"
+          <Button
+            variant="primary"
+            leftIcon={<PlusIcon className="h-4 w-4" />}
             onClick={handleOpenCreate}
-            className="rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2"
           >
             + New Task
-          </button>
+          </Button>
         </div>
 
-        {feedback && (
-          <div
-            role={feedback.type === "error" ? "alert" : "status"}
-            className={`flex items-center justify-between gap-4 rounded-xl border px-4 py-3 text-sm ${
-              feedback.type === "error"
-                ? "border-status-error/30 bg-status-error/5 text-status-error"
-                : "border-status-success/30 bg-status-success/5 text-status-success"
-            }`}
-          >
-            <span>{feedback.message}</span>
-            <button
-              type="button"
-              onClick={() => setFeedback(null)}
-              aria-label="Dismiss notification"
-              className="text-xs font-medium opacity-75 hover:opacity-100"
-            >
-              Dismiss
-            </button>
-          </div>
-        )}
+        {feedback ? (
+          <FeedbackBanner
+            tone={feedback.type}
+            message={feedback.message}
+            onDismiss={() => setFeedback(null)}
+          />
+        ) : null}
 
         <TaskFiltersBar
           filters={filters}

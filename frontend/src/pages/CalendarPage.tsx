@@ -1,12 +1,33 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  TasksIcon,
+} from "../components/icons/Icons";
 import { AppLayout } from "../components/layout/AppLayout";
+import {
+  Badge,
+  Button,
+  Card,
+  FeedbackBanner,
+  Skeleton,
+  cn,
+  type BadgeTone,
+} from "../components/ui";
 import { useTasksQuery, useUpdateTaskMutation } from "../hooks/useTasks";
 import { ApiError } from "../services/apiClient";
-import type { Task } from "../types/task";
+import type { Task, TaskPriority } from "../types/task";
 import { formatDisplayDateTime, isTaskOverdue } from "../utils/dateTime";
 
 type CalendarViewMode = "day" | "week" | "month";
+
+const PRIORITY_DOT_TONE: Record<TaskPriority, BadgeTone> = {
+  urgent: "danger",
+  high: "warning",
+  medium: "accent",
+  low: "neutral",
+};
 
 function toLocalDateKey(date: Date): string {
   const year = date.getFullYear();
@@ -185,10 +206,10 @@ export function CalendarPage() {
 
   return (
     <AppLayout>
-      <div className="space-y-6">
+      <div className="space-y-6 animate-fade-in">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-ink-primary">
+            <h1 className="text-2xl font-semibold tracking-[-0.02em] text-ink-primary">
               Calendar
             </h1>
             <p className="mt-1 text-sm text-ink-secondary">
@@ -197,104 +218,120 @@ export function CalendarPage() {
           </div>
           <Link
             to="/tasks"
-            className="inline-flex items-center justify-center rounded-lg border border-black/15 bg-surface px-3.5 py-2 text-sm font-medium text-ink-primary hover:bg-canvas"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-medium text-ink-primary shadow-sm transition-colors hover:border-line-strong hover:bg-subtle"
           >
-            Manage All Tasks
+            <TasksIcon className="h-4 w-4 text-ink-secondary" />
+            <span>Manage All Tasks</span>
           </Link>
         </div>
 
-        <section
-          aria-label="Calendar controls"
-          className="flex flex-col gap-3 rounded-xl border border-black/10 bg-surface p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between"
-        >
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setAnchorDate((d) => shiftAnchor(d, viewMode, -1))}
-              className="rounded-lg border border-black/15 bg-surface px-3 py-1.5 text-xs font-medium text-ink-primary hover:bg-canvas"
-            >
-              Previous
-            </button>
-            <button
-              type="button"
-              onClick={() => setAnchorDate(new Date())}
-              className="rounded-lg border border-black/15 bg-canvas px-3 py-1.5 text-xs font-medium text-ink-primary hover:bg-black/5"
-            >
-              Today
-            </button>
-            <button
-              type="button"
-              onClick={() => setAnchorDate((d) => shiftAnchor(d, viewMode, 1))}
-              className="rounded-lg border border-black/15 bg-surface px-3 py-1.5 text-xs font-medium text-ink-primary hover:bg-canvas"
-            >
-              Next
-            </button>
-            <h2 className="ml-2 text-sm font-semibold text-ink-primary">
-              {windowInfo.title}
-            </h2>
-          </div>
+        <section aria-label="Calendar controls">
+          <Card
+            padding="sm"
+            className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex items-center gap-1 rounded-xl border border-line bg-subtle p-1">
+                <button
+                  type="button"
+                  onClick={() => setAnchorDate((d) => shiftAnchor(d, viewMode, -1))}
+                  className="inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-medium text-ink-secondary transition-colors hover:bg-surface hover:text-ink-primary"
+                >
+                  <ChevronLeftIcon className="h-3.5 w-3.5" />
+                  <span>Previous</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAnchorDate(new Date())}
+                  className="inline-flex h-8 items-center rounded-lg bg-surface px-3 text-xs font-semibold text-ink-primary shadow-sm"
+                >
+                  Today
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAnchorDate((d) => shiftAnchor(d, viewMode, 1))}
+                  className="inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-medium text-ink-secondary transition-colors hover:bg-surface hover:text-ink-primary"
+                >
+                  <span>Next</span>
+                  <ChevronRightIcon className="h-3.5 w-3.5" />
+                </button>
+              </div>
 
-          <div role="group" aria-label="Calendar view mode" className="flex gap-1.5">
-            {(["day", "week", "month"] as const).map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                aria-pressed={viewMode === mode}
-                onClick={() => setViewMode(mode)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-medium capitalize transition ${
-                  viewMode === mode
-                    ? "bg-accent text-white shadow-sm"
-                    : "border border-black/15 bg-surface text-ink-primary hover:bg-canvas"
-                }`}
-              >
-                {mode}
-              </button>
-            ))}
-          </div>
+              <div className="flex items-center gap-2 pl-1">
+                <h2 className="text-sm font-semibold tracking-[-0.01em] text-ink-primary sm:text-base">
+                  {windowInfo.title}
+                </h2>
+                {!tasksQuery.isLoading && !tasksQuery.isError ? (
+                  <Badge tone="neutral" size="sm">
+                    {totalScheduled} scheduled
+                  </Badge>
+                ) : null}
+              </div>
+            </div>
+
+            <div
+              role="group"
+              aria-label="Calendar view mode"
+              className="inline-flex items-center gap-1 self-start rounded-xl border border-line bg-subtle p-1 sm:self-auto"
+            >
+              {(["day", "week", "month"] as const).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  aria-pressed={viewMode === mode}
+                  onClick={() => setViewMode(mode)}
+                  className={cn(
+                    "rounded-lg px-3 py-1.5 text-xs font-medium capitalize transition-all duration-150",
+                    viewMode === mode
+                      ? "bg-surface text-ink-primary shadow-sm border border-line/70"
+                      : "text-ink-secondary hover:text-ink-primary border border-transparent",
+                  )}
+                >
+                  {mode}
+                </button>
+              ))}
+            </div>
+          </Card>
         </section>
 
         {tasksQuery.isLoading ? (
-          <div aria-label="Loading scheduled tasks" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div
+            aria-label="Loading scheduled tasks"
+            className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+          >
             {[0, 1, 2, 3].map((idx) => (
-              <div
-                key={idx}
-                className="h-32 animate-pulse rounded-xl border border-black/10 bg-surface"
-              />
+              <Skeleton key={idx} className="h-36 w-full rounded-2xl" />
             ))}
           </div>
         ) : tasksQuery.isError ? (
-          <section className="rounded-xl border border-status-error/25 bg-status-error/10 p-6">
-            <p className="text-sm font-medium text-status-error">
-              {tasksQuery.error instanceof ApiError
+          <FeedbackBanner
+            tone="error"
+            message={
+              tasksQuery.error instanceof ApiError
                 ? tasksQuery.error.message
-                : "Unable to load scheduled tasks."}
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                void tasksQuery.refetch();
-              }}
-              className="mt-3 rounded-lg border border-black/15 bg-surface px-3.5 py-1.5 text-xs font-medium text-ink-primary hover:bg-canvas"
-            >
-              Retry
-            </button>
-          </section>
+                : "Unable to load scheduled tasks."
+            }
+            onRetry={() => {
+              void tasksQuery.refetch();
+            }}
+          />
         ) : (
           <div className="space-y-4">
             {totalScheduled === 0 ? (
-              <div className="rounded-xl border border-dashed border-black/15 bg-surface px-4 py-3 text-center text-xs text-ink-secondary">
+              <div className="rounded-2xl border border-dashed border-line-strong bg-surface/65 px-4 py-4 text-center text-xs sm:text-sm text-ink-secondary">
                 No tasks with due dates scheduled in this window.
               </div>
             ) : null}
 
             <div
-              className={`grid gap-3 ${
+              className={cn(
+                "grid gap-3",
                 viewMode === "day"
                   ? "grid-cols-1"
                   : viewMode === "week"
-                    ? "sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7"
-                    : "grid-cols-2 sm:grid-cols-4 lg:grid-cols-7"
-              }`}
+                    ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7"
+                    : "grid-cols-1 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7",
+              )}
             >
               {windowInfo.days.map((day) => {
                 const key = toLocalDateKey(day);
@@ -305,29 +342,43 @@ export function CalendarPage() {
                   <article
                     key={key}
                     aria-label={`Schedule for ${key}`}
-                    className={`rounded-xl border p-3.5 shadow-sm ${
+                    className={cn(
+                      "flex flex-col rounded-2xl border p-3.5 transition-colors",
                       isToday
-                        ? "border-accent/45 bg-accent/5"
-                        : "border-black/10 bg-surface"
-                    }`}
+                        ? "border-accent/45 bg-accent-soft/35 shadow-card"
+                        : "border-line bg-surface shadow-card",
+                    )}
                   >
-                    <header className="mb-2 flex items-center justify-between border-b border-black/10 pb-1.5">
-                      <span className="text-xs font-semibold text-ink-primary">
-                        {day.toLocaleDateString(undefined, {
-                          weekday: "short",
-                          day: "numeric",
-                          month: viewMode === "month" ? undefined : "short",
-                        })}
-                      </span>
-                      {dayTasks.length > 0 ? (
-                        <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-medium text-accent">
-                          {dayTasks.length}
+                    <header className="mb-2.5 flex items-center justify-between border-b border-line pb-2">
+                      <div className="flex items-center gap-1.5">
+                        {isToday ? (
+                          <span
+                            aria-hidden="true"
+                            className="h-2 w-2 rounded-full bg-accent"
+                          />
+                        ) : null}
+                        <span
+                          className={cn(
+                            "text-xs font-semibold",
+                            isToday ? "text-accent-ink" : "text-ink-primary",
+                          )}
+                        >
+                          {day.toLocaleDateString(undefined, {
+                            weekday: "short",
+                            day: "numeric",
+                            month: viewMode === "month" ? undefined : "short",
+                          })}
                         </span>
+                      </div>
+                      {dayTasks.length > 0 ? (
+                        <Badge tone="accent" size="sm">
+                          {dayTasks.length}
+                        </Badge>
                       ) : null}
                     </header>
 
                     {dayTasks.length === 0 ? (
-                      <p className="py-3 text-[11px] text-ink-secondary">No deadlines</p>
+                      <p className="py-3 text-[11px] text-ink-muted">No deadlines</p>
                     ) : (
                       <ul className="space-y-2">
                         {dayTasks.map((task) => {
@@ -336,20 +387,22 @@ export function CalendarPage() {
                           return (
                             <li
                               key={task.id}
-                              className="rounded-lg border border-black/10 bg-surface p-2 text-xs"
+                              className="rounded-xl border border-line bg-subtle/60 p-2.5 text-xs"
                             >
                               <div className="flex items-start justify-between gap-2">
                                 <span
-                                  className={`font-medium ${
+                                  className={cn(
+                                    "font-medium leading-snug",
                                     completed
-                                      ? "text-ink-secondary line-through"
-                                      : "text-ink-primary"
-                                  }`}
+                                      ? "text-ink-muted line-through"
+                                      : "text-ink-primary",
+                                  )}
                                 >
                                   {task.title}
                                 </span>
-                                <button
-                                  type="button"
+                                <Button
+                                  variant="secondary"
+                                  size="sm"
                                   disabled={togglingId === task.id}
                                   onClick={() => {
                                     void handleToggleComplete(task);
@@ -359,20 +412,27 @@ export function CalendarPage() {
                                       ? `Reopen ${task.title}`
                                       : `Mark ${task.title} complete`
                                   }
-                                  className="shrink-0 rounded border border-black/15 px-1.5 py-0.5 text-[10px] font-medium text-ink-primary hover:bg-canvas disabled:opacity-50"
+                                  className="h-6 px-2 text-[10px]"
                                 >
                                   {completed ? "Undo" : "Done"}
-                                </button>
+                                </Button>
                               </div>
-                              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] text-ink-secondary">
-                                <span className="capitalize">{task.priority}</span>
+                              <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                                <Badge
+                                  tone={PRIORITY_DOT_TONE[task.priority]}
+                                  size="sm"
+                                >
+                                  {task.priority}
+                                </Badge>
                                 {overdue ? (
-                                  <span className="font-medium text-status-error">
+                                  <Badge tone="danger" size="sm">
                                     Overdue
-                                  </span>
+                                  </Badge>
                                 ) : null}
                                 {task.due_date && viewMode === "day" ? (
-                                  <span>{formatDisplayDateTime(task.due_date)}</span>
+                                  <span className="text-[11px] text-ink-muted">
+                                    {formatDisplayDateTime(task.due_date)}
+                                  </span>
                                 ) : null}
                               </div>
                             </li>

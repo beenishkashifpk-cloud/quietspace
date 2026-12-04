@@ -15,7 +15,7 @@ Sequential, chunk-based implementation plan transforming QuietSpace into a cohes
 | Chunk 4 | Public Experience (`/`, `/status`, `404`) | Completed |
 | Chunk 5 | Workspace Dashboard (`/app`) | Completed |
 | Chunk 6 | Focus Timer, Focus Mode & Distraction Logger (`/focus`) | Completed |
-| Chunk 7 | Tasks & Calendar Planner (`/tasks`, `/calendar`) | Pending |
+| Chunk 7 | Tasks & Calendar Planner (`/tasks`, `/calendar`) | Completed |
 | Chunk 8 | Goals & Focus Intelligence Analytics (`/goals`, `/analytics`) | Pending |
 | Chunk 9 | Settings, Appearance, Account & Accessibility Polish (`/settings`, `/account`) | Pending |
 | Chunk 10 | Final Cross-App Visual QA, Regression Suite & Synchronization | Pending |
@@ -108,7 +108,7 @@ Sequential, chunk-based implementation plan transforming QuietSpace into a cohes
 ---
 
 ### Chunk 7 — Tasks & Calendar Views (`/tasks`, `/calendar`)
-- **Status:** Pending
+- **Status:** Completed
 - **Objective:** Upgrade Tasks toolbar (`Custom`/styled selects, search icon, segmented `Overdue` toggle, clear filters pill), elevated task cards (priority indicator stripe, crisp badges, inline completion animation, mobile-friendly actions), polished `TaskFormModal`/`DeleteTaskDialog`, and responsive Day/Week/Month `CalendarPage` grid with clean Today indicator and stacked mobile day agenda.
 - **Exact Scope:** Redesign `TasksPage.tsx`, `TaskFiltersBar.tsx`, `TaskList.tsx`, `TaskFormModal.tsx`, `DeleteTaskDialog.tsx`, `CalendarPage.tsx`.
 - **Files Involved:** `frontend/src/pages/{TasksPage,CalendarPage}.tsx`, `frontend/src/components/tasks/*.tsx`, `frontend/tests/{TasksPage,CalendarPage}.test.tsx`.
