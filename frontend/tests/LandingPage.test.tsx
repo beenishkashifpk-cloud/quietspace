@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 
@@ -22,10 +22,11 @@ function renderApp(initialPath = "/") {
 
 describe("QuietSpace Slice 8 LandingPage & SEO Meta", () => {
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
-  it("renders accessible public landing page for guests with login/register CTAs and indexable metadata", async () => {
+  it("renders accessible public landing page for guests with visuals, concise CTAs, and indexable metadata", async () => {
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
       const url = String(input);
       if (url.includes("/api/v1/auth/me")) {
@@ -54,6 +55,12 @@ describe("QuietSpace Slice 8 LandingPage & SEO Meta", () => {
     expect(
       screen.getByRole("heading", { name: "Built for sustained deep work" }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByAltText(/Minimalist QuietSpace desk dial/i),
+    ).toHaveAttribute("src", "/images/quietspace-sanctuary.jpg");
+    expect(
+      screen.getByAltText(/Isometric frosted indigo focus bars/i),
+    ).toHaveAttribute("src", "/images/quietspace-rhythm.jpg");
     expect(
       screen.getByRole("heading", { name: "Frequently Asked Questions" }),
     ).toBeInTheDocument();
@@ -127,5 +134,40 @@ describe("QuietSpace Slice 8 LandingPage & SEO Meta", () => {
     fireEvent.click(secondFaqButton);
     expect(secondFaqButton).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByText(/Argon2id hashing/i)).toBeInTheDocument();
+  });
+
+  it("supports live interactive Pomodoro demo countdown, presets, blocker log, and quick-add task", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({ detail: "Authentication required." }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+
+    renderApp("/");
+    expect(await screen.findByText("17:00")).toBeInTheDocument();
+
+    vi.useFakeTimers();
+
+    fireEvent.click(screen.getByRole("button", { name: "Deep 50m" }));
+    expect(screen.getByText("50:00")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Start Demo/i }));
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    expect(screen.getByText("49:58")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+    fireEvent.click(screen.getByRole("button", { name: "Log Blocker" }));
+    expect(screen.getByText(/1 blocker/i)).toBeInTheDocument();
+
+    vi.useRealTimers();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Tasks & Horizon" }));
+    const input = screen.getByLabelText("Add interactive preview task");
+    fireEvent.change(input, { target: { value: "Ship interactive hero" } });
+    fireEvent.submit(input.closest("form")!);
+    expect(screen.getByText("Ship interactive hero")).toBeInTheDocument();
   });
 });

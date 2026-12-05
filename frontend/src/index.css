@@ -83,6 +83,11 @@ select {
   background-image: none !important;
 }
 
+select::picker-icon {
+  display: none !important;
+  content: none !important;
+}
+
 select::-ms-expand {
   display: none;
 }
