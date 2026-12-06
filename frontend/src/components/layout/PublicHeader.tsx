@@ -45,14 +45,14 @@ export function PublicHeader({ showSectionAnchors = false }: PublicHeaderProps) 
           ) : null}
         </div>
 
-        <nav aria-label="Public navigation" className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+        <nav aria-label="Public navigation" className="flex min-w-0 shrink-0 items-center gap-2 sm:gap-2.5">
           <ThemeToggle />
           {isAuthenticated ? (
             <Link
               to="/app"
-              className="inline-flex h-9 max-w-[205px] items-center justify-center truncate whitespace-nowrap rounded-lg bg-accent px-3 text-xs font-medium text-white shadow-sm transition-colors hover:bg-accent-hover sm:max-w-none sm:px-4 sm:text-sm"
+              className="inline-flex h-9 max-w-[132px] min-w-0 items-center justify-center whitespace-nowrap rounded-lg bg-accent px-3 text-xs font-medium text-white shadow-sm transition-colors hover:bg-accent-hover sm:max-w-none sm:px-4 sm:text-sm"
             >
-              Open Workspace ({user?.name})
+              <span className="truncate">Open Workspace ({user?.name})</span>
             </Link>
           ) : (
             <>

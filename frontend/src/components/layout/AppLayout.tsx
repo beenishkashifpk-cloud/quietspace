@@ -442,10 +442,14 @@ export function AppLayout({ children }: AppLayoutProps) {
               </nav>
 
               <div className="border-t border-line p-4 space-y-3">
-                <div className="flex items-center gap-2.5">
+                <Link
+                  to="/account"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center gap-2.5 rounded-xl px-2 py-1.5 transition-colors hover:bg-subtle"
+                >
                   <span
                     aria-hidden="true"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-accent-soft text-xs font-semibold text-accent-ink"
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-semibold text-accent-ink"
                   >
                     {initials}
                   </span>
@@ -455,7 +459,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                     </p>
                     <p className="truncate text-[11px] text-ink-muted">{user?.email}</p>
                   </div>
-                </div>
+                </Link>
                 <button
                   type="button"
                   onClick={() => void handleLogout()}
