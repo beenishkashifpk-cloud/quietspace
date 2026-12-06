@@ -34,6 +34,17 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    @field_validator("DATABASE_URL")
+    @classmethod
+    def normalize_database_url(cls, value: str) -> str:
+        """Ensure managed PostgreSQL URLs use the installed psycopg v3 driver."""
+        cleaned = value.strip()
+        if cleaned.startswith("postgres://"):
+            return cleaned.replace("postgres://", "postgresql+psycopg://", 1)
+        if cleaned.startswith("postgresql://"):
+            return cleaned.replace("postgresql://", "postgresql+psycopg://", 1)
+        return cleaned
+
     @field_validator("CORS_ORIGINS")
     @classmethod
     def validate_cors_origins(cls, value: str) -> str:
@@ -45,8 +56,12 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins_list(self) -> list[str]:
-        """Return cleaned list of allowed CORS origin URLs."""
-        return [origin.strip() for origin in self.CORS_ORIGINS.split(",") if origin.strip()]
+        """Return cleaned list of allowed CORS origin URLs without trailing slashes."""
+        return [
+            origin.strip().rstrip("/")
+            for origin in self.CORS_ORIGINS.split(",")
+            if origin.strip()
+        ]
 
     @property
     def use_secure_cookies(self) -> bool:

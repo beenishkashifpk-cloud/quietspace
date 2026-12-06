@@ -14,6 +14,19 @@ export function setCsrfToken(token: string | null): void {
   inMemoryCsrfToken = token;
 }
 
+export function resolveApiUrl(path: string, baseOverride?: string): string {
+  const rawBase = baseOverride ?? import.meta.env.VITE_API_BASE_URL ?? "";
+  const normalizedBase = rawBase.trim().replace(/\/+$/, "");
+  if (!normalizedBase) {
+    return path;
+  }
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  if (normalizedBase.endsWith("/api") && normalizedPath.startsWith("/api/")) {
+    return `${normalizedBase.slice(0, -4)}${normalizedPath}`;
+  }
+  return `${normalizedBase}${normalizedPath}`;
+}
+
 function readCookie(name: string): string | null {
   if (typeof document === "undefined") {
     return null;
@@ -68,7 +81,7 @@ export async function apiRequest<T>(
     }
   }
 
-  const response = await fetch(path, {
+  const response = await fetch(resolveApiUrl(path), {
     ...options,
     method,
     headers,

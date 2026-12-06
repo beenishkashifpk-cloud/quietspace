@@ -30,4 +30,6 @@ services:
       - key: CORS_ORIGINS
         sync: false
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: quietspace-db
+          property: connectionString

@@ -1,4 +1,5 @@
 import type { HealthResponse } from "../types/health";
+import { resolveApiUrl } from "./apiClient";
 
 export class HealthCheckError extends Error {
   public readonly statusCode: number;
@@ -13,7 +14,7 @@ export class HealthCheckError extends Error {
 }
 
 export async function fetchHealth(): Promise<HealthResponse> {
-  const response = await fetch("/api/v1/health", {
+  const response = await fetch(resolveApiUrl("/api/v1/health"), {
     method: "GET",
     headers: {
       Accept: "application/json",

@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
+import { resolveApiUrl } from "../src/services/apiClient";
 
 function renderApp(initialPath = "/status") {
   window.history.pushState({}, "", initialPath);
@@ -115,5 +116,18 @@ describe("QuietSpace Foundation Health & 404 Routing", () => {
     expect(
       document.querySelector('meta[name="robots"]')?.getAttribute("content"),
     ).toBe("noindex, nofollow");
+  });
+
+  it("resolves API URLs cleanly without trailing slashes or duplicate /api prefixes", () => {
+    expect(resolveApiUrl("/api/v1/health", "")).toBe("/api/v1/health");
+    expect(resolveApiUrl("/api/v1/health", "https://api.example.com")).toBe(
+      "https://api.example.com/api/v1/health",
+    );
+    expect(resolveApiUrl("/api/v1/health", "https://api.example.com/")).toBe(
+      "https://api.example.com/api/v1/health",
+    );
+    expect(resolveApiUrl("/api/v1/tasks", "https://api.example.com/api/")).toBe(
+      "https://api.example.com/api/v1/tasks",
+    );
   });
 });

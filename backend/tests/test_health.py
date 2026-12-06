@@ -36,3 +36,26 @@ def test_settings_rejects_wildcard_cors_origin() -> None:
     """Wildcard CORS origins must be rejected when credentials are enabled."""
     with pytest.raises(ValueError, match="CORS_ORIGINS"):
         Settings(CORS_ORIGINS="*")
+
+
+def test_settings_normalizes_postgres_urls_and_cors_trailing_slashes() -> None:
+    """Managed Render postgres:// and postgresql:// URLs must normalize to +psycopg."""
+    assert (
+        Settings(DATABASE_URL="postgres://u:p@host:5432/db").DATABASE_URL
+        == "postgresql+psycopg://u:p@host:5432/db"
+    )
+    assert (
+        Settings(DATABASE_URL="postgresql://u:p@host:5432/db").DATABASE_URL
+        == "postgresql+psycopg://u:p@host:5432/db"
+    )
+    assert (
+        Settings(DATABASE_URL="postgresql+psycopg://u:p@host:5432/db").DATABASE_URL
+        == "postgresql+psycopg://u:p@host:5432/db"
+    )
+    settings = Settings(
+        CORS_ORIGINS="https://app.example.com/ , https://other.example.com"
+    )
+    assert settings.cors_origins_list == [
+        "https://app.example.com",
+        "https://other.example.com",
+    ]
