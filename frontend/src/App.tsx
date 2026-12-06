@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { GuestOnlyRoute } from "./components/layout/GuestOnlyRoute";
 import { ProtectedRoute } from "./components/layout/ProtectedRoute";
+import { CursorGlow } from "./components/ui";
 import { AuthProvider } from "./context/AuthContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import { AccountShellPage } from "./pages/AccountShellPage";
@@ -20,6 +21,7 @@ import { TasksPage } from "./pages/TasksPage";
 export function App() {
   return (
     <ThemeProvider>
+      <CursorGlow />
       <BrowserRouter>
         <AuthProvider>
           <Routes>

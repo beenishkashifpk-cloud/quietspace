@@ -26,7 +26,7 @@ describe("QuietSpace Slice 8 LandingPage & SEO Meta", () => {
     vi.restoreAllMocks();
   });
 
-  it("renders accessible public landing page for guests with visuals, concise CTAs, and indexable metadata", async () => {
+  it("renders streamlined public landing page with visuals, concise CTAs, and indexable metadata", async () => {
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
       const url = String(input);
       if (url.includes("/api/v1/auth/me")) {
@@ -108,7 +108,7 @@ describe("QuietSpace Slice 8 LandingPage & SEO Meta", () => {
     });
   });
 
-  it("switches interactive hero showcase tabs and toggles accessible FAQ accordion items", async () => {
+  it("switches interactive hero showcase tabs, card controls, and FAQ items", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       new Response(JSON.stringify({ detail: "Authentication required." }), {
         status: 401,
@@ -120,23 +120,31 @@ describe("QuietSpace Slice 8 LandingPage & SEO Meta", () => {
 
     expect(await screen.findByText("17:00")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("tab", { name: "Tasks & Horizon" }));
-    expect(screen.getByText("Priority Queue")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "Tasks" }));
+    expect(screen.getByText("Draft product roadmap")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("tab", { name: "Intelligence" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Momentum" }));
     expect(screen.getByText(/7-Day Focus Pulse/i)).toBeInTheDocument();
 
-    const secondFaqButton = screen.getByRole("button", {
-      name: /How are my account credentials and workspace sessions secured\?/i,
-    });
-    expect(secondFaqButton).toHaveAttribute("aria-expanded", "false");
+    // Interactive Bento card controls
+    fireEvent.click(screen.getByRole("button", { name: /Try Zen Mode/i }));
+    expect(screen.getByText("Zen Mode Active")).toBeInTheDocument();
 
-    fireEvent.click(secondFaqButton);
-    expect(secondFaqButton).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByText(/Argon2id hashing/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "+1 Day" }));
+    expect(screen.getByText("8-day streak")).toBeInTheDocument();
+
+    const faqButton = screen.getByRole("button", {
+      name: /What happens if I refresh mid-session\?/i,
+    });
+    expect(faqButton).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(faqButton);
+    expect(faqButton).toHaveAttribute("aria-expanded", "true");
+    expect(
+      screen.getByText(/active timer picks right back up automatically/i),
+    ).toBeInTheDocument();
   });
 
-  it("supports live interactive Pomodoro demo countdown, presets, blocker log, and quick-add task", async () => {
+  it("supports live interactive Pomodoro countdown, presets, and quick-add task", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       new Response(JSON.stringify({ detail: "Authentication required." }), {
         status: 401,
@@ -149,22 +157,20 @@ describe("QuietSpace Slice 8 LandingPage & SEO Meta", () => {
 
     vi.useFakeTimers();
 
-    fireEvent.click(screen.getByRole("button", { name: "Deep 50m" }));
+    fireEvent.click(screen.getByRole("button", { name: "50m" }));
     expect(screen.getByText("50:00")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /Start Demo/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
     act(() => {
       vi.advanceTimersByTime(2000);
     });
     expect(screen.getByText("49:58")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Pause" }));
-    fireEvent.click(screen.getByRole("button", { name: "Log Blocker" }));
-    expect(screen.getByText(/1 blocker/i)).toBeInTheDocument();
 
     vi.useRealTimers();
 
-    fireEvent.click(screen.getByRole("tab", { name: "Tasks & Horizon" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Tasks" }));
     const input = screen.getByLabelText("Add interactive preview task");
     fireEvent.change(input, { target: { value: "Ship interactive hero" } });
     fireEvent.submit(input.closest("form")!);

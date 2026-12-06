@@ -71,6 +71,10 @@ export default {
           "0%, 100%": { transform: "translateY(0)" },
           "50%": { transform: "translateY(-5px)" },
         },
+        "eq-bar": {
+          "0%, 100%": { transform: "scaleY(0.35)" },
+          "50%": { transform: "scaleY(1)" },
+        },
       },
       animation: {
         "fade-in": "fade-in 180ms cubic-bezier(0.22, 1, 0.36, 1)",
@@ -79,6 +83,7 @@ export default {
         "pulse-ring": "pulse-ring 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite",
         "breathe-soft": "breathe-soft 4s ease-in-out infinite",
         "float-slow": "float-slow 5s ease-in-out infinite",
+        "eq-bar": "eq-bar 1.1s ease-in-out infinite",
       },
     },
   },

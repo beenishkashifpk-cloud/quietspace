@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import { useRef, type HTMLAttributes, type PointerEvent, type ReactNode } from "react";
 import { cn } from "./cn";
 
 export type CardVariant = "default" | "elevated" | "subtle" | "interactive";
@@ -15,7 +15,7 @@ const VARIANT_CLASSES: Record<CardVariant, string> = {
   elevated: "bg-elevated border border-line shadow-popover",
   subtle: "bg-subtle border border-line",
   interactive:
-    "bg-surface border border-line shadow-card transition-all duration-150 hover:border-line-strong hover:shadow-popover",
+    "group relative overflow-hidden bg-surface border border-line shadow-card transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-accent/35 hover:shadow-popover",
 };
 
 const PADDING_CLASSES: Record<CardPadding, string> = {
@@ -30,13 +30,50 @@ export function Card({
   padding = "md",
   className,
   children,
+  onPointerMove,
+  onPointerLeave,
   ...rest
 }: CardProps) {
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const isInteractive = variant === "interactive";
+
+  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (isInteractive && cardRef.current) {
+      const rect = cardRef.current.getBoundingClientRect();
+      cardRef.current.style.setProperty("--spot-x", `${event.clientX - rect.left}px`);
+      cardRef.current.style.setProperty("--spot-y", `${event.clientY - rect.top}px`);
+      cardRef.current.style.setProperty("--spot-opacity", "1");
+    }
+    onPointerMove?.(event);
+  };
+
+  const handlePointerLeave = (event: PointerEvent<HTMLDivElement>) => {
+    if (isInteractive && cardRef.current) {
+      cardRef.current.style.setProperty("--spot-opacity", "0");
+    }
+    onPointerLeave?.(event);
+  };
+
   return (
     <div
+      ref={cardRef}
+      data-spotlight-card={isInteractive ? "" : undefined}
+      onPointerMove={isInteractive ? handlePointerMove : onPointerMove}
+      onPointerLeave={isInteractive ? handlePointerLeave : onPointerLeave}
       className={cn("rounded-2xl", VARIANT_CLASSES[variant], PADDING_CLASSES[padding], className)}
       {...rest}
     >
+      {isInteractive ? (
+        <span
+          aria-hidden="true"
+          style={{
+            opacity: "var(--spot-opacity, 0)",
+            background:
+              "radial-gradient(320px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgb(var(--accent-primary) / 0.1), transparent 70%)",
+          }}
+          className="pointer-events-none absolute inset-0 transition-opacity duration-200"
+        />
+      ) : null}
       {children}
     </div>
   );

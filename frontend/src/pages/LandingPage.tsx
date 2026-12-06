@@ -3,169 +3,166 @@ import { Link } from "react-router-dom";
 import {
   AnalyticsIcon,
   CalendarIcon,
-  CheckCircleIcon,
   CheckIcon,
   ChevronDownIcon,
-  ClockIcon,
   FlameIcon,
   FocusIcon,
+  MoonIcon,
   PauseIcon,
   PlayIcon,
   PlusIcon,
   RotateCcwIcon,
   SparkleCalmIcon,
+  SunIcon,
   TasksIcon,
 } from "../components/icons/Icons";
 import { QuietSpaceLogo } from "../components/layout/AuthSplitLayout";
 import { PublicHeader } from "../components/layout/PublicHeader";
 import {
   Badge,
-  Card,
   ProgressBar,
   ProgressRing,
   SegmentedControl,
+  SpotlightCard,
   cn,
 } from "../components/ui";
 import { useAuth } from "../context/AuthContext";
 import { useDocumentMeta } from "../hooks/useDocumentMeta";
 
-type PreviewTab = "focus" | "tasks" | "analytics";
+type PreviewTab = "focus" | "tasks" | "momentum";
 type TimerPresetKey = "pomodoro" | "deep" | "break";
+type HorizonView = "Day" | "Week" | "Month";
 
 const PREVIEW_TABS = [
-  { value: "focus" as const, label: "Focus Studio" },
-  { value: "tasks" as const, label: "Tasks & Horizon" },
-  { value: "analytics" as const, label: "Intelligence" },
+  { value: "focus" as const, label: "Focus" },
+  { value: "tasks" as const, label: "Tasks" },
+  { value: "momentum" as const, label: "Momentum" },
 ];
 
 const TIMER_PRESETS: Record<
   TimerPresetKey,
-  { label: string; totalSeconds: number; badge: string; tone: "accent" | "success" }
+  { label: string; totalSeconds: number; tone: "accent" | "success" }
 > = {
   pomodoro: {
-    label: "Pomodoro 25m",
+    label: "25m",
     totalSeconds: 25 * 60,
-    badge: "Pomodoro · Focus",
     tone: "accent",
   },
   deep: {
-    label: "Deep 50m",
+    label: "50m",
     totalSeconds: 50 * 60,
-    badge: "Deep Work · 50m",
     tone: "accent",
   },
   break: {
-    label: "Break 5m",
+    label: "5m",
     totalSeconds: 5 * 60,
-    badge: "Short Break · Rest",
     tone: "success",
   },
 };
-
-const SAMPLE_BLOCKERS = [
-  "Notification ping",
-  "Context switch",
-  "Unplanned chat",
-  "Browser tab drift",
-] as const;
 
 interface PreviewTask {
   id: string;
   title: string;
   priority: "High" | "Medium" | "Low";
   tone: "danger" | "warning" | "neutral";
-  meta: string;
   done: boolean;
 }
 
 const INITIAL_PREVIEW_TASKS: PreviewTask[] = [
   {
     id: "t-1",
-    title: "Finalize API Security Specification",
+    title: "Draft product roadmap",
     priority: "High",
     tone: "danger",
-    meta: "Due 17:00 · Linked",
     done: false,
   },
   {
     id: "t-2",
-    title: "Verify PostgreSQL session index",
+    title: "Morning deep-work sprint",
     priority: "Medium",
     tone: "warning",
-    meta: "Completed 11:20",
     done: true,
   },
   {
     id: "t-3",
-    title: "Outline weekly focus targets",
+    title: "Plan tomorrow's top 3",
     priority: "Low",
     tone: "neutral",
-    meta: "Tomorrow · 09:30",
     done: false,
   },
 ];
 
 const PULSE_DATA = {
   current: [
-    { day: "Mon", pct: 58, mins: 115, tasks: 3 },
-    { day: "Tue", pct: 80, mins: 160, tasks: 4 },
-    { day: "Wed", pct: 66, mins: 130, tasks: 3 },
-    { day: "Thu", pct: 94, mins: 190, tasks: 5 },
-    { day: "Fri", pct: 84, mins: 170, tasks: 4 },
-    { day: "Sat", pct: 42, mins: 85, tasks: 2 },
-    { day: "Sun", pct: 72, mins: 145, tasks: 3 },
+    { day: "Mon", pct: 58, label: "1h 55m", tasks: 3 },
+    { day: "Tue", pct: 80, label: "2h 40m", tasks: 4 },
+    { day: "Wed", pct: 66, label: "2h 10m", tasks: 3 },
+    { day: "Thu", pct: 94, label: "3h 10m", tasks: 5 },
+    { day: "Fri", pct: 84, label: "2h 50m", tasks: 4 },
+    { day: "Sat", pct: 42, label: "1h 25m", tasks: 2 },
+    { day: "Sun", pct: 72, label: "2h 25m", tasks: 3 },
   ],
   previous: [
-    { day: "Mon", pct: 46, mins: 90, tasks: 2 },
-    { day: "Tue", pct: 62, mins: 125, tasks: 3 },
-    { day: "Wed", pct: 54, mins: 110, tasks: 2 },
-    { day: "Thu", pct: 70, mins: 140, tasks: 4 },
-    { day: "Fri", pct: 68, mins: 135, tasks: 3 },
-    { day: "Sat", pct: 35, mins: 70, tasks: 1 },
-    { day: "Sun", pct: 52, mins: 105, tasks: 2 },
+    { day: "Mon", pct: 46, label: "1h 30m", tasks: 2 },
+    { day: "Tue", pct: 62, label: "2h 05m", tasks: 3 },
+    { day: "Wed", pct: 54, label: "1h 50m", tasks: 2 },
+    { day: "Thu", pct: 70, label: "2h 20m", tasks: 4 },
+    { day: "Fri", pct: 68, label: "2h 15m", tasks: 3 },
+    { day: "Sat", pct: 35, label: "1h 10m", tasks: 1 },
+    { day: "Sun", pct: 52, label: "1h 45m", tasks: 2 },
   ],
 } as const;
+
+const HORIZON_PREVIEWS: Record<HorizonView, { slot: string; item: string }[]> = {
+  Day: [
+    { slot: "09:00", item: "Deep Focus Block" },
+    { slot: "14:00", item: "Design Review" },
+  ],
+  Week: [
+    { slot: "Tue", item: "3 Priority Tasks" },
+    { slot: "Thu", item: "Milestone Check-in" },
+  ],
+  Month: [
+    { slot: "Wk 2", item: "Launch Sprint" },
+    { slot: "Wk 4", item: "Monthly Reflection" },
+  ],
+};
+
+const BLOCKER_CHIPS = ["Notifications", "Social Feeds", "Meetings", "Open Tabs"] as const;
 
 const WORKFLOW_STEPS = [
   {
     step: "01",
     phase: "Plan",
-    title: "Pick what matters today",
-    detail: "Queue top priorities and set a realistic daily focus target.",
-    metric: "3 priorities · 120m goal",
+    title: "Pick three priorities",
+    detail: "Set clear daily intentions.",
   },
   {
     step: "02",
     phase: "Focus",
-    title: "Run a protected block",
-    detail: "Link one task, enter Zen mode, and log blockers in one click.",
-    metric: "25:00 synced · Zen active",
+    title: "Start a calm timer",
+    detail: "Work inside one quiet block.",
   },
   {
     step: "03",
-    phase: "Reflect",
-    title: "See your real rhythm",
-    detail: "Spot peak local hours, streak days, and week-over-week gains.",
-    metric: "09:00–11:00 peak window",
+    phase: "Grow",
+    title: "Build your streak",
+    detail: "Watch daily sessions compound.",
   },
 ] as const;
 
 const FAQS = [
   {
-    q: "What happens if I refresh or close my tab mid-session?",
-    a: "Timers anchor to PostgreSQL timestamps—reopening recovers your exact remaining seconds automatically.",
+    q: "Is QuietSpace free to start?",
+    a: "Yes—create your personal workspace in seconds for free.",
   },
   {
-    q: "How are my account credentials and workspace sessions secured?",
-    a: "Argon2id hashing, HttpOnly session cookies, strict Origin checks, and per-session CSRF tokens—zero tokens in localStorage.",
+    q: "What happens if I refresh mid-session?",
+    a: "Your active timer picks right back up automatically.",
   },
   {
-    q: "Are goal progress and analytics based on real activity?",
-    a: "100%. Every chart and goal bar aggregates finalized focus sessions and completed tasks in your IANA timezone.",
-  },
-  {
-    q: "Can I change my timezone or permanently delete my data?",
-    a: "Yes. Timezone updates re-align analytics instantly, and account deletion removes all owned records in one transaction.",
+    q: "Does it support Dark Mode and mobile?",
+    a: "Yes—switch Light, Dark, or System anytime on any screen.",
   },
 ] as const;
 
@@ -179,18 +176,17 @@ function formatClock(totalSeconds: number): string {
 function ProductPreviewShowcase({ isAuthenticated }: { isAuthenticated: boolean }) {
   const [activeTab, setActiveTab] = useState<PreviewTab>("focus");
 
-  // Live Interactive Pomodoro Sandbox state (starts at 17:00 = 68% of 25m)
+  // Interactive Focus Studio state
   const [preset, setPreset] = useState<TimerPresetKey>("pomodoro");
   const [secondsLeft, setSecondsLeft] = useState<number>(17 * 60);
   const [isRunning, setIsRunning] = useState<boolean>(false);
-  const [blockerCount, setBlockerCount] = useState<number>(0);
   const [hasInteracted, setHasInteracted] = useState<boolean>(false);
 
-  // Live Interactive Tasks state
+  // Interactive Tasks state
   const [tasks, setTasks] = useState<PreviewTask[]>(INITIAL_PREVIEW_TASKS);
   const [draftTask, setDraftTask] = useState<string>("");
 
-  // Live Interactive Pulse state
+  // Interactive Momentum state
   const [pulseWindow, setPulseWindow] = useState<"current" | "previous">("current");
   const [selectedDayIdx, setSelectedDayIdx] = useState<number>(3);
 
@@ -215,7 +211,7 @@ function ProductPreviewShowcase({ isAuthenticated }: { isAuthenticated: boolean 
   const progressPct = Math.round(
     ((activePreset.totalSeconds - secondsLeft) / activePreset.totalSeconds) * 100,
   );
-  const clampedProgress = Math.min(100, Math.max(4, progressPct || 6));
+  const clampedProgress = Math.min(100, Math.max(6, progressPct || 6));
 
   function handleSelectPreset(nextPreset: TimerPresetKey) {
     setPreset(nextPreset);
@@ -235,7 +231,6 @@ function ProductPreviewShowcase({ isAuthenticated }: { isAuthenticated: boolean 
   function handleResetTimer() {
     setIsRunning(false);
     setSecondsLeft(activePreset.totalSeconds);
-    setBlockerCount(0);
     setHasInteracted(true);
   }
 
@@ -257,8 +252,7 @@ function ProductPreviewShowcase({ isAuthenticated }: { isAuthenticated: boolean 
         id: `t-${Date.now()}`,
         title: trimmed,
         priority: "High",
-        tone: "accent" === "accent" ? "danger" : "neutral",
-        meta: "Just added · Ready",
+        tone: "danger",
         done: false,
       },
       ...prev.slice(0, 3),
@@ -273,10 +267,7 @@ function ProductPreviewShowcase({ isAuthenticated }: { isAuthenticated: boolean 
   const activeDay = activeBars[selectedDayIdx] ?? activeBars[3];
 
   return (
-    <div
-      aria-label="Workspace preview"
-      className="relative rounded-3xl border border-line bg-surface p-5 shadow-popover sm:p-6"
-    >
+    <SpotlightCard tilt aria-label="Workspace preview" className="p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
         <div className="flex items-center gap-2">
           <span
@@ -286,9 +277,7 @@ function ProductPreviewShowcase({ isAuthenticated }: { isAuthenticated: boolean 
               isRunning ? "bg-status-success animate-pulse" : "bg-accent",
             )}
           />
-          <span className="text-xs font-semibold text-ink-primary">
-            Try It Live
-          </span>
+          <span className="text-xs font-semibold text-ink-primary">Live Studio</span>
         </div>
         <SegmentedControl
           ariaLabel="Workspace module preview"
@@ -299,39 +288,34 @@ function ProductPreviewShowcase({ isAuthenticated }: { isAuthenticated: boolean 
         />
       </div>
 
-      <div className="mt-5 min-h-[324px]">
+      <div className="mt-5 min-h-[296px]">
         {activeTab === "focus" ? (
-          <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-line bg-subtle/55 p-4 text-center animate-fade-in sm:p-5">
-            {/* Preset Selector Pills */}
-            <div className="flex w-full flex-wrap items-center justify-between gap-2">
-              <div className="inline-flex rounded-xl border border-line bg-surface p-0.5">
-                {(Object.keys(TIMER_PRESETS) as TimerPresetKey[]).map((key) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => handleSelectPreset(key)}
-                    className={cn(
-                      "rounded-lg px-2.5 py-1 text-[11px] font-medium transition-all",
-                      preset === key
-                        ? "bg-accent text-white shadow-sm"
-                        : "text-ink-secondary hover:text-ink-primary",
-                    )}
-                  >
-                    {TIMER_PRESETS[key].label}
-                  </button>
-                ))}
-              </div>
-              <Badge tone={isRunning ? "success" : activePreset.tone} dot>
-                {isRunning ? "Live Countdown" : activePreset.badge}
-              </Badge>
+          <div className="flex flex-col items-center justify-between gap-5 rounded-2xl border border-line bg-subtle/50 px-4 py-5 text-center animate-fade-in sm:px-6">
+            {/* Clean Preset Pills */}
+            <div className="inline-flex rounded-xl border border-line bg-surface p-1 shadow-sm">
+              {(Object.keys(TIMER_PRESETS) as TimerPresetKey[]).map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => handleSelectPreset(key)}
+                  className={cn(
+                    "rounded-lg px-3.5 py-1 text-xs font-semibold transition-all",
+                    preset === key
+                      ? "bg-accent text-white shadow-sm"
+                      : "text-ink-secondary hover:text-ink-primary",
+                  )}
+                >
+                  {TIMER_PRESETS[key].label}
+                </button>
+              ))}
             </div>
 
-            {/* Circular Progress Ring with Rhythmic Pound / Pulse Aura */}
+            {/* Circular Progress Ring + Concentric Pulse Waves */}
             <div className="relative my-1 flex items-center justify-center">
               <span
                 aria-hidden="true"
                 className={cn(
-                  "pointer-events-none absolute h-40 w-40 rounded-full border-2",
+                  "pointer-events-none absolute h-44 w-44 rounded-full border-2",
                   activePreset.tone === "success"
                     ? "border-status-success/40"
                     : "border-accent/40",
@@ -343,7 +327,7 @@ function ProductPreviewShowcase({ isAuthenticated }: { isAuthenticated: boolean 
                   aria-hidden="true"
                   style={{ animationDelay: "1.1s" }}
                   className={cn(
-                    "pointer-events-none absolute h-40 w-40 rounded-full border",
+                    "pointer-events-none absolute h-44 w-44 rounded-full border",
                     activePreset.tone === "success"
                       ? "border-status-success/30"
                       : "border-accent/30",
@@ -354,26 +338,40 @@ function ProductPreviewShowcase({ isAuthenticated }: { isAuthenticated: boolean 
 
               <ProgressRing
                 progress={clampedProgress}
-                size={156}
+                size={168}
                 strokeWidth={7}
                 tone={activePreset.tone}
               >
-                <span className="text-[10px] font-semibold uppercase tracking-widest text-ink-muted">
-                  {secondsLeft === 0 ? "Complete" : isRunning ? "Focusing" : "Remaining"}
-                </span>
-                <span className="mt-0.5 font-mono text-3xl font-semibold tabular-nums text-ink-primary">
+                <span className="font-mono text-3xl font-semibold tabular-nums tracking-tight text-ink-primary">
                   {formatClock(secondsLeft)}
+                </span>
+                {/* Calm Ambient Rhythm Wave */}
+                <span
+                  aria-hidden="true"
+                  className="mt-2 flex h-3.5 items-end justify-center gap-1"
+                >
+                  {[0, 0.2, 0.4, 0.15, 0.35].map((delay, i) => (
+                    <span
+                      key={i}
+                      style={{ animationDelay: `${delay}s` }}
+                      className={cn(
+                        "w-1 rounded-full transition-all",
+                        activePreset.tone === "success" ? "bg-status-success" : "bg-accent",
+                        isRunning ? "h-3.5 animate-eq-bar" : "h-1 opacity-40",
+                      )}
+                    />
+                  ))}
                 </span>
               </ProgressRing>
             </div>
 
-            {/* Interactive Controls */}
-            <div className="flex flex-wrap items-center justify-center gap-2">
+            {/* Clean Two-Button Controls */}
+            <div className="flex items-center justify-center gap-2.5">
               <button
                 type="button"
                 onClick={handleToggleTimer}
                 className={cn(
-                  "inline-flex h-9 items-center gap-1.5 rounded-xl px-4 text-xs font-semibold text-white shadow-sm transition-all active:scale-[0.98]",
+                  "inline-flex h-10 items-center gap-2 rounded-xl px-5 text-xs font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 active:scale-[0.98]",
                   isRunning
                     ? "bg-ink-primary hover:opacity-90"
                     : "bg-accent hover:bg-accent-hover",
@@ -387,7 +385,7 @@ function ProductPreviewShowcase({ isAuthenticated }: { isAuthenticated: boolean 
                 ) : (
                   <>
                     <PlayIcon className="h-3.5 w-3.5" />
-                    <span>Start Demo</span>
+                    <span>Start</span>
                   </>
                 )}
               </button>
@@ -396,64 +394,27 @@ function ProductPreviewShowcase({ isAuthenticated }: { isAuthenticated: boolean 
                 type="button"
                 onClick={handleResetTimer}
                 aria-label="Reset demo timer"
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-xs font-medium text-ink-secondary transition-colors hover:border-line-strong hover:text-ink-primary"
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 text-xs font-medium text-ink-secondary transition-colors hover:border-line-strong hover:text-ink-primary"
               >
                 <RotateCcwIcon className="h-3.5 w-3.5" />
                 <span>Reset</span>
               </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setBlockerCount((c) => c + 1);
-                  setHasInteracted(true);
-                }}
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-xs font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent-ink"
-              >
-                <PlusIcon className="h-3.5 w-3.5" />
-                <span>Log Blocker</span>
-              </button>
-            </div>
-
-            {/* Linked Task + Live Blocker Readout */}
-            <div className="flex w-full flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3.5 py-2.5 text-left text-xs">
-              <div className="min-w-0">
-                <p className="truncate font-medium text-ink-primary">
-                  { tasks.find((t) => !t.done)?.title ?? "All priority tasks completed!" }
-                </p>
-                <p className="text-[11px] text-ink-muted">
-                  {blockerCount === 0
-                    ? "Zero interruptions logged"
-                    : `${blockerCount} logged · Latest: ${SAMPLE_BLOCKERS[(blockerCount - 1) % SAMPLE_BLOCKERS.length]}`}
-                </p>
-              </div>
-              <Badge tone={blockerCount === 0 ? "success" : "warning"}>
-                {blockerCount === 0 ? "Pure flow" : `${blockerCount} blocker${blockerCount > 1 ? "s" : ""}`}
-              </Badge>
             </div>
           </div>
         ) : activeTab === "tasks" ? (
           <div className="space-y-3 animate-fade-in">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs font-semibold text-ink-primary">
-                <TasksIcon className="h-4 w-4 text-accent-ink" />
-                <span>Priority Queue</span>
-              </div>
-              <span className="text-[11px] text-ink-muted">Click any task to complete</span>
-            </div>
-
             <form onSubmit={handleAddPreviewTask} className="flex gap-2">
               <input
                 type="text"
                 value={draftTask}
                 onChange={(e) => setDraftTask(e.target.value)}
-                placeholder="Type a task and press Enter..."
+                placeholder="Add a task..."
                 aria-label="Add interactive preview task"
                 className="h-9 flex-1 rounded-xl border border-line bg-subtle/50 px-3 text-xs text-ink-primary placeholder:text-ink-muted focus:border-accent focus:bg-surface focus:outline-none"
               />
               <button
                 type="submit"
-                className="inline-flex h-9 items-center gap-1 rounded-xl bg-accent px-3 text-xs font-medium text-white transition-colors hover:bg-accent-hover"
+                className="inline-flex h-9 items-center gap-1 rounded-xl bg-accent px-3.5 text-xs font-medium text-white transition-colors hover:bg-accent-hover"
               >
                 <PlusIcon className="h-3.5 w-3.5" />
                 <span>Add</span>
@@ -466,7 +427,7 @@ function ProductPreviewShowcase({ isAuthenticated }: { isAuthenticated: boolean 
                   key={item.id}
                   type="button"
                   onClick={() => handleToggleTask(item.id)}
-                  className="flex w-full items-center justify-between gap-3 rounded-xl border border-line bg-subtle/45 px-3.5 py-2.5 text-left transition-all hover:border-line-strong hover:bg-subtle"
+                  className="flex w-full items-center justify-between gap-3 rounded-xl border border-line bg-subtle/45 px-3.5 py-2.5 text-left transition-all hover:border-accent/35 hover:bg-subtle"
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
                     <span
@@ -480,17 +441,14 @@ function ProductPreviewShowcase({ isAuthenticated }: { isAuthenticated: boolean 
                     >
                       {item.done ? <CheckIcon className="h-3 w-3" /> : null}
                     </span>
-                    <div className="min-w-0">
-                      <p
-                        className={cn(
-                          "truncate text-xs font-medium transition-colors",
-                          item.done ? "line-through text-ink-muted" : "text-ink-primary",
-                        )}
-                      >
-                        {item.title}
-                      </p>
-                      <p className="text-[11px] text-ink-muted">{item.meta}</p>
-                    </div>
+                    <span
+                      className={cn(
+                        "truncate text-xs font-medium transition-colors",
+                        item.done ? "line-through text-ink-muted" : "text-ink-primary",
+                      )}
+                    >
+                      {item.title}
+                    </span>
                   </div>
                   <Badge tone={item.done ? "success" : item.tone}>
                     {item.done ? "Done" : item.priority}
@@ -501,8 +459,9 @@ function ProductPreviewShowcase({ isAuthenticated }: { isAuthenticated: boolean 
 
             <div className="rounded-xl border border-line bg-surface px-3.5 py-2.5">
               <div className="mb-1.5 flex items-center justify-between text-xs">
-                <span className="font-medium text-ink-secondary">
-                  Daily Momentum ({completedTasksCount}/{tasks.length} tasks)
+                <span className="inline-flex items-center gap-1.5 font-medium text-ink-secondary">
+                  <TasksIcon className="h-3.5 w-3.5 text-accent-ink" />
+                  Today ({completedTasksCount}/{tasks.length})
                 </span>
                 <span className="font-mono font-semibold tabular-nums text-accent-ink">
                   {taskGoalPct}%
@@ -519,43 +478,31 @@ function ProductPreviewShowcase({ isAuthenticated }: { isAuthenticated: boolean 
           </div>
         ) : (
           <div className="space-y-3.5 animate-fade-in">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs font-semibold text-ink-primary">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-primary">
                 <AnalyticsIcon className="h-4 w-4 text-accent-ink" />
-                <span>7-Day Focus Pulse</span>
-              </div>
+                7-Day Focus Pulse
+              </span>
 
               <div className="inline-flex rounded-xl border border-line bg-subtle p-0.5 text-[11px]">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPulseWindow("current");
-                    setHasInteracted(true);
-                  }}
-                  className={cn(
-                    "rounded-lg px-2.5 py-1 font-medium transition-colors",
-                    pulseWindow === "current"
-                      ? "bg-surface text-ink-primary shadow-sm"
-                      : "text-ink-muted hover:text-ink-primary",
-                  )}
-                >
-                  This Week
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPulseWindow("previous");
-                    setHasInteracted(true);
-                  }}
-                  className={cn(
-                    "rounded-lg px-2.5 py-1 font-medium transition-colors",
-                    pulseWindow === "previous"
-                      ? "bg-surface text-ink-primary shadow-sm"
-                      : "text-ink-muted hover:text-ink-primary",
-                  )}
-                >
-                  Last Week
-                </button>
+                {(["current", "previous"] as const).map((win) => (
+                  <button
+                    key={win}
+                    type="button"
+                    onClick={() => {
+                      setPulseWindow(win);
+                      setHasInteracted(true);
+                    }}
+                    className={cn(
+                      "rounded-lg px-2.5 py-1 font-medium transition-colors",
+                      pulseWindow === win
+                        ? "bg-surface text-ink-primary shadow-sm"
+                        : "text-ink-muted hover:text-ink-primary",
+                    )}
+                  >
+                    {win === "current" ? "This Week" : "Last Week"}
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -571,7 +518,7 @@ function ProductPreviewShowcase({ isAuthenticated }: { isAuthenticated: boolean 
                       setHasInteracted(true);
                     }}
                     onMouseEnter={() => setSelectedDayIdx(idx)}
-                    aria-label={`${bar.day}: ${bar.mins} minutes focused`}
+                    aria-label={`${bar.day}: ${bar.label}`}
                     className="group flex h-full flex-col items-center justify-end gap-1.5 focus:outline-none"
                   >
                     <div className="flex w-full flex-1 items-end">
@@ -580,7 +527,7 @@ function ProductPreviewShowcase({ isAuthenticated }: { isAuthenticated: boolean 
                           "w-full rounded-t-lg transition-all duration-500 ease-out",
                           isSelected
                             ? "bg-accent shadow-sm"
-                            : "bg-accent/45 group-hover:bg-accent/75",
+                            : "bg-accent/40 group-hover:bg-accent/75",
                         )}
                         style={{ height: `${bar.pct}%` }}
                       />
@@ -598,19 +545,11 @@ function ProductPreviewShowcase({ isAuthenticated }: { isAuthenticated: boolean 
               })}
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5 text-xs">
-              <div className="rounded-xl border border-line bg-surface px-3 py-2.5">
-                <p className="text-[11px] text-ink-muted">{activeDay.day} Output</p>
-                <p className="mt-0.5 font-mono font-semibold tabular-nums text-ink-primary">
-                  {activeDay.mins}m · {activeDay.tasks} tasks
-                </p>
-              </div>
-              <div className="rounded-xl border border-line bg-surface px-3 py-2.5">
-                <p className="text-[11px] text-ink-muted">Week-over-Week</p>
-                <p className="mt-0.5 font-semibold text-status-success">
-                  {pulseWindow === "current" ? "+28% focus time" : "Baseline week"}
-                </p>
-              </div>
+            <div className="flex items-center justify-between rounded-xl border border-line bg-surface px-3.5 py-2.5 text-xs">
+              <span className="font-mono font-semibold text-ink-primary">
+                {activeDay.day} &middot; {activeDay.label}
+              </span>
+              <Badge tone="success">{activeDay.tasks} tasks done</Badge>
             </div>
           </div>
         )}
@@ -618,18 +557,16 @@ function ProductPreviewShowcase({ isAuthenticated }: { isAuthenticated: boolean 
 
       {hasInteracted ? (
         <div className="mt-4 flex items-center justify-between gap-2 rounded-xl border border-accent/25 bg-accent-soft/80 px-3.5 py-2 text-xs animate-slide-up">
-          <span className="font-medium text-ink-primary">
-            Want to save real sessions to your dashboard?
-          </span>
+          <span className="font-medium text-ink-primary">Keep your real progress</span>
           <Link
             to={isAuthenticated ? "/focus" : "/register"}
             className="shrink-0 font-semibold text-accent-ink hover:underline"
           >
-            {isAuthenticated ? "Open Studio →" : "Save for free →"}
+            {isAuthenticated ? "Open Studio →" : "Start free →"}
           </Link>
         </div>
       ) : null}
-    </div>
+    </SpotlightCard>
   );
 }
 
@@ -637,13 +574,23 @@ export function LandingPage() {
   useDocumentMeta({
     title: "QuietSpace — Calm Focus & Productivity Workspace",
     description:
-      "Design your time. Protect your focus. Synchronized Pomodoro studio, task horizon, distraction logger, and real-data focus analytics.",
+      "Design your time. Protect your focus. Achieve more. Interactive Pomodoro studio, task planner, and daily momentum.",
     noindex: false,
   });
 
   const { isAuthenticated } = useAuth();
+  const [zenPreview, setZenPreview] = useState(false);
+  const [streakDays, setStreakDays] = useState(7);
+  const [horizonView, setHorizonView] = useState<HorizonView>("Day");
+  const [mutedBlockers, setMutedBlockers] = useState<string[]>(["Notifications"]);
   const [activeWorkflowIdx, setActiveWorkflowIdx] = useState<number>(1);
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
+
+  function toggleBlockerChip(chip: string) {
+    setMutedBlockers((prev) =>
+      prev.includes(chip) ? prev.filter((item) => item !== chip) : [...prev, chip],
+    );
+  }
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-canvas text-ink-primary">
@@ -658,69 +605,47 @@ export function LandingPage() {
 
       <main
         id="landing-main"
-        className="mx-auto max-w-6xl space-y-20 px-4 py-10 sm:space-y-24 sm:px-6 sm:py-16 lg:px-8"
+        className="mx-auto max-w-6xl space-y-20 px-4 py-10 sm:space-y-24 sm:px-6 sm:py-14 lg:px-8"
       >
-        {/* Hero Section */}
+        {/* Minimal High-Impact Hero */}
         <section className="relative grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="min-w-0 space-y-5 lg:col-span-6">
+          <div className="min-w-0 space-y-6 lg:col-span-6 animate-slide-up">
             <Badge tone="accent" size="md" dot>
-              Interactive Focus Workspace
+              Calm Focus Workspace
             </Badge>
 
-            <h1 className="text-4xl font-semibold leading-[1.08] tracking-[-0.03em] text-ink-primary sm:text-5xl lg:text-[52px]">
+            <h1 className="text-4xl font-semibold leading-[1.08] tracking-[-0.03em] text-ink-primary sm:text-5xl lg:text-[54px]">
               Design your time. Protect your focus. Achieve more.
             </h1>
 
-            <p className="max-w-lg text-base leading-relaxed text-ink-secondary sm:text-lg">
-              Synchronized Pomodoro blocks, clear task horizons, and honest focus
-              analytics—in one calm workspace.
+            <p className="max-w-md text-base text-ink-secondary sm:text-lg">
+              Deep work, clear priorities, and daily momentum.
             </p>
 
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               {isAuthenticated ? (
                 <Link
                   to="/app"
-                  className="inline-flex h-11 items-center justify-center whitespace-nowrap rounded-xl bg-accent px-5 text-sm font-medium text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-accent-hover"
+                  className="inline-flex h-11 items-center justify-center whitespace-nowrap rounded-xl bg-accent px-6 text-sm font-medium text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-accent-hover active:scale-[0.98]"
                 >
-                  Go to Your Dashboard
+                  Open Workspace
                 </Link>
               ) : (
                 <>
                   <Link
                     to="/register"
-                    className="inline-flex h-11 items-center justify-center whitespace-nowrap rounded-xl bg-accent px-5 text-sm font-medium text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-accent-hover"
+                    className="inline-flex h-11 items-center justify-center whitespace-nowrap rounded-xl bg-accent px-6 text-sm font-medium text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-accent-hover active:scale-[0.98]"
                   >
                     Start Focusing Today
                   </Link>
                   <Link
                     to="/login"
-                    className="inline-flex h-11 items-center justify-center whitespace-nowrap rounded-xl border border-line bg-surface px-4 text-sm font-medium text-ink-primary shadow-sm transition-colors hover:border-line-strong hover:bg-subtle"
+                    className="inline-flex h-11 items-center justify-center whitespace-nowrap rounded-xl border border-line bg-surface px-5 text-sm font-medium text-ink-primary shadow-sm transition-all hover:-translate-y-0.5 hover:border-line-strong hover:bg-subtle"
                   >
                     Sign in to Workspace
                   </Link>
                 </>
               )}
-              <Link
-                to="/status"
-                className="inline-flex h-11 items-center justify-center whitespace-nowrap rounded-xl px-3 text-sm font-medium text-ink-secondary transition-colors hover:bg-subtle hover:text-ink-primary"
-              >
-                System Status
-              </Link>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-4 text-xs font-medium text-ink-secondary">
-              <span className="inline-flex items-center gap-1.5">
-                <ClockIcon className="h-4 w-4 text-accent-ink" />
-                Zero-drift server timer
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircleIcon className="h-4 w-4 text-status-success" />
-                HttpOnly + CSRF auth
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <SparkleCalmIcon className="h-4 w-4 text-accent-ink" />
-                Light &amp; Dark modes
-              </span>
             </div>
           </div>
 
@@ -729,72 +654,82 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* Visual Bento Feature Showcase */}
+        {/* Interactive Visual Bento Showcase */}
         <section id="features" aria-labelledby="features-heading" className="space-y-8">
-          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent-ink">
-                Visual Overview
-              </p>
-              <h2
-                id="features-heading"
-                className="mt-1.5 text-2xl font-semibold tracking-[-0.02em] text-ink-primary sm:text-3xl"
-              >
-                Built for sustained deep work
-              </h2>
-            </div>
-            <p className="text-sm text-ink-secondary">
-              Four focused tools. Zero bloated menus.
-            </p>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <h2
+              id="features-heading"
+              className="text-2xl font-semibold tracking-[-0.02em] text-ink-primary sm:text-3xl"
+            >
+              Built for sustained deep work
+            </h2>
+            <span className="text-xs font-medium text-ink-muted">
+              Hover &amp; click any card to interact
+            </span>
           </div>
 
           <div className="grid gap-5 lg:grid-cols-12">
-            {/* Visual Spotlight Card 1: Focus Sanctuary Image */}
-            <Card
-              variant="interactive"
-              padding="none"
-              className="group overflow-hidden lg:col-span-7"
-            >
+            {/* Interactive Visual Card 1: Focus Sanctuary + Zen Toggle */}
+            <SpotlightCard tilt className="lg:col-span-7">
               <div className="relative aspect-[16/9] w-full overflow-hidden bg-subtle">
                 <img
                   src="/images/quietspace-sanctuary.jpg"
                   alt="Minimalist QuietSpace desk dial with glowing indigo focus ring and stacked priority task cards"
                   loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                  className={cn(
+                    "h-full w-full object-cover transition-all duration-500 ease-out group-hover:scale-[1.03]",
+                    zenPreview && "brightness-[0.52] contrast-110 saturate-90",
+                  )}
                 />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
-                <div className="absolute bottom-3.5 left-4 right-4 flex flex-wrap items-center justify-between gap-2">
+                <div
+                  className={cn(
+                    "pointer-events-none absolute inset-0 transition-opacity duration-500",
+                    zenPreview
+                      ? "bg-indigo-950/35 opacity-100"
+                      : "bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-100",
+                  )}
+                />
+                <div className="absolute bottom-3.5 left-4 right-4 flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-surface/95 px-3 py-1 text-xs font-semibold text-ink-primary shadow-sm backdrop-blur-md animate-float-slow">
                     <FocusIcon className="h-3.5 w-3.5 text-accent-ink" />
-                    Server-Synced Timer
+                    {zenPreview ? "Zen Mode Active" : "Focus Sanctuary"}
                   </span>
-                  <span className="rounded-full bg-black/55 px-2.5 py-1 font-mono text-[11px] font-medium text-white backdrop-blur-md">
-                    1–240m · Auto-Recovery
-                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() => setZenPreview((v) => !v)}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/65 px-3 py-1 text-xs font-medium text-white backdrop-blur-md transition-transform hover:scale-105 active:scale-95"
+                  >
+                    {zenPreview ? (
+                      <>
+                        <SunIcon className="h-3.5 w-3.5 text-amber-300" />
+                        <span>Lights On</span>
+                      </>
+                    ) : (
+                      <>
+                        <MoonIcon className="h-3.5 w-3.5 text-indigo-300" />
+                        <span>Try Zen Mode</span>
+                      </>
+                    )}
+                  </button>
                 </div>
               </div>
 
-              <div className="space-y-3 p-5 sm:p-6">
-                <h3 className="text-lg font-semibold tracking-[-0.015em] text-ink-primary">
-                  Calm Pomodoro &amp; Zen Studio
-                </h3>
-                <p className="text-sm text-ink-secondary">
-                  Anchored to PostgreSQL timestamps—tab refreshes and sleep never drift.
-                </p>
-                <div className="flex flex-wrap gap-2 pt-1">
-                  <Badge tone="accent">Zen Chrome Dimming</Badge>
-                  <Badge tone="neutral">Task Linking</Badge>
-                  <Badge tone="success">Duration Cap Guard</Badge>
+              <div className="flex items-center justify-between gap-4 p-5 sm:p-6">
+                <div>
+                  <h3 className="text-lg font-semibold tracking-[-0.015em] text-ink-primary">
+                    Focus Studio
+                  </h3>
+                  <p className="mt-0.5 text-sm text-ink-secondary">
+                    One click to enter distraction-free flow.
+                  </p>
                 </div>
+                <Badge tone="accent">{zenPreview ? "Dimmed" : "Ambient"}</Badge>
               </div>
-            </Card>
+            </SpotlightCard>
 
-            {/* Visual Spotlight Card 2: Time & Focus Intelligence Image */}
-            <Card
-              variant="interactive"
-              padding="none"
-              className="group flex flex-col justify-between overflow-hidden lg:col-span-5"
-            >
+            {/* Interactive Visual Card 2: Daily Rhythm + Interactive Streak */}
+            <SpotlightCard tilt className="flex flex-col justify-between lg:col-span-5">
               <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#141722]">
                 <img
                   src="/images/quietspace-rhythm.jpg"
@@ -802,159 +737,181 @@ export function LandingPage() {
                   loading="lazy"
                   className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                 />
-                <div className="absolute right-3.5 top-3.5">
+                <div className="absolute bottom-3.5 left-4 right-4 flex items-center justify-between gap-2">
                   <span
-                    style={{ animationDelay: "0.8s" }}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/55 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-md animate-float-slow"
+                    style={{ animationDelay: "0.7s" }}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/65 px-3 py-1 font-mono text-xs font-semibold text-white backdrop-blur-md animate-float-slow"
                   >
                     <FlameIcon className="h-3.5 w-3.5 text-emerald-400" />
-                    100% Real Activity
+                    {streakDays}-day streak
                   </span>
-                </div>
-              </div>
 
-              <div className="flex flex-1 flex-col justify-between space-y-3 p-5 sm:p-6">
-                <div className="space-y-1.5">
-                  <h3 className="text-lg font-semibold tracking-[-0.015em] text-ink-primary">
-                    Honest Focus Intelligence
-                  </h3>
-                  <p className="text-sm text-ink-secondary">
-                    Streaks, goals, and peak local hours computed straight from real completions.
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2 pt-1">
-                  <Badge tone="info">IANA Timezone Exact</Badge>
-                  <Badge tone="neutral">Daily · Weekly · Monthly</Badge>
-                </div>
-              </div>
-            </Card>
-
-            {/* Compact Interactive Card 3: Horizon Planning */}
-            <Card
-              variant="interactive"
-              padding="md"
-              className="flex flex-col justify-between gap-4 lg:col-span-6"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="space-y-1">
-                  <h3 className="text-base font-semibold text-ink-primary">
-                    Tasks &amp; Calendar Horizon
-                  </h3>
-                  <p className="text-sm text-ink-secondary">
-                    Prioritize deadlines across Day, Week, and Month views.
-                  </p>
-                </div>
-                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-ink">
-                  <CalendarIcon className="h-5 w-5" />
-                </span>
-              </div>
-
-              <div className="grid grid-cols-3 gap-2 rounded-xl border border-line bg-subtle/50 p-2.5 text-center text-xs">
-                <div className="rounded-lg bg-surface py-2 shadow-sm">
-                  <p className="font-mono text-[11px] font-semibold text-accent-ink">Day</p>
-                  <p className="text-[10px] text-ink-muted">Time-blocked</p>
-                </div>
-                <div className="rounded-lg bg-surface py-2 shadow-sm">
-                  <p className="font-mono text-[11px] font-semibold text-ink-primary">Week</p>
-                  <p className="text-[10px] text-ink-muted">7-day grid</p>
-                </div>
-                <div className="rounded-lg bg-surface py-2 shadow-sm">
-                  <p className="font-mono text-[11px] font-semibold text-ink-primary">Month</p>
-                  <p className="text-[10px] text-ink-muted">Deadlines</p>
-                </div>
-              </div>
-            </Card>
-
-            {/* Compact Interactive Card 4: Distraction Capture */}
-            <Card
-              variant="interactive"
-              padding="md"
-              className="flex flex-col justify-between gap-4 lg:col-span-6"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="space-y-1">
-                  <h3 className="text-base font-semibold text-ink-primary">
-                    Instant Blocker Logging
-                  </h3>
-                  <p className="text-sm text-ink-secondary">
-                    Pinpoint what breaks your flow across eight structured categories.
-                  </p>
-                </div>
-                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-ink">
-                  <SparkleCalmIcon className="h-5 w-5" />
-                </span>
-              </div>
-
-              <div className="flex flex-wrap gap-1.5 rounded-xl border border-line bg-subtle/50 p-2.5">
-                {[
-                  "Notifications",
-                  "Social Media",
-                  "Meetings",
-                  "Context Switch",
-                  "Environment",
-                ].map((chip, i) => (
-                  <span
-                    key={chip}
-                    className={cn(
-                      "rounded-lg px-2.5 py-1 text-xs font-medium",
-                      i === 0
-                        ? "bg-accent text-white shadow-sm"
-                        : "border border-line bg-surface text-ink-secondary",
-                    )}
+                  <button
+                    type="button"
+                    onClick={() => setStreakDays((d) => (d >= 14 ? 7 : d + 1))}
+                    className="rounded-full border border-white/20 bg-white/15 px-3 py-1 text-xs font-medium text-white backdrop-blur-md transition-transform hover:scale-105 active:scale-95"
                   >
-                    {chip}
-                  </span>
-                ))}
+                    +1 Day
+                  </button>
+                </div>
               </div>
-            </Card>
+
+              <div className="flex flex-1 items-center justify-between gap-4 p-5 sm:p-6">
+                <div>
+                  <h3 className="text-lg font-semibold tracking-[-0.015em] text-ink-primary">
+                    Daily Momentum
+                  </h3>
+                  <p className="mt-0.5 text-sm text-ink-secondary">
+                    Watch small sessions compound every week.
+                  </p>
+                </div>
+                <Badge tone="success">Streaks</Badge>
+              </div>
+            </SpotlightCard>
+
+            {/* Interactive Card 3: Day / Week / Month Horizon Switcher */}
+            <SpotlightCard tilt className="p-5 sm:p-6 lg:col-span-6">
+              <div className="flex h-full flex-col justify-between gap-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <h3 className="text-base font-semibold text-ink-primary">
+                      Flexible Horizon
+                    </h3>
+                    <p className="mt-0.5 text-sm text-ink-secondary">
+                      Switch views as your schedule evolves.
+                    </p>
+                  </div>
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-ink transition-transform duration-200 group-hover:scale-105">
+                    <CalendarIcon className="h-5 w-5" />
+                  </span>
+                </div>
+
+                <div className="space-y-2.5 rounded-2xl border border-line bg-subtle/50 p-3">
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {(["Day", "Week", "Month"] as const).map((view) => (
+                      <button
+                        key={view}
+                        type="button"
+                        onClick={() => setHorizonView(view)}
+                        className={cn(
+                          "rounded-xl py-1.5 font-mono text-xs font-semibold transition-all",
+                          horizonView === view
+                            ? "bg-accent text-white shadow-sm"
+                            : "bg-surface text-ink-secondary hover:text-ink-primary",
+                        )}
+                      >
+                        {view}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    {HORIZON_PREVIEWS[horizonView].map((entry) => (
+                      <div
+                        key={entry.slot}
+                        className="rounded-xl border border-line bg-surface px-3 py-2 text-xs animate-fade-in"
+                      >
+                        <span className="font-mono text-[11px] font-semibold text-accent-ink">
+                          {entry.slot}
+                        </span>
+                        <p className="mt-0.5 truncate font-medium text-ink-primary">
+                          {entry.item}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </SpotlightCard>
+
+            {/* Interactive Card 4: Quiet the Noise Chip Toggles */}
+            <SpotlightCard tilt className="p-5 sm:p-6 lg:col-span-6">
+              <div className="flex h-full flex-col justify-between gap-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <h3 className="text-base font-semibold text-ink-primary">
+                      Quiet the Noise
+                    </h3>
+                    <p className="mt-0.5 text-sm text-ink-secondary">
+                      Tap distractions to mute what breaks your flow.
+                    </p>
+                  </div>
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-ink transition-transform duration-200 group-hover:scale-105">
+                    <SparkleCalmIcon className="h-5 w-5" />
+                  </span>
+                </div>
+
+                <div className="space-y-2.5 rounded-2xl border border-line bg-subtle/50 p-3">
+                  <div className="flex flex-wrap gap-2">
+                    {BLOCKER_CHIPS.map((chip) => {
+                      const muted = mutedBlockers.includes(chip);
+                      return (
+                        <button
+                          key={chip}
+                          type="button"
+                          onClick={() => toggleBlockerChip(chip)}
+                          aria-pressed={muted}
+                          className={cn(
+                            "inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition-all active:scale-95",
+                            muted
+                              ? "bg-accent text-white shadow-sm"
+                              : "border border-line bg-surface text-ink-secondary hover:border-line-strong hover:text-ink-primary",
+                          )}
+                        >
+                          {muted ? <CheckIcon className="h-3 w-3" /> : null}
+                          <span>{chip}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="text-[11px] font-medium text-ink-muted">
+                    {mutedBlockers.length === 0
+                      ? "Tap any trigger above to track it"
+                      : `${mutedBlockers.length} trigger${mutedBlockers.length > 1 ? "s" : ""} tracked during focus`}
+                  </p>
+                </div>
+              </div>
+            </SpotlightCard>
           </div>
         </section>
 
-        {/* Interactive 3-Step Daily Loop */}
-        <section
-          id="how-it-works"
-          aria-labelledby="workflow-heading"
-          className="rounded-3xl border border-line bg-surface p-6 shadow-card sm:p-10"
-        >
-          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent-ink">
-                Daily Cadence
-              </p>
-              <h2
-                id="workflow-heading"
-                className="mt-1.5 text-2xl font-semibold tracking-[-0.02em] text-ink-primary sm:text-3xl"
-              >
-                How QuietSpace works
-              </h2>
-            </div>
-            <p className="text-xs font-medium text-ink-muted">
-              Select a stage to inspect the loop
-            </p>
-          </div>
+        {/* Interactive 3-Step Flow */}
+        <section id="how-it-works" aria-labelledby="workflow-heading" className="space-y-6">
+          <h2
+            id="workflow-heading"
+            className="text-2xl font-semibold tracking-[-0.02em] text-ink-primary sm:text-3xl"
+          >
+            How QuietSpace works
+          </h2>
 
-          <div className="mt-7 grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-3">
             {WORKFLOW_STEPS.map((item, idx) => {
               const isSelected = activeWorkflowIdx === idx;
               return (
-                <button
+                <SpotlightCard
                   key={item.step}
-                  type="button"
+                  tilt
                   onClick={() => setActiveWorkflowIdx(idx)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setActiveWorkflowIdx(idx);
+                    }
+                  }}
                   className={cn(
-                    "group relative rounded-2xl border p-5 text-left transition-all duration-200",
-                    isSelected
-                      ? "border-accent bg-accent-soft/45 shadow-sm -translate-y-0.5"
-                      : "border-line bg-subtle/40 hover:border-line-strong hover:bg-subtle/75",
+                    "cursor-pointer p-5 transition-all",
+                    isSelected && "border-accent bg-accent-soft/35",
                   )}
                 >
                   <div className="flex items-center justify-between">
                     <span
                       className={cn(
-                        "inline-flex h-8 w-8 items-center justify-center rounded-lg font-mono text-xs font-semibold transition-colors",
+                        "inline-flex h-8 w-8 items-center justify-center rounded-xl font-mono text-xs font-semibold transition-colors",
                         isSelected
                           ? "bg-accent text-white"
-                          : "bg-surface text-ink-secondary border border-line",
+                          : "border border-line bg-subtle text-ink-secondary",
                       )}
                     >
                       {item.step}
@@ -965,37 +922,21 @@ export function LandingPage() {
                   <h3 className="mt-4 text-base font-semibold text-ink-primary">
                     {item.title}
                   </h3>
-                  <p className="mt-1.5 text-sm text-ink-secondary">{item.detail}</p>
-
-                  <div className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1 font-mono text-[11px] font-medium text-ink-primary">
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        "h-1.5 w-1.5 rounded-full",
-                        isSelected ? "bg-accent animate-pulse" : "bg-ink-muted",
-                      )}
-                    />
-                    {item.metric}
-                  </div>
-                </button>
+                  <p className="mt-1 text-sm text-ink-secondary">{item.detail}</p>
+                </SpotlightCard>
               );
             })}
           </div>
         </section>
 
-        {/* Concise Scannable FAQ Accordion */}
-        <section id="faq" aria-labelledby="faq-heading" className="space-y-6">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent-ink">
-              Quick Answers
-            </p>
-            <h2
-              id="faq-heading"
-              className="mt-1.5 text-2xl font-semibold tracking-[-0.02em] text-ink-primary sm:text-3xl"
-            >
-              Frequently Asked Questions
-            </h2>
-          </div>
+        {/* Minimal 3-Question FAQ */}
+        <section id="faq" aria-labelledby="faq-heading" className="space-y-5">
+          <h2
+            id="faq-heading"
+            className="text-2xl font-semibold tracking-[-0.02em] text-ink-primary sm:text-3xl"
+          >
+            Frequently Asked Questions
+          </h2>
 
           <div className="divide-y divide-line rounded-2xl border border-line bg-surface shadow-card">
             {FAQS.map((item, idx) => {
@@ -1034,71 +975,34 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* Closing CTA Band */}
-        <section
+        {/* Clean Single-Action Closing CTA */}
+        <SpotlightCard
           aria-label="Get started"
-          className="relative overflow-hidden rounded-3xl border border-accent/25 bg-accent-soft px-6 py-10 text-center sm:px-12 sm:py-12"
+          className="border-accent/25 bg-accent-soft px-6 py-10 text-center sm:px-12 sm:py-12"
         >
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-accent/15 blur-3xl"
-          />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-16 -left-16 h-56 w-56 rounded-full bg-accent/10 blur-3xl"
-          />
-
-          <div className="relative z-10 mx-auto max-w-lg space-y-3.5">
+          <div className="mx-auto max-w-md space-y-4">
             <h2 className="text-2xl font-semibold tracking-[-0.02em] text-ink-primary sm:text-3xl">
-              Start your next focus block in 30 seconds.
+              Ready to protect your focus?
             </h2>
-            <p className="text-sm text-ink-secondary">
-              Free personal workspace. Zero clutter, real momentum.
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-              {isAuthenticated ? (
-                <Link
-                  to="/app"
-                  className="inline-flex h-11 items-center justify-center rounded-xl bg-accent px-6 text-sm font-medium text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-accent-hover"
-                >
-                  Return to Workspace
-                </Link>
-              ) : (
-                <>
-                  <Link
-                    to="/register"
-                    className="inline-flex h-11 items-center justify-center rounded-xl bg-accent px-6 text-sm font-medium text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-accent-hover"
-                  >
-                    Create Free Workspace
-                  </Link>
-                  <Link
-                    to="/login"
-                    className="inline-flex h-11 items-center justify-center rounded-xl border border-line bg-surface px-5 text-sm font-medium text-ink-primary transition-colors hover:bg-subtle"
-                  >
-                    Sign in
-                  </Link>
-                </>
-              )}
+            <div className="pt-1">
+              <Link
+                to={isAuthenticated ? "/app" : "/register"}
+                className="inline-flex h-11 items-center justify-center rounded-xl bg-accent px-7 text-sm font-medium text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-accent-hover active:scale-[0.98]"
+              >
+                {isAuthenticated ? "Open Workspace" : "Create Free Workspace"}
+              </Link>
             </div>
           </div>
-        </section>
+        </SpotlightCard>
       </main>
 
       <footer className="border-t border-line bg-surface">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 text-xs text-ink-secondary sm:flex-row sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <QuietSpaceLogo />
-            <span className="hidden text-ink-muted sm:inline">
-              &middot; Calm Focus &amp; Time Architecture
-            </span>
-          </div>
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-7 text-xs text-ink-secondary sm:flex-row sm:px-6 lg:px-8">
+          <QuietSpaceLogo />
           <div className="flex flex-wrap items-center justify-center gap-5">
             <a href="#features" className="transition-colors hover:text-ink-primary">
               Features
             </a>
-            <Link to="/status" className="transition-colors hover:text-ink-primary">
-              System Status
-            </Link>
             <Link to="/login" className="transition-colors hover:text-ink-primary">
               Sign in
             </Link>

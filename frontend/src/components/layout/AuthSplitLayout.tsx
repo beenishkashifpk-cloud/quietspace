@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ThemeToggle } from "../common/ThemeToggle";
-import { CheckCircleIcon, ClockIcon, SparkleCalmIcon } from "../icons/Icons";
 import { Badge } from "../ui/Badge";
 
 interface AuthSplitLayoutProps {
@@ -36,7 +35,7 @@ export function QuietSpaceLogo({ showTag = false }: { showTag?: boolean }) {
 export function AuthSplitLayout({ badgeLabel, children }: AuthSplitLayoutProps) {
   return (
     <div className="flex min-h-screen bg-canvas text-ink-primary">
-      {/* Left architectural brand panel on desktop */}
+      {/* Left visual brand panel on desktop */}
       <aside
         aria-label="QuietSpace overview"
         className="relative hidden w-[46%] flex-col justify-between overflow-hidden border-r border-line bg-subtle p-8 lg:sticky lg:top-0 lg:flex lg:h-screen xl:w-[48%] xl:p-12"
@@ -55,70 +54,36 @@ export function AuthSplitLayout({ badgeLabel, children }: AuthSplitLayoutProps) 
             <QuietSpaceLogo />
           </Link>
           <Badge tone="accent" dot>
-            Mindful Precision
+            Calm Workspace
           </Badge>
         </div>
 
-        <div className="relative z-10 my-auto py-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent-ink">
-            Calm Productivity &amp; Focus Architecture
-          </p>
-          <h2 className="mt-3 text-3xl font-semibold leading-[1.18] tracking-[-0.025em] text-ink-primary xl:text-4xl">
+        <div className="relative z-10 my-auto space-y-6 py-4">
+          <h2 className="text-3xl font-semibold leading-[1.16] tracking-[-0.025em] text-ink-primary xl:text-4xl">
             Design your time.
             <br />
             Protect your focus.
             <br />
             Achieve more.
           </h2>
-          <p className="mt-4 max-w-md text-sm leading-relaxed text-ink-secondary">
-            A calm, distraction-free workspace uniting server-anchored focus sessions,
-            timezone-aware tasks, interruption logging, and real activity analytics.
+
+          <p className="max-w-sm text-sm text-ink-secondary">
+            Deep work, clear priorities, and daily momentum in one quiet place.
           </p>
 
-          {/* Static architectural preview vignette */}
-          <div className="mt-8 max-w-md rounded-2xl border border-line bg-surface p-5 shadow-card">
-            <div className="flex items-center justify-between border-b border-line pb-3.5">
-              <div className="flex items-center gap-2">
-                <ClockIcon className="h-4 w-4 text-accent-ink" />
-                <span className="text-xs font-semibold text-ink-primary">
-                  Synchronized Focus Studio
-                </span>
-              </div>
-              <Badge tone="success" dot>
-                Server-anchored
-              </Badge>
+          <div className="max-w-md overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
+            <div className="aspect-[16/9] w-full overflow-hidden bg-subtle">
+              <img
+                src="/images/quietspace-sanctuary.jpg"
+                alt="Minimalist QuietSpace focus dial and task cards"
+                className="h-full w-full object-cover"
+              />
             </div>
-
-            <div className="mt-4 flex items-center justify-between rounded-xl bg-subtle px-4 py-3">
-              <div>
-                <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-                  Current Block
-                </p>
-                <p className="mt-0.5 text-sm font-medium text-ink-primary">
-                  System Architecture Review
-                </p>
-              </div>
-              <span className="font-mono text-xl font-semibold tabular-nums text-accent-ink">
-                25:00
-              </span>
-            </div>
-
-            <ul className="mt-4 space-y-2 text-xs text-ink-secondary">
-              <li className="flex items-center gap-2">
-                <CheckCircleIcon className="h-3.5 w-3.5 shrink-0 text-status-success" />
-                <span> Survives tab refreshes with PostgreSQL timestamp authority</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <SparkleCalmIcon className="h-3.5 w-3.5 shrink-0 text-accent-ink" />
-                <span> Real activity goals and blocker trends in your local timezone</span>
-              </li>
-            </ul>
           </div>
         </div>
 
         <p className="relative z-10 text-xs text-ink-muted">
-          Secured with Argon2id password hashing, HttpOnly session cookies, and strict CSRF
-          protection.
+          QuietSpace &middot; Personal Focus Studio
         </p>
       </aside>
 
@@ -140,12 +105,9 @@ export function AuthSplitLayout({ badgeLabel, children }: AuthSplitLayoutProps) 
           </div>
         </main>
 
-        <div className="mx-auto flex w-full max-w-md items-center justify-between text-xs text-ink-muted lg:max-w-lg">
-          <Link to="/" className="hover:text-ink-primary transition-colors">
-            &larr; Back to QuietSpace home
-          </Link>
-          <Link to="/status" className="hover:text-ink-primary transition-colors">
-            System status
+        <div className="mx-auto flex w-full max-w-md items-center justify-start text-xs text-ink-muted lg:max-w-lg">
+          <Link to="/" className="transition-colors hover:text-ink-primary">
+            &larr; Back to home
           </Link>
         </div>
       </div>

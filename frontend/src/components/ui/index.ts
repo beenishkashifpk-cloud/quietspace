@@ -12,6 +12,7 @@ export {
   type CardVariant,
 } from "./Card";
 export { cn } from "./cn";
+export { CursorGlow, SpotlightCard, type SpotlightCardProps } from "./CursorGlow";
 export {
   EmptyState,
   FeedbackBanner,

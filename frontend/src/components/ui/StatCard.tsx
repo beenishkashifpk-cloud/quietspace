@@ -39,19 +39,20 @@ export function StatCard({
 
   return (
     <Card
+      variant="interactive"
       padding="sm"
       className={cn("flex h-full flex-col justify-between gap-3 p-5", className)}
     >
-      <div className="flex items-center justify-between gap-2">
+      <div className="relative z-10 flex items-center justify-between gap-2">
         <span className="text-xs font-medium text-ink-secondary">{label}</span>
         {icon ? (
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-subtle text-ink-secondary">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-subtle text-ink-secondary transition-colors duration-200 group-hover:bg-accent-soft group-hover:text-accent-ink">
             {icon}
           </span>
         ) : null}
       </div>
 
-      <div className="flex items-baseline justify-between gap-2">
+      <div className="relative z-10 flex items-baseline justify-between gap-2">
         <div className="tabular-nums text-2xl font-semibold tracking-[-0.02em] text-ink-primary">
           {value}
         </div>
@@ -63,7 +64,7 @@ export function StatCard({
       </div>
 
       {hint ? (
-        <p className="text-xs leading-relaxed text-ink-muted">{hint}</p>
+        <p className="relative z-10 text-xs leading-relaxed text-ink-muted">{hint}</p>
       ) : (
         <span aria-hidden="true" className="h-4" />
       )}
