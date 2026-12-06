@@ -177,3 +177,23 @@
 3. **Eliminate Cache Leakage & Bundle Bloat (Chunk 3):** Clear private queries on auth transitions, tune `QueryClient` defaults, code-split heavy workspace routes and `charts-vendor` (`vite.config.ts`), optimize mobile glass blur (`index.css`), and sync `theme-color`.
 4. **Add Zero-Secret CI/CD (Chunk 4):** Add `.github/workflows/ci.yml` for backend (with PostgreSQL 16 service) and frontend verification.
 5. **Re-Verify E2E & Update Deployment Docs (Chunk 5):** Run multi-viewport Light/Dark E2E QA, full backend + frontend regression checks, and publish a clear manual Vercel + Render deployment checklist in `docs/DEPLOYMENT.md`.
+
+---
+
+## 13. Resolution Tracking (Post-Audit Fixes)
+
+| ID | Summary | Status | Commit | Verification |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-01` | Wire `VITE_API_BASE_URL` cleanly via `resolveApiUrl` | Resolved | `3786b23` | `App.test.tsx` (`5 passed`), `npm.cmd run build` |
+| `F-02` | Replace placeholder domain in `frontend/public/sitemap.xml` | Manual Post-Deploy | — | Documented in `docs/DEPLOYMENT.md` §3 |
+| `F-03` | Clear non-auth Query cache on auth changes + configure `QueryClient` | Resolved | `3d3a2ca` | `AuthFlow.test.tsx` (`8 passed`), E2E verified |
+| `F-04` | Replace deprecated `HTTP_422_UNPROCESSABLE_ENTITY` in `tasks.py` | Resolved | `1ab6eef` | `pytest -v` (`58 passed`, 0 422 warnings) |
+| `F-05` | Disable `/openapi.json` in prod; add `HSTS` & `Cache-Control: no-store` | Resolved | `1ab6eef` | `test_auth_security.py`, `ruff check .` |
+| `F-06` | Bound `SlidingWindowRateLimiter`, `--proxy-headers`, throttle `DELETE /users/me` | Resolved | `1ab6eef` | `test_auth_security.py`, `test_users_integration.py` |
+| `F-07` | Sync `<meta name="theme-color">` to `#F6F5F1` / `#0B0D13` | Resolved | `3d3a2ca` | `ThemeContext.test.tsx` (`4 passed`) |
+| `F-08` | Code-split routes, charts & vendors (`<500 kB` chunks) + `<768px` blur tuning | Resolved | `3d3a2ca`, `e1eefe3` | `vite build` (84.29 kB entry, 0 warnings), `vitest` (`65 passed`) |
+| `F-09` | Normalize `DATABASE_URL` to `+psycopg` & wire `render.yaml` `fromDatabase` | Resolved | `3786b23` | `test_health.py` (`4 passed`), `ruff check .` |
+| `F-10` | Fix Vercel `/images/` SPA rewrite exclusion + add static cache/security headers | Resolved | `3786b23` | Inspected `frontend/vercel.json`; awaiting live deploy |
+| `F-11` | Add zero-secret GitHub Actions workflow (`.github/workflows/ci.yml`) | Resolved | `15b25c1` | Audited workflow steps & `pg_isready -U postgres` |
+| `QA-01` | Fix authenticated `375px` `PublicHeader` button overflow & link mobile `/account` | Resolved | `a600644` | Verified live in Browser QA Pass B (`wsRight=344 <= 360`) |
+

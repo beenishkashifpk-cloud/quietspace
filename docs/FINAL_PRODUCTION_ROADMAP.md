@@ -13,7 +13,7 @@ Sequential, small-chunk execution plan resolving all verified findings from [FIN
 | Chunk 2 | Backend Security, Rate-Limiter Hardening & Proxy Readiness | Completed | `main.py`, `rate_limit.py`, `users.py`, `Dockerfile`, `tasks.py`, tests, `SECURITY.md` |
 | Chunk 3 | Frontend Security, Code-Splitting & Glass Mobile Polish | Completed | `AuthContext.tsx`, `main.tsx`, `App.tsx`, `vite.config.ts`, `index.css`, `index.html`, `ThemeContext.tsx`, tests |
 | Chunk 4 | Automated CI/CD Workflow (GitHub Actions) | Completed | `.github/workflows/ci.yml` |
-| Chunk 5 | Multi-Viewport E2E QA, Full Regression Suite & Final Docs | Pending | Live browser QA + all `docs/*.md` + `README.md` |
+| Chunk 5 | Multi-Viewport E2E QA, Full Regression Suite & Final Docs | Completed | Browser QA + `PublicHeader`, `AppLayout`, `DashboardPage`, all `docs/*.md`, `README.md` |
 
 ---
 
@@ -127,7 +127,7 @@ Sequential, small-chunk execution plan resolving all verified findings from [FIN
 ---
 
 ### Chunk 5 — Multi-Viewport Live E2E Browser QA, Final Verification & Documentation
-- **Status:** Pending
+- **Status:** Completed
 - **Objective:** Execute comprehensive live browser QA (`1440×900`, `1280×800`, `768×1024`, `375×812` across Light/Dark/System themes + complete user E2E lifecycle), run final backend + frontend test suites, synchronize all documentation, and push cleanly to `origin/main`.
 - **Exact Files Involved:**
   - `README.md`
