@@ -154,6 +154,16 @@
   backdrop-filter: blur(20px) saturate(165%);
 }
 
+@media (max-width: 767px) {
+  .glass-card,
+  .glass-card-elevated,
+  .glass-card-interactive,
+  .glass-chrome {
+    -webkit-backdrop-filter: blur(12px) saturate(145%);
+    backdrop-filter: blur(12px) saturate(145%);
+  }
+}
+
 select {
   -webkit-appearance: none !important;
   -moz-appearance: none !important;

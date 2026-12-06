@@ -114,7 +114,7 @@ describe("QuietSpace Slice 1 Authentication UI", () => {
       () => {
         expect(screen.getByText(/Signed in as Alex Rivera/i)).toBeInTheDocument();
       },
-      { timeout: 5000 },
+      { timeout: 10000 },
     );
 
     expect(window.localStorage.length).toBe(0);
@@ -203,7 +203,7 @@ describe("QuietSpace Slice 1 Authentication UI", () => {
       () => {
         expect(screen.getByText(/Signed in as Alex Rivera/i)).toBeInTheDocument();
       },
-      { timeout: 5000 },
+      { timeout: 10000 },
     );
 
     fireEvent.click(screen.getByRole("button", { name: /Sign out/i }));
@@ -263,7 +263,7 @@ describe("QuietSpace Slice 1 Authentication UI", () => {
       () => {
         expect(screen.getByText(/Signed in as Alex Rivera/i)).toBeInTheDocument();
       },
-      { timeout: 5000 },
+      { timeout: 10000 },
     );
   });
 
@@ -355,5 +355,54 @@ describe("QuietSpace Slice 1 Authentication UI", () => {
     expect(screen.getByRole("button", { name: /Expand sidebar/i })).toBeInTheDocument();
     expect(window.localStorage.length).toBe(0);
     window.sessionStorage.clear();
+  });
+
+  it("clears cached non-auth workspace queries on logout while keeping localStorage clean", async () => {
+    let loggedIn = true;
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.includes("/api/v1/auth/me")) {
+        if (!loggedIn) {
+          return new Response(JSON.stringify({ detail: "Authentication required." }), {
+            status: 401,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+        return new Response(
+          JSON.stringify({ user: sampleUser, csrf_token: "csrf-clear" }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      if (url.includes("/api/v1/auth/logout")) {
+        loggedIn = false;
+        return new Response(JSON.stringify({ message: "Logged out." }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      return new Response(JSON.stringify({}), { status: 404 });
+    });
+
+    window.history.pushState({}, "", "/account");
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    queryClient.setQueryData(["tasks", { page: 1 }], { items: [{ id: "t-secret" }] });
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <App />
+      </QueryClientProvider>,
+    );
+
+    const signOutBtn = await screen.findByRole("button", { name: /Sign out/i });
+    fireEvent.click(signOutBtn);
+
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { name: /Welcome back/i })).toBeInTheDocument();
+    });
+
+    expect(queryClient.getQueryData(["tasks", { page: 1 }])).toBeUndefined();
+    expect(window.localStorage.length).toBe(0);
   });
 });

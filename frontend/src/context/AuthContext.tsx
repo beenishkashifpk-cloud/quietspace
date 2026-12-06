@@ -1,5 +1,10 @@
 import { createContext, useContext, type ReactNode } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query";
 import {
   changeAccountPassword,
   getCurrentUser,
@@ -34,6 +39,12 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 const AUTH_QUERY_KEY = ["auth", "me"] as const;
 
+function clearPrivateQueries(queryClient: QueryClient): void {
+  queryClient.removeQueries({
+    predicate: (query) => query.queryKey[0] !== "auth",
+  });
+}
+
 function formatAuthCheckError(err: unknown): string {
   if (err instanceof ApiError) {
     return `Unable to verify your session (server returned HTTP ${err.statusCode}).`;
@@ -64,6 +75,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loginMutation = useMutation({
     mutationFn: loginAccount,
     onSuccess: (authData) => {
+      clearPrivateQueries(queryClient);
       queryClient.setQueryData(AUTH_QUERY_KEY, authData);
     },
   });
@@ -71,6 +83,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const registerMutation = useMutation({
     mutationFn: registerAccount,
     onSuccess: (authData) => {
+      clearPrivateQueries(queryClient);
       queryClient.setQueryData(AUTH_QUERY_KEY, authData);
     },
   });
@@ -78,6 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logoutMutation = useMutation({
     mutationFn: logoutAccount,
     onSuccess: () => {
+      clearPrivateQueries(queryClient);
       queryClient.setQueryData(AUTH_QUERY_KEY, null);
     },
   });

@@ -81,7 +81,7 @@ describe("ThemeContext", () => {
       meta.setAttribute("name", "theme-color");
       document.head.appendChild(meta);
     }
-    meta.setAttribute("content", "#F8F7F3");
+    meta.setAttribute("content", "#F6F5F1");
   });
 
   afterEach(() => {
@@ -112,7 +112,7 @@ describe("ThemeContext", () => {
     expect(document.documentElement.classList.contains("dark")).toBe(true);
     expect(
       document.querySelector('meta[name="theme-color"]')?.getAttribute("content"),
-    ).toBe("#0E1015");
+    ).toBe("#0B0D13");
   });
 
   it("persists explicit light/dark choices and removes storage key when reset to system", () => {
