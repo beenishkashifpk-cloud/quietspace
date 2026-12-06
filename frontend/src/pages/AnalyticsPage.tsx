@@ -287,7 +287,7 @@ export function AnalyticsPage() {
                   onChange={(event) =>
                     setDistractionDays(Number(event.target.value))
                   }
-                  className="h-9 appearance-none rounded-xl border border-line bg-surface pl-3 pr-8 text-xs font-medium text-ink-primary focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+                  className="glass-card h-9 appearance-none rounded-xl py-1.5 pl-3 pr-8 text-xs font-medium text-ink-primary focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
                 >
                   <option value={14}>Last 14 days</option>
                   <option value={30}>Last 30 days</option>

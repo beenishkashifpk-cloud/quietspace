@@ -11,6 +11,40 @@ import { cn } from "./cn";
 const INTERACTIVE_SELECTOR =
   'a, button, input, select, textarea, label, [role="tab"], [role="switch"], [role="radio"], [data-spotlight-card]';
 
+export function AmbientMesh() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+    >
+      {/* Top-left diffused indigo crystal bloom */}
+      <div
+        style={{
+          background:
+            "radial-gradient(circle, rgb(var(--accent-primary) / 0.13) 0%, rgb(var(--accent-primary) / 0.04) 45%, transparent 72%)",
+        }}
+        className="absolute -left-32 -top-32 h-[560px] w-[560px] rounded-full blur-2xl"
+      />
+      {/* Top-right soft violet-lavender bloom */}
+      <div
+        style={{
+          background:
+            "radial-gradient(circle, rgba(139, 92, 246, 0.1) 0%, rgba(139, 92, 246, 0.03) 45%, transparent 72%)",
+        }}
+        className="absolute -right-28 top-12 h-[500px] w-[500px] rounded-full blur-2xl"
+      />
+      {/* Bottom-center calm emerald sanctuary bloom */}
+      <div
+        style={{
+          background:
+            "radial-gradient(circle, rgb(var(--status-success) / 0.09) 0%, rgb(var(--status-success) / 0.02) 45%, transparent 72%)",
+        }}
+        className="absolute -bottom-40 left-1/3 h-[520px] w-[520px] rounded-full blur-2xl"
+      />
+    </div>
+  );
+}
+
 export function CursorGlow() {
   const [enabled, setEnabled] = useState(false);
   const auraRef = useRef<HTMLDivElement | null>(null);
@@ -159,7 +193,7 @@ export function CursorGlow() {
         style={{
           opacity: 0,
           background:
-            "radial-gradient(circle, rgb(var(--accent-primary) / 0.11) 0%, rgb(var(--accent-primary) / 0.04) 38%, transparent 70%)",
+            "radial-gradient(circle, rgb(var(--accent-primary) / 0.12) 0%, rgb(var(--accent-primary) / 0.04) 38%, transparent 70%)",
         }}
         className="pointer-events-none fixed left-0 top-0 h-[380px] w-[380px] rounded-full transition-opacity duration-300 will-change-transform"
       />
@@ -168,7 +202,7 @@ export function CursorGlow() {
         data-interactive="false"
         data-pressed="false"
         style={{ opacity: 0 }}
-        className="pointer-events-none fixed left-0 top-0 h-7 w-7 rounded-full border border-accent/40 transition-[opacity,background-color,border-color] duration-150 will-change-transform data-[interactive=true]:border-accent/70 data-[interactive=true]:bg-accent/10"
+        className="pointer-events-none fixed left-0 top-0 h-7 w-7 rounded-full border border-accent/40 backdrop-blur-[1px] transition-[opacity,background-color,border-color] duration-150 will-change-transform data-[interactive=true]:border-accent/70 data-[interactive=true]:bg-accent/10"
       />
     </div>
   );
@@ -231,17 +265,23 @@ export function SpotlightCard({
           : undefined,
       }}
       className={cn(
-        "group relative overflow-hidden rounded-3xl border border-line bg-surface shadow-card transition-[transform,border-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:border-accent/35 hover:shadow-popover",
+        "glass-card-interactive group relative overflow-hidden rounded-3xl hover:-translate-y-0.5",
         className,
       )}
       {...rest}
     >
+      {/* Top specular crystal edge glint */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-6 top-0 z-20 h-px bg-gradient-to-r from-transparent via-white/80 to-transparent opacity-75 dark:via-white/25"
+      />
+      {/* Cursor-following prismatic sheen */}
       <div
         aria-hidden="true"
         style={{
           opacity: "var(--spot-opacity, 0)",
           background:
-            "radial-gradient(380px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgb(var(--accent-primary) / 0.13), transparent 70%)",
+            "radial-gradient(380px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgb(var(--accent-primary) / 0.14), transparent 70%)",
         }}
         className="pointer-events-none absolute inset-0 z-10 transition-opacity duration-200"
       />

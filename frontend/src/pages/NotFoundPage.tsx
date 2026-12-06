@@ -13,7 +13,7 @@ export function NotFoundPage() {
   const { isAuthenticated } = useAuth();
 
   return (
-    <div className="flex min-h-screen flex-col bg-canvas text-ink-primary">
+    <div className="relative z-10 flex min-h-screen flex-col bg-transparent text-ink-primary">
       <PublicHeader />
 
       <main className="flex flex-1 items-center justify-center px-4 py-16 text-center sm:px-6">

@@ -26,7 +26,7 @@ export function StatusPage() {
     error instanceof HealthCheckError && error.payload?.database === "unavailable";
 
   return (
-    <div className="flex min-h-screen flex-col bg-canvas text-ink-primary">
+    <div className="relative z-10 flex min-h-screen flex-col bg-transparent text-ink-primary">
       <PublicHeader />
 
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-12 sm:px-6 sm:py-16 lg:px-8">

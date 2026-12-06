@@ -298,7 +298,7 @@ export function AppLayout({ children }: AppLayoutProps) {
 
   return (
     <ZenModeContext.Provider value={zenValue}>
-      <div className="min-h-screen bg-canvas text-ink-primary">
+      <div className="relative z-10 min-h-screen bg-transparent text-ink-primary">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:shadow-popover"
@@ -309,7 +309,7 @@ export function AppLayout({ children }: AppLayoutProps) {
         {/* Desktop Fixed Sidebar */}
         <aside
           className={cn(
-            "fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-line bg-surface transition-[width,opacity] duration-200 lg:flex",
+            "glass-chrome fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-line/80 transition-[width,opacity] duration-200 lg:flex",
             collapsed ? "w-[72px]" : "w-60",
             zenChromeClass,
           )}
@@ -480,7 +480,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           {/* Top Utility Bar */}
           <header
             className={cn(
-              "sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-line bg-canvas/85 px-4 backdrop-blur-md sm:px-6 lg:px-8",
+              "glass-chrome sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-line/80 px-4 sm:px-6 lg:px-8",
               zenChromeClass,
             )}
           >

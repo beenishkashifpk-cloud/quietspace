@@ -65,7 +65,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 px-4 py-6 backdrop-blur-[2px] animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-6 backdrop-blur-sm animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
@@ -78,7 +78,7 @@ export function Modal({
     >
       <div
         className={cn(
-          "w-full rounded-2xl border border-line bg-surface p-6 shadow-modal animate-scale-in max-h-[90vh] overflow-y-auto",
+          "glass-card-elevated w-full rounded-2xl p-6 animate-scale-in max-h-[90vh] overflow-y-auto",
           SIZE_CLASSES[size],
         )}
       >

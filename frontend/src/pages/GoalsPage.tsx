@@ -185,7 +185,7 @@ export function GoalsPage() {
                     setStatusFilter(event.target.value as GoalStatus | "all");
                     setPage(1);
                   }}
-                  className="h-9 appearance-none rounded-xl border border-line bg-surface pl-3 pr-8 text-xs font-medium text-ink-primary focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+                  className="h-9 appearance-none rounded-xl border border-line bg-surface/80 py-1.5 pl-3 pr-8 text-xs font-medium text-ink-primary focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
                 >
                   <option value="all">All statuses</option>
                   <option value="active">Active</option>
@@ -207,7 +207,7 @@ export function GoalsPage() {
                     setPeriodFilter(event.target.value as GoalPeriodType | "all");
                     setPage(1);
                   }}
-                  className="h-9 appearance-none rounded-xl border border-line bg-surface pl-3 pr-8 text-xs font-medium text-ink-primary focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+                  className="h-9 appearance-none rounded-xl border border-line bg-surface/80 py-1.5 pl-3 pr-8 text-xs font-medium text-ink-primary focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
                 >
                   <option value="all">All periods</option>
                   <option value="daily">Daily</option>

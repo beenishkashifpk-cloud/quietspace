@@ -34,11 +34,11 @@ export function QuietSpaceLogo({ showTag = false }: { showTag?: boolean }) {
 
 export function AuthSplitLayout({ badgeLabel, children }: AuthSplitLayoutProps) {
   return (
-    <div className="flex min-h-screen bg-canvas text-ink-primary">
+    <div className="relative z-10 flex min-h-screen bg-transparent text-ink-primary">
       {/* Left visual brand panel on desktop */}
       <aside
         aria-label="QuietSpace overview"
-        className="relative hidden w-[46%] flex-col justify-between overflow-hidden border-r border-line bg-subtle p-8 lg:sticky lg:top-0 lg:flex lg:h-screen xl:w-[48%] xl:p-12"
+        className="glass-chrome relative hidden w-[46%] flex-col justify-between overflow-hidden border-r border-line/80 p-8 lg:sticky lg:top-0 lg:flex lg:h-screen xl:w-[48%] xl:p-12"
       >
         <div
           aria-hidden="true"
@@ -100,7 +100,7 @@ export function AuthSplitLayout({ badgeLabel, children }: AuthSplitLayoutProps) 
         </div>
 
         <main className="mx-auto my-4 w-full max-w-[430px] animate-slide-up">
-          <div className="rounded-2xl border border-line bg-surface p-6 shadow-card sm:p-7">
+          <div className="glass-card-elevated rounded-2xl p-6 sm:p-7">
             {children}
           </div>
         </main>

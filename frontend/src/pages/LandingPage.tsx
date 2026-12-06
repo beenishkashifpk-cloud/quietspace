@@ -593,7 +593,7 @@ export function LandingPage() {
   }
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-canvas text-ink-primary">
+    <div className="relative z-10 min-h-screen overflow-x-hidden bg-transparent text-ink-primary">
       <a
         href="#landing-main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-medium text-white"
@@ -938,7 +938,7 @@ export function LandingPage() {
             Frequently Asked Questions
           </h2>
 
-          <div className="divide-y divide-line rounded-2xl border border-line bg-surface shadow-card">
+          <div className="glass-card divide-y divide-line/70 rounded-2xl">
             {FAQS.map((item, idx) => {
               const isOpen = openFaqIndex === idx;
               const panelId = `faq-panel-${idx}`;
@@ -996,7 +996,7 @@ export function LandingPage() {
         </SpotlightCard>
       </main>
 
-      <footer className="border-t border-line bg-surface">
+      <footer className="glass-chrome border-t border-line/80">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-7 text-xs text-ink-secondary sm:flex-row sm:px-6 lg:px-8">
           <QuietSpaceLogo />
           <div className="flex flex-wrap items-center justify-center gap-5">

@@ -11,11 +11,10 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 const VARIANT_CLASSES: Record<CardVariant, string> = {
-  default: "bg-surface border border-line shadow-card",
-  elevated: "bg-elevated border border-line shadow-popover",
-  subtle: "bg-subtle border border-line",
-  interactive:
-    "group relative overflow-hidden bg-surface border border-line shadow-card transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-accent/35 hover:shadow-popover",
+  default: "glass-card relative",
+  elevated: "glass-card-elevated relative",
+  subtle: "bg-subtle/60 backdrop-blur-md border border-line/80 relative",
+  interactive: "glass-card-interactive group relative overflow-hidden hover:-translate-y-0.5",
 };
 
 const PADDING_CLASSES: Record<CardPadding, string> = {
