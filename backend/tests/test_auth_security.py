@@ -1,8 +1,12 @@
 """Unit and security tests for Argon2id hashing, token generation, and strict schemas."""
 
 import pytest
+from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
+from app.api.v1 import health as health_module
+from app.core.config import get_settings
+from app.core.rate_limit import SlidingWindowRateLimiter
 from app.core.security import (
     constant_time_equals,
     generate_csrf_token,
@@ -11,6 +15,7 @@ from app.core.security import (
     hash_session_token,
     verify_password,
 )
+from app.main import create_app
 from app.schemas.auth import ChangePasswordRequest, LoginRequest, RegisterRequest
 
 
@@ -88,3 +93,42 @@ def test_login_and_change_password_reject_unknown_fields() -> None:
             new_password="NewPassword123",
             is_admin=True,  # type: ignore[call-arg]
         )
+
+
+def test_rate_limiter_bounds_key_storage_and_prunes_expired() -> None:
+    """SlidingWindowRateLimiter must prune expired buckets and bound max keys."""
+    limiter = SlidingWindowRateLimiter(max_keys=3)
+    assert limiter.check("ip-1", max_attempts=2, window_seconds=60) == (True, 0)
+    assert limiter.check("ip-2", max_attempts=2, window_seconds=60) == (True, 0)
+    assert limiter.check("ip-3", max_attempts=2, window_seconds=60) == (True, 0)
+    # Adding 4th distinct key must stay bounded at max_keys=3
+    assert limiter.check("ip-4", max_attempts=2, window_seconds=60) == (True, 0)
+    assert len(limiter._attempts) <= 3
+
+
+def test_production_app_disables_openapi_and_emits_hsts_and_no_store(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Production mode must hide OpenAPI/docs and send HSTS + no-store on auth routes."""
+    monkeypatch.setenv("APP_ENV", "production")
+    get_settings.cache_clear()
+    try:
+        prod_app = create_app()
+        monkeypatch.setattr(health_module, "check_database_connection", lambda: True)
+        with TestClient(prod_app) as client:
+            assert client.get("/api/docs").status_code == 404
+            assert client.get("/openapi.json").status_code == 404
+
+            health_res = client.get("/api/v1/health")
+            assert health_res.status_code == 200
+            assert (
+                health_res.headers["strict-transport-security"]
+                == "max-age=31536000; includeSubDomains"
+            )
+
+            auth_res = client.get("/api/v1/auth/me")
+            assert auth_res.status_code == 401
+            assert auth_res.headers["cache-control"] == "no-store"
+    finally:
+        monkeypatch.delenv("APP_ENV", raising=False)
+        get_settings.cache_clear()

@@ -10,11 +10,13 @@ from app.core.config import get_settings
 def create_app() -> FastAPI:
     """Create and configure the FastAPI application instance."""
     settings = get_settings()
+    is_production = settings.APP_ENV == "production"
 
     application = FastAPI(
         title=settings.APP_NAME,
         version="0.1.0",
-        docs_url="/api/docs" if settings.APP_ENV != "production" else None,
+        docs_url=None if is_production else "/api/docs",
+        openapi_url=None if is_production else "/openapi.json",
         redoc_url=None,
     )
 
@@ -26,12 +28,23 @@ def create_app() -> FastAPI:
         allow_headers=["Content-Type", "X-CSRF-Token"],
     )
 
+    sensitive_prefixes = (
+        f"{settings.API_V1_PREFIX}/auth",
+        f"{settings.API_V1_PREFIX}/users",
+    )
+
     @application.middleware("http")
     async def add_security_headers(request: Request, call_next) -> Response:
         response = await call_next(request)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        if is_production:
+            response.headers["Strict-Transport-Security"] = (
+                "max-age=31536000; includeSubDomains"
+            )
+        if request.url.path.startswith(sensitive_prefixes):
+            response.headers["Cache-Control"] = "no-store"
         return response
 
     application.include_router(api_router, prefix=settings.API_V1_PREFIX)

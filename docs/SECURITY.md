@@ -1,14 +1,49 @@
-# QuietSpace Security Architecture (Slice 1)
+# QuietSpace Security Architecture
 
-1. **Password Storage:** Argon2id via `argon2-cffi`. Plaintext passwords are never stored, logged, or returned.
-2. **Server-Managed Sessions:** High-entropy random tokens (`secrets.token_urlsafe(32)`) are sent in `HttpOnly`, `SameSite=Lax` cookies (`Secure=True` in production). PostgreSQL stores only SHA-256 hashes (`token_hash`).
-3. **Session Fixation & Revocation:** Login rotates any existing client session (`revoked_at` set on old session). Logout revokes the session row. Changing password revokes all active sessions for the user and issues a fresh session.
-4. **Strict Origin & CSRF Protection:**
-   - State-changing authentication endpoints validate `Origin` (or `Referer` when `Origin` is absent) strictly against explicitly configured `CORS_ORIGINS` (never trusting arbitrary `Host` headers, userinfo URLs, or requests missing both `Origin` and `Referer`—all fail with `403 Forbidden`).
-   - Cookie-authenticated state-changing endpoints additionally require an `X-CSRF-Token` header verified in constant time against PostgreSQL `sessions.csrf_token`.
-5. **Mass Assignment Prevention:** Pydantic request schemas set `extra="forbid"` so unexpected fields (`role`, `is_active`, `id`) are rejected.
-6. **Rate Limiting (Single-Process MVP):**
-   - Sliding-window per-IP rate limiting protects `/auth/login`, `/auth/register`, and `/auth/change-password` (`429 Too Many Requests` with `Retry-After`).
-   - **Documented MVP Limitations:** Attempts are stored in Python process memory (`SlidingWindowRateLimiter`), so counts reset when the server restarts and are not shared across multiple Uvicorn workers or horizontal instances. IP keys use `request.client.host`, which assumes direct local connections or a single trusted reverse proxy configuration before production scaling.
-7. **Generic Login Errors & Timing Consistency:** Wrong password and unknown email return the identical `"Invalid email or password."` message, and missing-user login checks run a dummy Argon2id verification.
-8. **Frontend Outage Handling:** `AuthContext` treats only HTTP `401` as unauthenticated; network failures and `5xx` responses surface an error state with a manual retry control instead of silently redirecting users to `/login`.
+QuietSpace enforces defense-in-depth across authentication, session transport, authorization, database integrity, HTTP headers, and deployment proxy boundaries.
+
+## 1. Password Storage & Timing Resistance
+- Passwords use **Argon2id** (`argon2-cffi`). Plaintext passwords are never persisted, logged, or returned in any response.
+- Minimum complexity rules (`10–128` characters, uppercase, lowercase, digit) apply on registration and password changes (`backend/app/schemas/auth.py`).
+- Unknown-email login attempts execute a dummy Argon2id check (`verify_dummy_password`) and return the same generic `"Invalid email or password."` error message to prevent account enumeration.
+
+## 2. Server-Managed Sessions & Cookies
+- Raw session tokens (`secrets.token_urlsafe(32)`, 256 bits) are delivered strictly via **`HttpOnly; SameSite=Lax`** cookies (`Secure=True` when `APP_ENV=production` or `COOKIE_SECURE=true`).
+- PostgreSQL stores only the 64-character **SHA-256 hex digest** (`sessions.token_hash`), never plaintext tokens.
+- Auth tokens are never placed in `localStorage` or `sessionStorage`.
+
+## 3. Session Rotation, Expiration & Revocation
+- `POST /api/v1/auth/login` revokes any existing session cookie sent by the client before issuing a fresh session (prevents session fixation).
+- `POST /api/v1/auth/logout` revokes the server-side `sessions` row (`revoked_at`) and deletes both cookies.
+- `POST /api/v1/auth/change-password` revokes **all active sessions** across devices and rotates a new session for the active client.
+- `SESSION_TTL_HOURS` defaults to `168` (7 days) and is enforced in PostgreSQL queries (`expires_at > now()`).
+
+## 4. Strict Origin/Referer & CSRF Protection
+- State-changing auth endpoints (`register`, `login`) require valid `Origin` (or strict `Referer` fallback) matching explicitly configured `CORS_ORIGINS` (`verify_origin`, rejecting missing headers, arbitrary `Host` headers, and userinfo URLs with `403 Forbidden`).
+- All authenticated mutation routes (`POST`, `PATCH`, `DELETE` across tasks, focus, distractions, goals, logout, change-password, users/me) require **both** `verify_origin` **and** constant-time `X-CSRF-Token` validation against PostgreSQL `sessions.csrf_token` (`hmac.compare_digest`).
+
+## 5. Rate Limiting Evaluation & Multi-Instance Trade-Offs
+- **Protected Endpoints:** `/api/v1/auth/login`, `/api/v1/auth/register`, `/api/v1/auth/change-password`, and `DELETE /api/v1/users/me` are protected by sliding-window per-IP rate limiting (`AUTH_RATE_LIMIT_MAX_ATTEMPTS=5`, `AUTH_RATE_LIMIT_WINDOW_SECONDS=60`), returning `429 Too Many Requests` with `Retry-After`.
+- **Bounded In-Memory Design (`SlidingWindowRateLimiter`):** Prunes expired timestamps, sweeps idle IP buckets, and caps tracked buckets at `max_keys=10_000` to prevent memory exhaustion.
+- **Reverse Proxy IP Forwarding:** `backend/Dockerfile` runs Uvicorn with `--proxy-headers --forwarded-allow-ips='*'` so Render/Vercel forwarded client IPs resolve accurately per caller instead of collapsing all traffic into one proxy IP.
+- **Scaling Note:** Single-container Render free/starter web services run one container process, where bounded in-memory rate limiting requires zero Redis infrastructure and satisfies MVP/production launch needs. Before scaling horizontally across multiple backend containers, replace `SlidingWindowRateLimiter` with a shared PostgreSQL rate-limit table or managed Redis store so limits synchronize across replicas.
+
+## 6. Authorization, Ownership Scoping & IDOR/BOLA Protection
+- Every query and mutation on tasks, focus sessions, distractions, and goals filters by `user_id == current_user.id`.
+- Attempting to access or mutate another user's UUID returns `404 Not Found` (preventing cross-tenant ID enumeration).
+- Cross-tenant foreign-key references are additionally enforced inside PostgreSQL 16 via composite foreign keys (`uq_tasks_id_user_id`, `uq_focus_sessions_id_user_id`).
+
+## 7. Input Validation & Mass Assignment Prevention
+- All request DTOs inherit `StrictInputModel` (`ConfigDict(extra="forbid")`), rejecting unexpected attributes (`role`, `is_active`, `user_id`, `id`) with `422 Unprocessable Content`.
+- SQL queries use parameterized SQLAlchemy expressions; `search` filters escape `%` and `_` `ILIKE` wildcards (`escape_like_pattern`).
+- React JSX escaping prevents reflected/stored XSS, and `apiClient.ts` handles `HttpOnly` credentials automatically.
+
+## 8. CORS, Transport Headers & Error Hygiene
+- Wildcard `*` CORS origins are rejected on startup by `Settings.validate_cors_origins`. Trailing slashes are normalized.
+- Security response headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`) apply globally in FastAPI and Vercel (`frontend/vercel.json`).
+- In production (`APP_ENV=production`), FastAPI disables `/api/docs` and `/openapi.json`, emits `Strict-Transport-Security: max-age=31536000; includeSubDomains`, and sets `Cache-Control: no-store` on `/api/v1/auth/*` and `/api/v1/users/*` responses.
+- `/api/v1/health` returns `503 {"status": "degraded", "database": "unavailable"}` without leaking SQLAlchemy/DB stack traces.
+
+## 9. Account Deletion & Client Cache Clearing
+- `DELETE /api/v1/users/me` requires current password verification and deletes Distractions -> Goals -> FocusSessions -> Tasks -> UserSessions -> User inside one ACID transaction before clearing cookies.
+- Frontend `AuthContext` clears all non-auth TanStack Query caches on `logout`, `login`, and `register` and renders an explicit outage error state (`AuthErrorState`) with retry rather than silently logging out on `5xx`/network failures.

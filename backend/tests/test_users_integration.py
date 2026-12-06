@@ -8,6 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
+from app.core.config import get_settings
 from app.core.rate_limit import auth_rate_limiter
 from app.db.session import get_session_factory
 from app.main import app
@@ -241,3 +242,29 @@ def test_delete_account_requires_password_and_hard_deletes_all_user_data(
             == 0
         )
         assert db.scalar(select(func.count(Goal.id)).where(Goal.user_id == user_id)) == 0
+
+
+@pytest.mark.integration
+def test_delete_account_enforces_rate_limiting_after_failed_attempts(
+    created_user_ids: list[uuid.UUID],
+) -> None:
+    client, csrf, _, _ = _register_client(created_user_ids, name="Delete Rate Limit")
+    max_attempts = get_settings().AUTH_RATE_LIMIT_MAX_ATTEMPTS
+
+    for _ in range(max_attempts):
+        resp = client.request(
+            "DELETE",
+            "/api/v1/users/me",
+            headers={"X-CSRF-Token": csrf},
+            json={"current_password": "WrongPassword999"},
+        )
+        assert resp.status_code == 403
+
+    throttled = client.request(
+        "DELETE",
+        "/api/v1/users/me",
+        headers={"X-CSRF-Token": csrf},
+        json={"current_password": "QuietSpaceUser123"},
+    )
+    assert throttled.status_code == 429
+    assert int(throttled.headers["retry-after"]) >= 1

@@ -5,7 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user, verify_csrf_and_origin
+from app.api.deps import get_current_user, rate_limit_auth, verify_csrf_and_origin
 from app.api.v1.auth import clear_auth_cookies
 from app.db.session import get_db
 from app.models.session import UserSession
@@ -39,7 +39,11 @@ def update_my_profile(
     return UserPublic.model_validate(updated)
 
 
-@router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/me",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(rate_limit_auth("delete_account"))],
+)
 def delete_my_account(
     payload: UserDeleteRequest,
     response: Response,

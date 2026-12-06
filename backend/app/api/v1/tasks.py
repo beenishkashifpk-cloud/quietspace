@@ -37,7 +37,7 @@ def _normalize_query_datetime(value: datetime | None, field_name: str) -> dateti
         return None
     if value.tzinfo is None or value.utcoffset() is None:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=f"{field_name} must include a timezone offset (e.g. 'Z' or '+00:00').",
         )
     return value.astimezone(UTC)
@@ -80,7 +80,7 @@ def list_tasks_endpoint(
         and normalized_due_from > normalized_due_to
     ):
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="due_from must be earlier than or equal to due_to.",
         )
 
