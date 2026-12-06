@@ -1,9 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  FocusTrendChart,
-  type FocusTrendDatum,
-} from "../components/analytics/FocusTrendChart";
+import type { FocusTrendDatum } from "../components/analytics/FocusTrendChart";
+
+const FocusTrendChart = lazy(() =>
+  import("../components/analytics/FocusTrendChart").then((m) => ({
+    default: m.FocusTrendChart,
+  })),
+);
 import {
   CheckCircleIcon,
   ClockIcon,
@@ -309,30 +312,38 @@ export function DashboardPage() {
         {/* Primary Pulse + Active Goals Row */}
         <div className="grid gap-6 lg:grid-cols-12">
           <div className="lg:col-span-8">
-            <FocusTrendChart
-              title="7-Day Focus & Task Pulse"
-              subtitle={`Recorded in ${dailyQuery.data?.timezone ?? user?.timezone ?? "UTC"}`}
-              data={trendData}
-              isLoading={dailyQuery.isLoading}
-              isError={dailyQuery.isError}
-              errorMessage={
-                dailyQuery.error instanceof ApiError
-                  ? dailyQuery.error.message
-                  : undefined
+            <Suspense
+              fallback={
+                <Card padding="md">
+                  <Skeleton className="h-64 w-full rounded-xl" />
+                </Card>
               }
-              onRetry={() => {
-                void dailyQuery.refetch();
-              }}
-              emptyAction={
-                <Link
-                  to="/focus"
-                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-accent px-4 text-xs font-medium text-white shadow-sm transition-colors hover:bg-accent-hover"
-                >
-                  <PlayIcon className="h-3.5 w-3.5" />
-                  <span>Start a focus session</span>
-                </Link>
-              }
-            />
+            >
+              <FocusTrendChart
+                title="7-Day Focus & Task Pulse"
+                subtitle={`Recorded in ${dailyQuery.data?.timezone ?? user?.timezone ?? "UTC"}`}
+                data={trendData}
+                isLoading={dailyQuery.isLoading}
+                isError={dailyQuery.isError}
+                errorMessage={
+                  dailyQuery.error instanceof ApiError
+                    ? dailyQuery.error.message
+                    : undefined
+                }
+                onRetry={() => {
+                  void dailyQuery.refetch();
+                }}
+                emptyAction={
+                  <Link
+                    to="/focus"
+                    className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-accent px-4 text-xs font-medium text-white shadow-sm transition-colors hover:bg-accent-hover"
+                  >
+                    <PlayIcon className="h-3.5 w-3.5" />
+                    <span>Start a focus session</span>
+                  </Link>
+                }
+              />
+            </Suspense>
           </div>
 
           <section aria-label="Active goals summary" className="lg:col-span-4">
