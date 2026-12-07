@@ -63,12 +63,23 @@ def verify_origin(request: Request) -> None:
     )
 
 
+def _resolve_client_ip(request: Request) -> str:
+    """Resolve the caller IP from Vercel/proxy headers or socket client."""
+    for header_name in ("x-vercel-forwarded-for", "x-forwarded-for"):
+        header_value = request.headers.get(header_name)
+        if header_value:
+            first_ip = header_value.split(",")[0].strip()
+            if first_ip:
+                return first_ip
+    return request.client.host if request.client else "unknown"
+
+
 def rate_limit_auth(action: str) -> Callable[[Request], None]:
     """Create a per-IP sliding-window rate-limiter dependency for auth routes."""
 
     def _check_rate_limit(request: Request) -> None:
         settings = get_settings()
-        client_ip = request.client.host if request.client else "unknown"
+        client_ip = _resolve_client_ip(request)
         key = f"{action}:{client_ip}"
         allowed, retry_after = auth_rate_limiter.check(
             key=key,

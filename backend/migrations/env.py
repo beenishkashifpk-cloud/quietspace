@@ -1,12 +1,13 @@
 """Alembic migration environment configured to read DATABASE_URL from app settings."""
 
+import os
 from logging.config import fileConfig
 
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
 from app import models as _models  # noqa: F401
-from app.core.config import get_settings
+from app.core.config import Settings, get_settings
 from app.db.base import Base
 
 config = context.config
@@ -18,7 +19,13 @@ target_metadata = Base.metadata
 
 
 def get_database_url() -> str:
-    """Resolve DATABASE_URL from application settings (environment / .env)."""
+    """Resolve direct unpooled or configured DATABASE_URL for Alembic."""
+    direct_url = (
+        os.environ.get("DATABASE_URL_UNPOOLED")
+        or os.environ.get("POSTGRES_URL_NON_POOLING")
+    )
+    if direct_url and direct_url.strip():
+        return Settings.normalize_database_url(direct_url)
     settings = get_settings()
     if not settings.DATABASE_URL:
         raise RuntimeError(

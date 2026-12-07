@@ -1,6 +1,7 @@
 """SQLAlchemy engine creation, session dependency, and health probe."""
 
 from collections.abc import Generator
+from typing import Any
 
 from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
@@ -21,13 +22,21 @@ def get_engine() -> Engine:
             raise RuntimeError("DATABASE_URL is not configured.")
 
         connect_args: dict[str, int] = {}
+        engine_kwargs: dict[str, Any] = {"pool_pre_ping": True}
         if settings.DATABASE_URL.startswith("postgresql"):
-            connect_args["connect_timeout"] = 3
+            connect_args["connect_timeout"] = 10
+            engine_kwargs.update(
+                {
+                    "pool_recycle": 300,
+                    "pool_size": 3,
+                    "max_overflow": 2,
+                }
+            )
 
         _engine = create_engine(
             settings.DATABASE_URL,
-            pool_pre_ping=True,
             connect_args=connect_args,
+            **engine_kwargs,
         )
     return _engine
 
