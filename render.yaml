@@ -9,6 +9,7 @@ services:
   - type: web
     name: quietspace-api
     runtime: docker
+    plan: free
     rootDir: backend
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/v1/health
