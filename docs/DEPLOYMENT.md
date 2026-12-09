@@ -1,10 +1,13 @@
 # QuietSpace Production Deployment Guide
 
 > **Current Status Summary**
-> - **Implemented & Tested Locally:** Complete (58 backend tests, 65 frontend tests, Alembic parity clean, multi-viewport E2E QA verified).
-> - **Deployment Configuration:** Complete (`render.yaml`, `backend/Dockerfile`, `frontend/vercel.json`, automatic `DATABASE_URL` driver normalization).
-> - **Actually Deployed:** **No** — awaiting manual creation of the Render and Vercel projects using your own accounts and domains.
-> - **Production Verified:** **Pending** until you execute the post-deployment checklist in Section 10 below.
+> - **Implemented & Tested Locally:** Complete (`58` backend tests, `65` frontend tests, Alembic parity clean, multi-viewport E2E QA verified).
+> - **Deployment Configuration:** Complete (`backend/vercel.json`, `backend/pyproject.toml`, `frontend/vercel.json`; `render.yaml` and `backend/Dockerfile` also preserved for container portability).
+> - **Actually Deployed:** **Yes (100% Card-Free Production Stack)**
+>   - **Live Frontend URL (Vercel):** `https://quietspace-jet.vercel.app`
+>   - **Live Backend API URL (Vercel Python / FastAPI):** `https://quietspace-api.vercel.app`
+>   - **Managed PostgreSQL:** **Neon Postgres** (`quietspace-db` via Vercel Storage Free tier, connected, schema revision `521db29afa35`)
+> - **Production Verified:** **PASS** — full live E2E QA completed on `https://quietspace-jet.vercel.app` (public routes, `/status`, `/robots.txt`, `/sitemap.xml`, SPA reload routing, auth cookies + CSRF, tasks CRUD, focus timer + reload recovery + distractions, goals, analytics, calendar, settings, and account deletion).
 
 ---
 
@@ -12,122 +15,88 @@
 
 QuietSpace uses server-managed **`HttpOnly; SameSite=Lax` session cookies** paired with `X-CSRF-Token` headers and strict `Origin`/`Referer` verification (`verify_origin`).
 
-Deploying the frontend on **Vercel** and proxying `/api/:path*` to **Render** keeps browser requests same-origin under your Vercel domain, avoiding third-party cookie blocking in Safari, Firefox, and Chrome without weakening cookie security.
+Deploying the frontend (`quietspace`) on **Vercel** and proxying `/api/:path*` to the FastAPI backend (`quietspace-api`) via [`frontend/vercel.json`](../frontend/vercel.json) keeps browser requests same-origin under `https://quietspace-jet.vercel.app`, avoiding third-party cookie blocking in Safari, Firefox, and Chrome without weakening cookie security.
+
+> **Why Vercel + Neon instead of Render:** Render required a credit card verification step even for Free-tier Postgres provisioning. Deploying both the Vite React frontend and FastAPI backend as separate Vercel Hobby projects connected to Neon Postgres via Vercel Storage achieves a 100% free, card-free production environment.
 
 ---
 
-## 2. Database & Backend Deployment (Render Blueprint + PostgreSQL 16)
+## 2. Active Production Stack (Vercel + Neon Postgres)
 
-1. Sign in to **Render** (`https://dashboard.render.com`) and click **New + -> Blueprint**.
-2. Connect the GitHub repository `https://github.com/beenishkashifpk-cloud/quietspace` (branch `main`).
-3. Render reads [`render.yaml`](../render.yaml), which provisions:
-   - **`quietspace-db`**: Managed PostgreSQL 16 database (`quietspace`).
-   - **`quietspace-api`**: Docker web service built from `backend/` ([`backend/Dockerfile`](../backend/Dockerfile)) running as non-root `appuser` and health-checked via `GET /api/v1/health`.
-4. **Automatic `DATABASE_URL` Wiring:** `render.yaml` links `DATABASE_URL` from `quietspace-db` (`fromDatabase -> property: connectionString`), and [`backend/app/core/config.py`](../backend/app/core/config.py) automatically normalizes `postgres://` and `postgresql://` connection strings to `postgresql+psycopg://` for SQLAlchemy + Psycopg 3.
-5. **Startup Migrations & Proxy Headers:** Every container start runs:
-   ```sh
-   alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'
-   ```
-   All 5 schema revisions (`59c299cbdf1a` -> `4768e1a1f513` -> `98539b47c9f3` -> `c4f20caf5078` -> `521db29afa35`) apply idempotently on first boot.
-6. Set **`CORS_ORIGINS`** during Blueprint creation (initially `https://your-temp-app.vercel.app`, then update it immediately in Step 4 once Vercel assigns your final production domain).
-7. Copy your assigned Render service URL (for example, `https://quietspace-api-xxxx.onrender.com`).
+### A. Managed PostgreSQL (`quietspace-db`)
+- Provisioned **Neon Postgres** (`Free`, `$0/month`) in Vercel Storage and connected to `quietspace-api` (`Production` and `Preview`).
+- Vercel injects **`DATABASE_URL`** (pooled, runtime queries) and **`DATABASE_URL_UNPOOLED`** (direct connection, DDL migrations).
+- [`backend/app/core/config.py`](../backend/app/core/config.py) normalizes `postgres://` and `postgresql://` URLs to `postgresql+psycopg://`.
+- [`backend/app/db/session.py`](../backend/app/db/session.py) uses `connect_timeout=10`, `pool_pre_ping=True`, `pool_recycle=300`, `pool_size=3`, `max_overflow=2` for serverless PostgreSQL wakeup resilience.
 
----
+### B. Backend API (`quietspace-api`)
+- **Live URL:** `https://quietspace-api.vercel.app`
+- **Root Directory:** `backend`
+- **Framework Preset:** `FastAPI` (Python `3.13` via [`backend/pyproject.toml`](../backend/pyproject.toml))
+- **Bundle exclusions:** [`backend/vercel.json`](../backend/vercel.json) excludes `tests/**`, `.venv/**`, `.pytest_cache/**`, and `.ruff_cache/**`.
+- **Automatic Migrations:** `[tool.vercel.scripts]` runs `python -m alembic upgrade head` on every deploy, using [`backend/migrations/env.py`](../backend/migrations/env.py) (`DATABASE_URL_UNPOOLED` -> `POSTGRES_URL_NON_POOLING` -> `DATABASE_URL`) across all 5 schema revisions (`59c299cbdf1a` -> `4768e1a1f513` -> `98539b47c9f3` -> `c4f20caf5078` -> `521db29afa35`).
+- **Deployment Protection:** Standard Protection (Production alias `https://quietspace-api.vercel.app` stays publicly reachable; preview URLs stay protected).
 
-## 3. Frontend Deployment (Vercel)
-
-1. Replace the placeholder backend URL in [`frontend/vercel.json`](../frontend/vercel.json) line 6 with your exact Render URL:
-   ```json
-   "destination": "https://YOUR-ACTUAL-RENDER-SERVICE.onrender.com/api/:path*"
-   ```
-   Verify that [`frontend/vercel.json`](../frontend/vercel.json) preserves the SPA fallback exclusion for `api/`, `assets/`, `images/`, `robots.txt`, `sitemap.xml`, and `favicon.ico`, plus the security and static caching headers.
-2. Optionally update [`frontend/public/sitemap.xml`](../frontend/public/sitemap.xml) URLs from `https://quietspace.app/` to your live Vercel domain, then commit & push to `main`.
-3. In **Vercel** (`https://vercel.com`), click **Add New -> Project** and import `quietspace`:
-   - **Framework Preset:** `Vite`
-   - **Root Directory:** `frontend`
-   - **Build Command:** `npm run build`
-   - **Output Directory:** `dist`
-   - **Environment Variables:** Leave `VITE_API_BASE_URL` **unset** when using the Vercel `/api/:path*` same-origin proxy (only set `VITE_API_BASE_URL` if deploying the frontend without the rewrite proxy).
-4. Deploy and note your live Vercel production URL (for example, `https://quietspace-web.vercel.app`).
+### C. Frontend SPA (`quietspace`)
+- **Live URL:** `https://quietspace-jet.vercel.app`
+- **Root Directory:** `frontend`
+- **Framework Preset:** `Vite` (`npm run build` -> `dist`)
+- **API Proxy:** [`frontend/vercel.json`](../frontend/vercel.json) rewrites `/api/:path*` to `https://quietspace-api.vercel.app/api/:path*` and keeps `/assets/`, `/images/`, `/robots.txt`, `/sitemap.xml`, and `/favicon.ico` outside the SPA `/index.html` fallback.
+- **`VITE_API_BASE_URL`:** Intentionally **unset** so all client calls target same-origin `/api/v1/*`.
+- **Sitemap:** [`frontend/public/sitemap.xml`](../frontend/public/sitemap.xml) points to `https://quietspace-jet.vercel.app/`.
 
 ---
 
-## 4. Production CORS Synchronization
+## 3. Production Environment Variable Reference
 
-1. Open **Render Dashboard -> `quietspace-api` -> Environment**.
-2. Set **`CORS_ORIGINS`** to your exact Vercel HTTPS origin(s), comma-separated, with **no trailing slash** and **never `*`**:
-   ```env
-   CORS_ORIGINS=https://your-vercel-domain.vercel.app
-   ```
-   *(If you attach a custom domain later, set `CORS_ORIGINS=https://your-vercel-domain.vercel.app,https://yourcustomdomain.com`.)*
-3. Save and let Render restart `quietspace-api`.
+Never commit real `.env` files, database URLs, or secrets to Git.
 
----
-
-## 5. Complete Environment Variable Reference
-
-Never commit real `.env` files or secrets to Git.
-
-| Variable | Target | Required | Production Value / Notes |
+| Variable | Project | Required | Production Value / Notes |
 | :--- | :--- | :--- | :--- |
-| `APP_ENV` | Render (`quietspace-api`) | Yes | `production` (disables `/api/docs` & `/openapi.json`, enables `Strict-Transport-Security`, enforces `Secure` cookies) |
-| `APP_NAME` | Render (`quietspace-api`) | No | `QuietSpace API` |
-| `API_V1_PREFIX` | Render (`quietspace-api`) | No | `/api/v1` |
-| `DATABASE_URL` | Render (`quietspace-api`) | Yes | Auto-linked via `render.yaml` (`fromDatabase`); `postgres://` / `postgresql://` auto-normalized to `postgresql+psycopg://` |
-| `CORS_ORIGINS` | Render (`quietspace-api`) | Yes | Exact Vercel origin(s), e.g. `https://quietspace.vercel.app` (`*` rejected on startup) |
-| `COOKIE_SECURE` | Render (`quietspace-api`) | Yes | `true` (HTTPS required for `HttpOnly` session + CSRF cookies) |
-| `SESSION_TTL_HOURS` | Render (`quietspace-api`) | No | `168` (7 days) |
-| `AUTH_RATE_LIMIT_MAX_ATTEMPTS` | Render (`quietspace-api`) | No | `5` attempts per window |
-| `AUTH_RATE_LIMIT_WINDOW_SECONDS` | Render (`quietspace-api`) | No | `60` seconds |
-| `VITE_API_BASE_URL` | Vercel (`frontend`) | No | Leave **unset** when using `frontend/vercel.json` `/api/:path*` proxy |
+| `APP_ENV` | `quietspace-api` | Yes | `production` (disables `/api/docs` & `/openapi.json`, enables `Strict-Transport-Security`, enforces `Secure` cookies) |
+| `APP_NAME` | `quietspace-api` | No | `QuietSpace API` |
+| `API_V1_PREFIX` | `quietspace-api` | No | `/api/v1` |
+| `DATABASE_URL` | `quietspace-api` | Yes | Auto-injected by Neon Vercel Storage (`postgresql://...` normalized to `postgresql+psycopg://`) |
+| `DATABASE_URL_UNPOOLED` | `quietspace-api` | Recommended | Auto-injected by Neon Vercel Storage; preferred by [`backend/migrations/env.py`](../backend/migrations/env.py) for `alembic upgrade head` |
+| `CORS_ORIGINS` | `quietspace-api` | Yes | `https://quietspace-jet.vercel.app` (exact HTTPS origin, no trailing slash, `*` rejected on startup) |
+| `COOKIE_SECURE` | `quietspace-api` | Yes | `true` (HTTPS required for `HttpOnly` session + CSRF cookies) |
+| `SESSION_TTL_HOURS` | `quietspace-api` | No | `168` (7 days) |
+| `AUTH_RATE_LIMIT_MAX_ATTEMPTS` | `quietspace-api` | No | `5` attempts per window |
+| `AUTH_RATE_LIMIT_WINDOW_SECONDS` | `quietspace-api` | No | `60` seconds |
+| `VITE_API_BASE_URL` | `quietspace` | No | Leave **unset** when using [`frontend/vercel.json`](../frontend/vercel.json) `/api/:path*` proxy |
 
 ---
 
-## 6. Backend Health & Migration Verification
+## 4. Operational Notes for Serverless Deployment
 
-After Render deploys `quietspace-api`:
-1. Inspect Render service logs to confirm `alembic upgrade head` succeeded (`Running upgrade ... -> 521db29afa35`) and Uvicorn started with `--proxy-headers`.
-2. Probe the backend health endpoint directly:
-   ```bash
-   curl -i https://YOUR-ACTUAL-RENDER-SERVICE.onrender.com/api/v1/health
-   ```
-   Expected: `HTTP/2 200`, `{"status":"ok","database":"connected"}`, `strict-transport-security`, `x-content-type-options: nosniff`, `x-frame-options: DENY`.
-3. Confirm OpenAPI docs are disabled in production:
-   ```bash
-   curl -i https://YOUR-ACTUAL-RENDER-SERVICE.onrender.com/openapi.json
-   curl -i https://YOUR-ACTUAL-RENDER-SERVICE.onrender.com/api/docs
-   ```
-   Expected: `404 Not Found` for both.
+- **Neon Cold Wakeups & Function Cold Starts:** After idle periods on the Free tiers, Neon Postgres compute auto-suspends (~1–2s wakeup) and Vercel Python functions cold-start (~1s). `connect_timeout=10` and `pool_pre_ping=True` recover cleanly.
+- **In-Memory Auth Rate Limiter:** As documented in [SECURITY.md](./SECURITY.md), `SlidingWindowRateLimiter` stores per-IP sliding-window counters in-process (reading `x-vercel-forwarded-for` / `x-forwarded-for` first). Under Vercel's auto-scaling serverless instances, each warm instance maintains its own bounded window (`max_keys=10_000`) rather than a globally synchronized store; upgrade to Upstash Redis if multi-instance global enforcement is required later.
 
 ---
 
-## 7. Frontend Proxy, Static Assets & SPA Fallback Verification
+## 5. Verified Production Checks
 
-After Vercel deploys `frontend`:
-1. Visit `https://your-vercel-domain/` and verify both `/images/quietspace-sanctuary.jpg` and `/images/quietspace-rhythm.jpg` return `HTTP 200` (`image/jpeg`), not `index.html`.
-2. Visit `https://your-vercel-domain/robots.txt` and `https://your-vercel-domain/sitemap.xml` (`HTTP 200`).
-3. Visit `https://your-vercel-domain/status` and verify the proxy reaches Render: displays **`API Status: ok · Database: connected`**.
-4. Hard-refresh a protected route (`https://your-vercel-domain/tasks` or `/focus`): should load the React SPA cleanly without a Vercel `404`.
+1. **Backend Health & Docs Lockdown (`https://quietspace-api.vercel.app`):**
+   - `GET /api/v1/health` -> `200 OK`, `{"status":"ok","database":"connected"}`
+   - `GET /openapi.json` -> `404 Not Found`
+   - Vercel Build Logs confirmed all 5 Alembic migrations applied cleanly to revision `521db29afa35`.
+2. **Frontend Proxy, Assets & SPA Routing (`https://quietspace-jet.vercel.app`):**
+   - `GET /` -> `200 OK`, `/images/quietspace-sanctuary.jpg` and `/images/quietspace-rhythm.jpg` loaded (`200 OK`, non-zero bounding boxes).
+   - `GET /robots.txt` and `GET /sitemap.xml` -> `200 OK` serving `https://quietspace-jet.vercel.app` URLs.
+   - `GET /status` -> `200 OK`, rendered `API Status: ok · Database: connected` via `GET /api/v1/health`.
+   - Hard-refresh `/tasks` logged out -> `200 OK` cleanly redirected to `/login` (no Vercel `404`).
+3. **Full Authenticated E2E Smoke Verification:**
+   - Verified with a disposable account (`qa.live.1796817539306@example.com`, subsequently deleted via `DELETE /api/v1/users/me`):
+     - **Register / Logout / Login:** `POST /register` (`201`), cookie + CSRF session established under `https://quietspace-jet.vercel.app`, logout -> `/login`, login (`200`) -> `/app`.
+     - **Tasks CRUD:** Create (`201`), edit title/status, delete (`204`), persisted across reload.
+     - **Focus Timer:** Start (`201`), pause (`200`), resume (`200`), browser reload recovery from PostgreSQL (`GET /api/v1/focus/active` -> `200`), log distraction (`201`), complete (`200`) -> History updated.
+     - **Goals / Analytics / Calendar / Settings:** Created and updated daily goal (`3 / 5 units`, persisted across reload), rendered live `/analytics` metrics & `/calendar`, persisted updated Full Name on `/settings`.
+     - **Account Deletion Cleanup:** `DELETE /api/v1/users/me` (`204`) redirected cleanly to `/login`, removing all disposable test rows. Zero console errors and zero unexpected 4xx/5xx API responses occurred.
 
 ---
 
-## 8. Cookie, CSRF & Security Header Verification
+## 6. Alternative Deployment Option: Render Blueprint (`render.yaml`)
 
-In Chrome DevTools (`Network` + `Application -> Cookies`) on `https://your-vercel-domain`:
-1. Register or sign in on `/register` or `/login`.
-2. Confirm `POST /api/v1/auth/register` (or `/login`) sets cookies under your Vercel domain:
-   - `quietspace_session`: `HttpOnly = true`, `Secure = true`, `SameSite = Lax`
-   - `quietspace_csrf`: `HttpOnly = false`, `Secure = true`, `SameSite = Lax`
-   - Response headers include `Cache-Control: no-store`.
-3. Confirm mutations (`POST /api/v1/tasks`) send `X-CSRF-Token` automatically and return `201 Created` (`403 Forbidden` if `X-CSRF-Token` or `Origin` is stripped).
-
----
-
-## 9. Post-Deployment End-to-End Test Plan
-
-Execute this manual smoke check on the live Vercel URL (`https://your-vercel-domain`):
-1. **Auth & Navigation:** Register a test account -> refresh `/app` -> verify authenticated persistence -> test Light/Dark toggle & mobile responsive drawer.
-2. **Tasks & Calendar:** Create task -> edit -> mark completed -> search/filter -> verify `/calendar`.
-3. **Focus Timer & Recovery:** Start `25m` Pomodoro linked to task -> pause -> reload browser -> confirm live time recovery -> resume -> log distraction -> complete -> verify in History.
-4. **Goals & Analytics:** Create goal -> inspect `/analytics` charts & metrics reflect real database totals -> update IANA timezone in `/settings`.
-5. **Clean Up:** In `/settings` Danger Zone, delete the temporary test account (`DELETE` confirmation) -> verify redirect to `/login` and cookie expiration.
+If you attach a payment verification card to Render in the future and prefer an always-warm Docker container + PostgreSQL instance, [`render.yaml`](../render.yaml) and [`backend/Dockerfile`](../backend/Dockerfile) remain intact:
+1. Create Blueprint from `https://github.com/beenishkashifpk-cloud/quietspace` (`main`) in Render (`quietspace-db` PostgreSQL 16 + `quietspace-api` Docker web service running `alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'`).
+2. Set `CORS_ORIGINS` on Render to your Vercel origin and point `frontend/vercel.json` `/api/:path*` to `https://<your-render-service>.onrender.com/api/:path*`.
