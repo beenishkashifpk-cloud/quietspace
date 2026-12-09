@@ -9,6 +9,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 # Look for .env in backend/ first, then repo root, so uvicorn works from either directory.
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 ROOT_DIR = BACKEND_DIR.parent
+_DEV_ONLY_RATE_LIMIT_SECRET = "quietspace-dev-rate-limit-secret-not-for-production"
 
 
 class Settings(BaseSettings):
@@ -25,8 +26,12 @@ class Settings(BaseSettings):
     SESSION_TTL_HOURS: int = 168  # 7 days
     COOKIE_SECURE: bool | None = None
 
+    RATE_LIMIT_SECRET: str = ""
     AUTH_RATE_LIMIT_MAX_ATTEMPTS: int = 5
+    AUTH_RATE_LIMIT_ACCOUNT_MAX_ATTEMPTS: int = 10
     AUTH_RATE_LIMIT_WINDOW_SECONDS: int = 60
+    AUTH_RATE_LIMIT_CLEANUP_INTERVAL_SECONDS: int = 300
+    AUTH_RATE_LIMIT_CLEANUP_BATCH_SIZE: int = 500
 
     model_config = SettingsConfigDict(
         env_file=(str(ROOT_DIR / ".env"), str(BACKEND_DIR / ".env")),
@@ -69,6 +74,18 @@ class Settings(BaseSettings):
         if self.COOKIE_SECURE is not None:
             return self.COOKIE_SECURE
         return self.APP_ENV == "production"
+
+    @property
+    def effective_rate_limit_secret(self) -> str:
+        """Return server-side HMAC key for rate-limit buckets, failing closed in prod."""
+        cleaned = self.RATE_LIMIT_SECRET.strip()
+        if len(cleaned) >= 32:
+            return cleaned
+        if self.APP_ENV == "production":
+            raise RuntimeError(
+                "RATE_LIMIT_SECRET must be set to at least 32 characters in production."
+            )
+        return cleaned or _DEV_ONLY_RATE_LIMIT_SECRET
 
 
 @lru_cache

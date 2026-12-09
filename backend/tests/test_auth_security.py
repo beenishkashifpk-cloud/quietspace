@@ -1,12 +1,14 @@
 """Unit and security tests for Argon2id hashing, token generation, and strict schemas."""
 
+import hashlib
+
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from app.api.v1 import health as health_module
 from app.core.config import get_settings
-from app.core.rate_limit import SlidingWindowRateLimiter
+from app.core.rate_limit import compute_rate_limit_key
 from app.core.security import (
     constant_time_equals,
     generate_csrf_token,
@@ -95,15 +97,43 @@ def test_login_and_change_password_reject_unknown_fields() -> None:
         )
 
 
-def test_rate_limiter_bounds_key_storage_and_prunes_expired() -> None:
-    """SlidingWindowRateLimiter must prune expired buckets and bound max keys."""
-    limiter = SlidingWindowRateLimiter(max_keys=3)
-    assert limiter.check("ip-1", max_attempts=2, window_seconds=60) == (True, 0)
-    assert limiter.check("ip-2", max_attempts=2, window_seconds=60) == (True, 0)
-    assert limiter.check("ip-3", max_attempts=2, window_seconds=60) == (True, 0)
-    # Adding 4th distinct key must stay bounded at max_keys=3
-    assert limiter.check("ip-4", max_attempts=2, window_seconds=60) == (True, 0)
-    assert len(limiter._attempts) <= 3
+def test_rate_limit_key_uses_hmac_sha256_and_hides_identifiers() -> None:
+    """Rate-limit keys must use keyed HMAC-SHA256 rather than plain SHA-256."""
+    secret = "a-test-secret-with-at-least-32-characters"
+    identifier = "203.0.113.45"
+    key = compute_rate_limit_key("login", identifier, secret)
+    plain_sha = hashlib.sha256(f"login:{identifier}".encode()).hexdigest()
+
+    assert len(key) == 64
+    assert key != plain_sha
+    assert identifier not in key
+    assert key != compute_rate_limit_key("login", identifier, "different-secret-at-least-32-chars")
+    assert key != compute_rate_limit_key("register", identifier, secret)
+
+
+def test_production_requires_strong_rate_limit_secret(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Production mode must fail closed when RATE_LIMIT_SECRET is missing or short."""
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("RATE_LIMIT_SECRET", "")
+    get_settings.cache_clear()
+    try:
+        with pytest.raises(RuntimeError, match="RATE_LIMIT_SECRET"):
+            _ = get_settings().effective_rate_limit_secret
+
+        monkeypatch.setenv("RATE_LIMIT_SECRET", "short-secret")
+        get_settings.cache_clear()
+        with pytest.raises(RuntimeError, match="RATE_LIMIT_SECRET"):
+            _ = get_settings().effective_rate_limit_secret
+
+        monkeypatch.setenv("RATE_LIMIT_SECRET", "s" * 32)
+        get_settings.cache_clear()
+        assert get_settings().effective_rate_limit_secret == "s" * 32
+    finally:
+        monkeypatch.delenv("APP_ENV", raising=False)
+        monkeypatch.delenv("RATE_LIMIT_SECRET", raising=False)
+        get_settings.cache_clear()
 
 
 def test_production_app_disables_openapi_and_emits_hsts_and_no_store(

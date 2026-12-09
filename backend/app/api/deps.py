@@ -9,7 +9,7 @@ from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.core.rate_limit import auth_rate_limiter
+from app.core.rate_limit import RateLimitServiceUnavailableError, auth_rate_limiter
 from app.core.security import constant_time_equals
 from app.db.session import get_db
 from app.models.session import UserSession
@@ -74,26 +74,61 @@ def _resolve_client_ip(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
+def enforce_rate_limit(
+    scope: str,
+    identifier: str,
+    max_attempts: int,
+    window_seconds: int,
+) -> None:
+    """Enforce PostgreSQL rate limit and fail closed with 503 if storage is unavailable."""
+    try:
+        allowed, retry_after = auth_rate_limiter.check(
+            scope=scope,
+            identifier=identifier,
+            max_attempts=max_attempts,
+            window_seconds=window_seconds,
+        )
+    except RateLimitServiceUnavailableError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=(
+                "Authentication rate limiting is temporarily unavailable. "
+                "Please try again shortly."
+            ),
+        ) from exc
+
+    if not allowed:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many authentication attempts. Please try again later.",
+            headers={"Retry-After": str(retry_after)},
+        )
+
+
 def rate_limit_auth(action: str) -> Callable[[Request], None]:
-    """Create a per-IP sliding-window rate-limiter dependency for auth routes."""
+    """Create a per-IP PostgreSQL-backed rate-limiter dependency for auth routes."""
 
     def _check_rate_limit(request: Request) -> None:
         settings = get_settings()
-        client_ip = _resolve_client_ip(request)
-        key = f"{action}:{client_ip}"
-        allowed, retry_after = auth_rate_limiter.check(
-            key=key,
+        enforce_rate_limit(
+            scope=action,
+            identifier=_resolve_client_ip(request),
             max_attempts=settings.AUTH_RATE_LIMIT_MAX_ATTEMPTS,
             window_seconds=settings.AUTH_RATE_LIMIT_WINDOW_SECONDS,
         )
-        if not allowed:
-            raise HTTPException(
-                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                detail="Too many authentication attempts. Please try again later.",
-                headers={"Retry-After": str(retry_after)},
-            )
 
     return _check_rate_limit
+
+
+def enforce_login_account_rate_limit(normalized_email: str) -> None:
+    """Apply an account-level rate limit across distributed IPs on login."""
+    settings = get_settings()
+    enforce_rate_limit(
+        scope="login_account",
+        identifier=normalized_email.strip().lower(),
+        max_attempts=settings.AUTH_RATE_LIMIT_ACCOUNT_MAX_ATTEMPTS,
+        window_seconds=settings.AUTH_RATE_LIMIT_WINDOW_SECONDS,
+    )
 
 
 def get_current_session_and_user(

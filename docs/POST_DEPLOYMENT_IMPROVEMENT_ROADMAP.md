@@ -12,7 +12,7 @@
 
 | Phase | Scope | Priority | Status |
 | :--- | :--- | :--- | :--- |
-| **Phase 1 — Rate Limiting** | Replace per-instance in-memory auth rate limiter with a shared serverless-safe limiter | **High** | **Analysis Complete — Awaiting User Approval** |
+| **Phase 1 — Rate Limiting** | Replace per-instance in-memory auth rate limiter with a shared serverless-safe limiter | **High** | **Implemented & Locally Verified (`5469832979fc`, `65 passed`) — Awaiting Production Deploy Approval** |
 | **Phase 2 — Database Reliability** | Neon Console activation, PITR/backup inspection, Preview vs. Production DB isolation & recovery runbook | **Medium** | Pending Phase 1 |
 | **Phase 3 — Legal Pages** | Create `/privacy` and `/terms` routes linked from Landing footer and `/register` (highlighting operator legal review items) | **Medium** | Pending Phase 2 |
 | **Phase 4 — Content Security Policy** | Stage `Content-Security-Policy-Report-Only`, account for theme script & fonts/charts, test live, then enforce | **Medium** | Pending Phase 3 |
@@ -73,13 +73,12 @@
    - *Shared Preview/Prod DB before Phase 2:* Adding a new table is additive and backward-compatible; push directly to `main` (avoid schema changes on Preview branches until Phase 2 isolates Preview DB).
    - *Neon auto-suspend cold wakeup:* Uses existing `connect_timeout=10` and `pool_pre_ping=True` in `backend/app/db/session.py`.
    - *Availability failure mode:* Decide fail-closed vs. fail-open if DB is temporarily unreachable; since all 4 protected routes already require PostgreSQL read/writes immediately afterward, DB unavailability already fails fast cleanly.
-6. **Tests Required When Approved:**
-   - Unit + PostgreSQL integration tests verifying:
-     - Multi-request threshold enforcement across separate `TestClient` calls (`429` + `Retry-After >= 1`), simulating separate backend instances.
-     - Window expiration resets counter after `window_seconds`.
-     - Failed auth (`401` invalid password on `/login`, `403` wrong password on `DELETE /users/me` & `/change-password`) still increments and persists the counter in PostgreSQL without rolling back.
-     - Raw IPs are hashed (never stored in plaintext in `auth_rate_limits`).
-   - Run `.\.venv\Scripts\ruff.exe check .`, `.\.venv\Scripts\alembic.exe check`, and `.\.venv\Scripts\pytest.exe -v`.
+6. **Implemented & Verified Locally (`5469832979fc`):**
+   - Added HMAC-SHA256 (`RATE_LIMIT_SECRET` required `>= 32` chars in `production`), isolated short-lived PostgreSQL session per check, fail-closed HTTP `503` on DB/config errors, throttled bounded batch cleanup (`300s` / `500` rows), and dual per-IP (`5/60s`) + normalized-email (`10/60s`) throttling on `/api/v1/auth/login`.
+   - `.\.venv\Scripts\ruff.exe check .` -> `All checks passed!`
+   - `.\.venv\Scripts\alembic.exe check` -> `No new upgrade operations detected.` (revision `5469832979fc`, `create auth_rate_limits table`)
+   - `.\.venv\Scripts\pytest.exe -v` -> **`65 passed`** (including concurrent 12-thread atomic upserts, window expiration reset, `401` rollback immunity + HMAC-only keys, distributed-IP normalized-email throttling, fail-closed HTTP `503` on DB & missing prod secret errors, and throttled bounded batch cleanup).
+   - **Pre-Deploy Requirement:** Configure `RATE_LIMIT_SECRET` (`>= 32` random chars) in Vercel `quietspace-api` Environment Variables **before** pushing `main` so Vercel's build & live auth routes succeed cleanly.
 
 ---
 

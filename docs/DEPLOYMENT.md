@@ -34,7 +34,7 @@ Deploying the frontend (`quietspace`) on **Vercel** and proxying `/api/:path*` t
 - **Root Directory:** `backend`
 - **Framework Preset:** `FastAPI` (Python `3.13` via [`backend/pyproject.toml`](../backend/pyproject.toml))
 - **Bundle exclusions:** [`backend/vercel.json`](../backend/vercel.json) excludes `tests/**`, `.venv/**`, `.pytest_cache/**`, and `.ruff_cache/**`.
-- **Automatic Migrations:** `[tool.vercel.scripts]` runs `python -m alembic upgrade head` on every deploy, using [`backend/migrations/env.py`](../backend/migrations/env.py) (`DATABASE_URL_UNPOOLED` -> `POSTGRES_URL_NON_POOLING` -> `DATABASE_URL`) across all 5 schema revisions (`59c299cbdf1a` -> `4768e1a1f513` -> `98539b47c9f3` -> `c4f20caf5078` -> `521db29afa35`).
+- **Automatic Migrations:** `[tool.vercel.scripts]` runs `python -m alembic upgrade head` on every deploy, using [`backend/migrations/env.py`](../backend/migrations/env.py) (`DATABASE_URL_UNPOOLED` -> `POSTGRES_URL_NON_POOLING` -> `DATABASE_URL`) across schema revisions (`59c299cbdf1a` -> `4768e1a1f513` -> `98539b47c9f3` -> `c4f20caf5078` -> `521db29afa35` -> `5469832979fc`).
 - **Deployment Protection:** Standard Protection (Production alias `https://quietspace-api.vercel.app` stays publicly reachable; preview URLs stay protected).
 
 ### C. Frontend SPA (`quietspace`)
@@ -61,8 +61,12 @@ Never commit real `.env` files, database URLs, or secrets to Git.
 | `CORS_ORIGINS` | `quietspace-api` | Yes | `https://quietspace-jet.vercel.app` (exact HTTPS origin, no trailing slash, `*` rejected on startup) |
 | `COOKIE_SECURE` | `quietspace-api` | Yes | `true` (HTTPS required for `HttpOnly` session + CSRF cookies) |
 | `SESSION_TTL_HOURS` | `quietspace-api` | No | `168` (7 days) |
-| `AUTH_RATE_LIMIT_MAX_ATTEMPTS` | `quietspace-api` | No | `5` attempts per window |
+| `RATE_LIMIT_SECRET` | `quietspace-api` | Yes | Server-side secret (`>= 32` random chars) for HMAC-SHA256 rate-limit bucket keys; required in `production` (fails closed `503` if missing/short) |
+| `AUTH_RATE_LIMIT_MAX_ATTEMPTS` | `quietspace-api` | No | `5` per-IP attempts per window |
+| `AUTH_RATE_LIMIT_ACCOUNT_MAX_ATTEMPTS` | `quietspace-api` | No | `10` normalized-email login attempts per window |
 | `AUTH_RATE_LIMIT_WINDOW_SECONDS` | `quietspace-api` | No | `60` seconds |
+| `AUTH_RATE_LIMIT_CLEANUP_INTERVAL_SECONDS` | `quietspace-api` | No | `300` seconds between bounded expired-row cleanup sweeps |
+| `AUTH_RATE_LIMIT_CLEANUP_BATCH_SIZE` | `quietspace-api` | No | `500` expired rows deleted per cleanup batch |
 | `VITE_API_BASE_URL` | `quietspace` | No | Leave **unset** when using [`frontend/vercel.json`](../frontend/vercel.json) `/api/:path*` proxy |
 
 ---
@@ -70,7 +74,7 @@ Never commit real `.env` files, database URLs, or secrets to Git.
 ## 4. Operational Notes for Serverless Deployment
 
 - **Neon Cold Wakeups & Function Cold Starts:** After idle periods on the Free tiers, Neon Postgres compute auto-suspends (~1–2s wakeup) and Vercel Python functions cold-start (~1s). `connect_timeout=10` and `pool_pre_ping=True` recover cleanly.
-- **In-Memory Auth Rate Limiter:** As documented in [SECURITY.md](./SECURITY.md), `SlidingWindowRateLimiter` stores per-IP sliding-window counters in-process (reading `x-vercel-forwarded-for` / `x-forwarded-for` first). Under Vercel's auto-scaling serverless instances, each warm instance maintains its own bounded window (`max_keys=10_000`) rather than a globally synchronized store; upgrade to Upstash Redis if multi-instance global enforcement is required later.
+- **PostgreSQL Atomic Auth Rate Limiter:** As documented in [SECURITY.md](./SECURITY.md), `PostgresRateLimiter` tracks per-IP (plus normalized login email) counters atomically in Neon `auth_rate_limits` using `HMAC-SHA256` keys (`RATE_LIMIT_SECRET`), failing closed with `503` if the DB or secret is missing in production. For volumetric DDoS floods, complement with Vercel Firewall edge rules.
 
 ---
 

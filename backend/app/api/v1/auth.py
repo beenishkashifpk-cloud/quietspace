@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, Request, Response, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import (
+    enforce_login_account_rate_limit,
     get_current_session_and_user,
     rate_limit_auth,
     verify_csrf_and_origin,
@@ -103,6 +104,7 @@ def login(
     db: Annotated[Session, Depends(get_db)],
 ) -> AuthResponse:
     """Authenticate a user and rotate the session token to prevent fixation."""
+    enforce_login_account_rate_limit(payload.email)
     settings = get_settings()
     existing_raw_token = request.cookies.get(settings.SESSION_COOKIE_NAME)
     user, issued = authenticate_user(db, payload, existing_raw_token=existing_raw_token)
