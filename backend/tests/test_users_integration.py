@@ -218,6 +218,17 @@ def test_delete_account_requires_password_and_hard_deletes_all_user_data(
         json={"current_password": "QuietSpaceUser123"},
     )
     assert ok_del.status_code == 204
+    set_cookies = ok_del.headers.get_list("set-cookie")
+    assert any(
+        cookie.startswith("quietspace_session=")
+        and ("Max-Age=0" in cookie or "expires=" in cookie.lower())
+        for cookie in set_cookies
+    )
+    assert any(
+        cookie.startswith("quietspace_csrf=")
+        and ("Max-Age=0" in cookie or "expires=" in cookie.lower())
+        for cookie in set_cookies
+    )
     assert client.get("/api/v1/auth/me").status_code == 401
 
     with get_session_factory()() as db:

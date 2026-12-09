@@ -46,7 +46,6 @@ def update_my_profile(
 )
 def delete_my_account(
     payload: UserDeleteRequest,
-    response: Response,
     session_and_user: Annotated[
         tuple[UserSession, User], Depends(verify_csrf_and_origin)
     ],
@@ -55,5 +54,6 @@ def delete_my_account(
     """Hard-delete the authenticated user account and all owned data, clearing cookies."""
     _, user = session_and_user
     delete_user_account(db, user, payload.current_password)
-    clear_auth_cookies(response)
-    return Response(status_code=status.HTTP_204_NO_CONTENT)
+    empty_response = Response(status_code=status.HTTP_204_NO_CONTENT)
+    clear_auth_cookies(empty_response)
+    return empty_response
