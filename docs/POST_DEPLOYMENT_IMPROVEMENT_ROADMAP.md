@@ -1,0 +1,130 @@
+# QuietSpace — Post-Deployment Improvement Roadmap
+
+**Created:** 9 December 2026  
+**Live Stack:**
+- **Frontend:** https://quietspace-jet.vercel.app (Vercel Hobby, Vite + React 19)
+- **Backend API:** https://quietspace-api.vercel.app (Vercel Hobby, Python 3.13 + FastAPI)
+- **Database:** Neon Postgres (`quietspace-db`, Free Tier, `iad1`, Alembic head `521db29afa35`)
+
+---
+
+## Phase Tracker
+
+| Phase | Scope | Priority | Status |
+| :--- | :--- | :--- | :--- |
+| **Phase 1 — Rate Limiting** | Replace per-instance in-memory auth rate limiter with a shared serverless-safe limiter | **High** | **Analysis Complete — Awaiting User Approval** |
+| **Phase 2 — Database Reliability** | Neon Console activation, PITR/backup inspection, Preview vs. Production DB isolation & recovery runbook | **Medium** | Pending Phase 1 |
+| **Phase 3 — Legal Pages** | Create `/privacy` and `/terms` routes linked from Landing footer and `/register` (highlighting operator legal review items) | **Medium** | Pending Phase 2 |
+| **Phase 4 — Content Security Policy** | Stage `Content-Security-Policy-Report-Only`, account for theme script & fonts/charts, test live, then enforce | **Medium** | Pending Phase 3 |
+| **Phase 5 — Final Quality** | Review 404 behavior, accessibility & SEO, re-run full backend & frontend test suites, verify live production | **Medium** | Pending Phase 4 |
+
+---
+
+## PHASE 1 — Shared Serverless Rate Limiting (Analysis & Architecture Proposal)
+
+### 1. Current Implementation Audit
+- **Files:**
+  - [`backend/app/core/rate_limit.py`](../backend/app/core/rate_limit.py): `SlidingWindowRateLimiter` (`_attempts: dict[str, deque[float]]`, `max_keys=10_000`, `threading.Lock`, `time.monotonic()`).
+  - [`backend/app/api/deps.py`](../backend/app/api/deps.py): `_resolve_client_ip` resolves the first IP in `x-vercel-forwarded-for`, falling back to `x-forwarded-for`, then `request.client.host`, and `rate_limit_auth(action)` enforces `AUTH_RATE_LIMIT_MAX_ATTEMPTS=5` per `AUTH_RATE_LIMIT_WINDOW_SECONDS=60`.
+- **Protected Endpoints:**
+  - `POST /api/v1/auth/register` (`action="register"`)
+  - `POST /api/v1/auth/login` (`action="login"`)
+  - `POST /api/v1/auth/change-password` (`action="change_password"`)
+  - `DELETE /api/v1/users/me` (`action="delete_account"`)
+- **Why In-Memory Fails on Vercel Serverless:**
+  1. **Multi-Instance Bypass:** Vercel Fluid Compute spins up concurrent microVMs under load; each instance maintains an isolated `_attempts` dictionary, multiplying allowed brute-force attempts by the instance count.
+  2. **Cold-Start & Deploy Wipe:** Scale-to-zero or new deployments discard all active rate-limit windows immediately.
+  3. **Inconsistent `Retry-After`:** Follow-up requests routed to a cold instance succeed (`200`/`401`/`403`) instead of returning `429 Too Many Requests`.
+
+---
+
+### 2. Candidate Architecture Comparison
+
+| Criterion | Option A: PostgreSQL-Backed Atomic Limiter (Recommended) | Option B: Managed Redis (Upstash Free Tier) |
+| :--- | :--- | :--- |
+| **Free Tier Cost & Quota** | **$0/month** inside existing Neon `quietspace-db` (`1 GB` storage, `100 CU-hours/mo`, `iad1`). | **$0/month** on Upstash Free (`250 MB` storage, `500,000 commands/mo`, `10 GB` bandwidth, no card required directly). |
+| **Infrastructure Footprint** | Zero new providers, zero new dashboards, zero extra credentials or env vars. | Adds a second external vendor, Marketplace/account link, and `UPSTASH_REDIS_REST_*` secrets. |
+| **Atomicity Under Serverless Concurrency** | Single atomic `INSERT ... ON CONFLICT (bucket_key) DO UPDATE ... RETURNING` in PostgreSQL (`READ COMMITTED` row lock). | Atomic `INCR` + `EXPIRE` / sliding window script in Redis. |
+| **Latency Impact** | ~5–15 ms within `iad1` (same region as `quietspace-api`), only on 4 low-frequency auth/deletion routes. | ~5–15 ms HTTP REST round-trip (`UPSTASH_REDIS_REST_URL`), only on auth routes. |
+| **Local Dev & GitHub Actions CI Parity** | 100% parity out of the box (existing Postgres 16 in local dev & `.github/workflows/ci.yml`). | Requires mocking Redis in CI/tests or running an extra Redis service container. |
+| **Resource Risk Under Attack** | Sustained volumetric DDoS against `/auth/*` consumes Neon DB connections and `100 CU-hours` compute budget (mitigable at edge via Vercel Firewall if needed). | Keeps attack traffic off PostgreSQL, though `500k` commands/mo cap still applies. |
+
+> **Edge Complement:** Neither Postgres nor Redis replaces CDN/edge throttling against massive DDoS floods. If sustained volumetric abuse is ever observed, pair application-level limiting with Vercel Firewall custom rate-limit rules at the edge.
+
+---
+
+### 3. Recommended Design (Option A — PostgreSQL Atomic Fixed/Resetting Window Counter)
+
+1. **Additive Table (`auth_rate_limits`) via Alembic Revision:**
+   - `bucket_key VARCHAR(64) PRIMARY KEY` — SHA-256 hex digest of `f"{action}:{client_ip}"` (avoids storing raw client IP addresses in PostgreSQL).
+   - `window_started_at TIMESTAMPTZ NOT NULL` — UTC timestamp when the current window began.
+   - `attempt_count INTEGER NOT NULL` — atomic counter within `[window_started_at, window_started_at + window_seconds)`.
+   - `expires_at TIMESTAMPTZ NOT NULL` — indexed (`ix_auth_rate_limits_expires_at`) for fast bounded pruning.
+2. **Atomic Upsert Query (Zero Lost Updates):**
+   Executed via `Session` / SQL `INSERT ... ON CONFLICT (bucket_key) DO UPDATE`:
+   - If the existing row has `auth_rate_limits.expires_at <= now`, reset `window_started_at = now`, `attempt_count = 1`, `expires_at = now + make_interval(secs => window_seconds)`.
+   - Otherwise, increment `attempt_count = auth_rate_limits.attempt_count + 1` (keeping `window_started_at` and `expires_at`).
+   - Return `(attempt_count, expires_at)`. If `attempt_count > max_attempts`, compute `retry_after = max(1, ceil((expires_at - now).total_seconds()))` and raise HTTP `429` with `Retry-After`.
+3. **Critical Transaction Isolation:**
+   - The rate-limit check commits immediately inside its **own short DB session** (separate from the route's request `get_db` session) so when `/login`, `/change-password`, or `DELETE /users/me` later raises `401`/`403`, failed attempts are **still persisted** rather than rolled back.
+4. **Opportunistic Bounded Cleanup:**
+   - Periodically prune expired rows (`DELETE FROM auth_rate_limits WHERE expires_at <= now()` with a small probability or ctid batch limit) so table size stays tiny without background workers.
+5. **Implementation Risks & Mitigations:**
+   - *Shared Preview/Prod DB before Phase 2:* Adding a new table is additive and backward-compatible; push directly to `main` (avoid schema changes on Preview branches until Phase 2 isolates Preview DB).
+   - *Neon auto-suspend cold wakeup:* Uses existing `connect_timeout=10` and `pool_pre_ping=True` in `backend/app/db/session.py`.
+   - *Availability failure mode:* Decide fail-closed vs. fail-open if DB is temporarily unreachable; since all 4 protected routes already require PostgreSQL read/writes immediately afterward, DB unavailability already fails fast cleanly.
+6. **Tests Required When Approved:**
+   - Unit + PostgreSQL integration tests verifying:
+     - Multi-request threshold enforcement across separate `TestClient` calls (`429` + `Retry-After >= 1`), simulating separate backend instances.
+     - Window expiration resets counter after `window_seconds`.
+     - Failed auth (`401` invalid password on `/login`, `403` wrong password on `DELETE /users/me` & `/change-password`) still increments and persists the counter in PostgreSQL without rolling back.
+     - Raw IPs are hashed (never stored in plaintext in `auth_rate_limits`).
+   - Run `.\.venv\Scripts\ruff.exe check .`, `.\.venv\Scripts\alembic.exe check`, and `.\.venv\Scripts\pytest.exe -v`.
+
+---
+
+## PHASE 2 — Database Reliability (Planned)
+
+- **Objective:** Verify Neon backup/PITR posture, obtain direct Neon Console access, and prevent Preview deployments from migrating the Production database.
+- **Tasks:**
+  1. Guide user through Neon email activation (`https://console.neon.tech`) — never print or store credentials.
+  2. Inspect live storage usage, CU-hours, exact Postgres version, and Free-tier PITR retention / branch restore workflow.
+  3. Configure Production vs. Preview DB isolation (enable Neon Vercel integration branching or disable `quietspace-db` / Alembic on Preview environment).
+  4. Document verified recovery & offline `pg_dump` export commands in `docs/DEPLOYMENT.md`.
+- **Status:** Pending Phase 1.
+
+---
+
+## PHASE 3 — Legal Pages (Planned)
+
+- **Objective:** Publish accessible `/privacy` and `/terms` pages linked from the Landing footer and `/register` form without breaking the UI aesthetic.
+- **Tasks:**
+  1. Add `PrivacyPolicyPage` and `TermsPage` components using QuietSpace's frosted-glass public layout and consistent navigation header/footer.
+  2. Register `/privacy` and `/terms` routes in [`frontend/src/App.tsx`](../frontend/src/App.tsx) and update [`frontend/public/sitemap.xml`](../frontend/public/sitemap.xml).
+  3. Link both pages in [`frontend/src/pages/LandingPage.tsx`](../frontend/src/pages/LandingPage.tsx) footer and [`frontend/src/pages/RegisterPage.tsx`](../frontend/src/pages/RegisterPage.tsx).
+  4. Explicitly flag all legal placeholder sections requiring user/operator sign-off (operator/owner name, support/privacy contact email, governing law/jurisdiction, age threshold, data retention summary matching hard account deletion).
+- **Status:** Pending Phase 2.
+
+---
+
+## PHASE 4 — Content Security Policy (Planned)
+
+- **Objective:** Stage and test a non-breaking `Content-Security-Policy-Report-Only` policy before enforcing `Content-Security-Policy`.
+- **Tasks:**
+  1. Audit all inline scripts/styles and third-party origins (`frontend/index.html` theme init `<script>`, `fonts.googleapis.com`, `fonts.gstatic.com`, Recharts inline SVGs/styles, Tailwind utilities).
+  2. Externalize or SHA-256 hash the pre-paint theme script in `frontend/index.html` without introducing dark-mode white-flash regressions.
+  3. Deploy `Content-Security-Policy-Report-Only` in [`frontend/vercel.json`](../frontend/vercel.json) and verify zero browser console CSP violations across every route (`/`, `/login`, `/register`, `/status`, `/privacy`, `/terms`, `/app`, `/tasks`, `/focus`, `/goals`, `/analytics`, `/calendar`, `/settings`, `/account`).
+  4. Upgrade to enforced `Content-Security-Policy` once clean.
+- **Status:** Pending Phase 3.
+
+---
+
+## PHASE 5 — Final Quality Verification (Planned)
+
+- **Objective:** Perform final post-hardening verification across routes, accessibility, SEO, automated test suites, and live production URLs.
+- **Tasks:**
+  1. Review API & SPA `404` behavior (including `<meta name="robots" content="noindex">` or clean status semantics where appropriate).
+  2. Audit semantic landmarks, keyboard navigation, contrast, meta descriptions, OpenGraph tags, `robots.txt`, and `sitemap.xml` (and consider linking `/status` in footer).
+  3. Re-run full backend (`ruff`, `alembic check`, `pytest`) and frontend (`vitest`, `typecheck`, `vite build`) checks locally.
+  4. Verify all updated routes, headers, rate limiting, and E2E flows live on `https://quietspace-jet.vercel.app` and `https://quietspace-api.vercel.app`, and record final completion status.
+- **Status:** Pending Phase 4.
