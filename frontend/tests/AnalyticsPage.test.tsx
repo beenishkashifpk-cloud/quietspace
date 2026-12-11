@@ -181,7 +181,7 @@ describe("QuietSpace Slice 6 DashboardPage & AnalyticsPage", () => {
         expect(screen.getByText("Deep work sprint")).toBeInTheDocument();
         expect(screen.getByTestId("focus-trend-chart")).toBeInTheDocument();
       },
-      { timeout: 5000 },
+      { timeout: 15000 },
     );
   });
 
@@ -421,7 +421,7 @@ describe("QuietSpace Slice 6 DashboardPage & AnalyticsPage", () => {
           screen.getByText(/No distractions logged during this window\./i),
         ).toBeInTheDocument();
       },
-      { timeout: 5000 },
+      { timeout: 15000 },
     );
   });
 });

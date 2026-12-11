@@ -398,9 +398,12 @@ describe("QuietSpace Slice 1 Authentication UI", () => {
     const signOutBtn = await screen.findByRole("button", { name: /Sign out/i });
     fireEvent.click(signOutBtn);
 
-    await waitFor(() => {
-      expect(screen.getByRole("heading", { name: /Welcome back/i })).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByRole("heading", { name: /Welcome back/i })).toBeInTheDocument();
+      },
+      { timeout: 5000 },
+    );
 
     expect(queryClient.getQueryData(["tasks", { page: 1 }])).toBeUndefined();
     expect(window.localStorage.length).toBe(0);

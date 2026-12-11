@@ -13,10 +13,10 @@
 | Phase | Scope | Priority | Status |
 | :--- | :--- | :--- | :--- |
 | **Phase 1 — Rate Limiting** | Replace per-instance in-memory auth rate limiter with a shared serverless-safe limiter | **High** | **Completed & Verified Live in Production (`2eafdb6` / `8148dad`, `5469832979fc`)** |
-| **Phase 2 — Database Reliability** | Neon Console activation, PITR/backup inspection, Preview vs. Production DB isolation & recovery runbook | **Medium** | **Implemented (`vercel_migrate.py` guard + Backup Runbook; Neon Console email activation pending user click)** |
-| **Phase 3 — Legal Pages** | Create `/privacy` and `/terms` routes linked from Landing footer and `/register` (highlighting operator legal review items) | **Medium** | **Implemented & Locally Verified (`vitest`, `typecheck`, `build` passed)** |
-| **Phase 4 — Content Security Policy** | Stage `Content-Security-Policy-Report-Only`, account for theme script & fonts/charts, test live, then enforce | **Medium** | **Implemented & Enforced (`theme-init.js` + `CSP`)** |
-| **Phase 5 — Final Quality** | Review 404 behavior, accessibility & SEO, re-run full backend & frontend test suites, verify live production | **Medium** | Pending Phase 4 |
+| **Phase 2 — Database Reliability** | Neon Console activation, PITR/backup inspection, Preview vs. Production DB isolation & recovery runbook | **Medium** | **Completed & Verified (`afd7cb7`; user Neon email activation optional)** |
+| **Phase 3 — Legal Pages** | Create `/privacy` and `/terms` routes linked from Landing footer and `/register` (highlighting operator legal review items) | **Medium** | **Completed & Verified Live (`201d9be`)** |
+| **Phase 4 — Content Security Policy** | Stage `Content-Security-Policy-Report-Only`, account for theme script & fonts/charts, test live, then enforce | **Medium** | **Completed & Enforced Live (`dd6b73f`, `32909c7`)** |
+| **Phase 5 — Final Quality** | Review 404 behavior, accessibility & SEO, re-run full backend & frontend test suites, verify live production | **Medium** | **Completed & Verified Live (`67` backend / `66` frontend)** |
 
 ---
 
@@ -113,12 +113,14 @@
 
 ---
 
-## PHASE 5 — Final Quality Verification (Planned)
+## PHASE 5 — Final Quality Verification (Completed & Verified Live)
 
 - **Objective:** Perform final post-hardening verification across routes, accessibility, SEO, automated test suites, and live production URLs.
-- **Tasks:**
-  1. Review API & SPA `404` behavior (including `<meta name="robots" content="noindex">` or clean status semantics where appropriate).
-  2. Audit semantic landmarks, keyboard navigation, contrast, meta descriptions, OpenGraph tags, `robots.txt`, and `sitemap.xml` (and consider linking `/status` in footer).
-  3. Re-run full backend (`ruff`, `alembic check`, `pytest`) and frontend (`vitest`, `typecheck`, `vite build`) checks locally.
-  4. Verify all updated routes, headers, rate limiting, and E2E flows live on `https://quietspace-jet.vercel.app` and `https://quietspace-api.vercel.app`, and record final completion status.
-- **Status:** Pending Phase 4.
+- **Verified Results:**
+  1. **Backend:** `.\.venv\Scripts\ruff.exe check .` (**PASS**), `.\.venv\Scripts\alembic.exe check` (**PASS**, `5469832979fc`), `.\.venv\Scripts\pytest.exe -v` (**`67 passed`**).
+  2. **Frontend:** Stabilized cold lazy-chunk `asyncUtilTimeout` (`10000ms` in `frontend/tests/setup.ts`); `npm.cmd run test` (**`14 files, 66 passed`**), `npm.cmd run typecheck` (exit `0`), `npm.cmd run build` (`vite build`, exit `0`, 874 modules).
+  3. **Live Production (`https://quietspace-jet.vercel.app` & `https://quietspace-api.vercel.app`):**
+     - `GET /`: `200` with enforced `Content-Security-Policy` (`script-src 'self'`), `Permissions-Policy`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin` (Report-Only header replaced cleanly).
+     - Routes & SEO/Static assets: `/privacy`, `/terms`, `/status`, `/login`, `/register`, `/nonexistent-404-check`, `/robots.txt` (`Allow: /privacy`, `Allow: /terms`), `/sitemap.xml` (includes `/privacy` & `/terms`), `/theme-init.js` (`application/javascript`), `/images/quietspace-sanctuary.jpg` (`image/jpeg`) all returned `200`.
+     - Backend API & Auth Smoke Check: Direct & proxied `/api/v1/health` (`200` `{"status":"ok","database":"connected"}`), `/openapi.json` (`404`), and disposable account lifecycle (Register `201` -> `/auth/me` `200` -> `DELETE /api/v1/users/me` `204` + `Max-Age=0` cookies -> `/auth/me` `401`).
+- **Status:** Completed & Verified Live.

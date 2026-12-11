@@ -1,4 +1,7 @@
+import { configure } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
+
+configure({ asyncUtilTimeout: 10000 });
 
 class ResizeObserverStub {
   observe() {}

@@ -30,9 +30,12 @@
   - Pivoted from Render (which required credit card identity verification even on Free Postgres) to a 100% card-free stack: **Vercel (`quietspace-api` Python 3.13 + `quietspace` Vite SPA)** + **Neon Postgres Free (`quietspace-db`)**.
   - Updated `backend/app/db/session.py` (`connect_timeout=10`, `pool_pre_ping`, `pool_recycle=300`), `backend/migrations/env.py` (`DATABASE_URL_UNPOOLED` support), `backend/app/api/deps.py` (`x-vercel-forwarded-for` / `x-forwarded-for` IP extraction), `backend/pyproject.toml` (Python 3.13 deps + `[tool.vercel.scripts] build = "python -m alembic upgrade head"`), `backend/vercel.json`, `frontend/vercel.json` (`/api/:path*` -> `https://quietspace-api.vercel.app/api/:path*`), and `frontend/public/sitemap.xml` (`https://quietspace-jet.vercel.app/`).
   - Synced `CORS_ORIGINS=https://quietspace-jet.vercel.app` on `quietspace-api` and completed full live E2E production QA (disposable test user created and deleted cleanly with zero API/console errors).
-- **Post-Deployment Audit & Phase 1 Shared Rate Limiting (`14d5433`..`8148dad`):**
-  - Fixed `DELETE /api/v1/users/me` (`14d5433`) to emit `Set-Cookie` cookie-clearing headers on `204`, audited the live stack ([POST_DEPLOYMENT_AUDIT.md](./POST_DEPLOYMENT_AUDIT.md)), and deployed Phase 1 (`2eafdb6` / `8148dad`): `PostgresRateLimiter` with HMAC-SHA256 keys (`RATE_LIMIT_SECRET` configured on Vercel `Production` & `Preview`), atomic upserts in `auth_rate_limits` (`5469832979fc`), isolated short-lived DB commits, fail-closed `503` handling, throttled bounded batch cleanup, and dual IP + normalized email limiting on `/api/v1/auth/login`.
-  - Verified live on `https://quietspace-api.vercel.app` and `https://quietspace-jet.vercel.app`: health (`200`), register/tasks/goals/analytics/logout/login/delete-account (`201`/`200`/`204`), and `429` with ticking `Retry-After` headers (`51`, `50`).
+- **Post-Deployment Audit & Hardening Phases 1–5 (`14d5433`..present):**
+  - **Phase 1 (`2eafdb6` / `8148dad`):** Fixed `DELETE /api/v1/users/me` (`14d5433`), completed [POST_DEPLOYMENT_AUDIT.md](./POST_DEPLOYMENT_AUDIT.md), and deployed `PostgresRateLimiter` with HMAC-SHA256 keys (`RATE_LIMIT_SECRET`), atomic upserts in `auth_rate_limits` (`5469832979fc`), fail-closed `503` handling, throttled cleanup, and dual IP + normalized email login limiting.
+  - **Phase 2 (`afd7cb7`):** Added [`backend/scripts/vercel_migrate.py`](../backend/scripts/vercel_migrate.py) so `VERCEL_ENV=preview` skips Alembic migrations unless `ALLOW_PREVIEW_MIGRATIONS=true`, and added Neon backup/PITR/restore instructions in [DEPLOYMENT.md](./DEPLOYMENT.md) (pending user email activation click on `https://console.neon.tech`).
+  - **Phase 3 (`201d9be`):** Added `/privacy` and `/terms` pages (`PrivacyPolicyPage.tsx`, `TermsPage.tsx`), linked them alongside `/status` in the footer and `/register`, and updated `robots.txt` + `sitemap.xml`.
+  - **Phase 4 (`dd6b73f`, `32909c7`):** Externalized the pre-paint theme script to [`frontend/public/theme-init.js`](../frontend/public/theme-init.js), staged `Content-Security-Policy-Report-Only`, verified live, and promoted to enforced `Content-Security-Policy` (`script-src 'self'`) + `Permissions-Policy`.
+  - **Phase 5:** Stabilized `asyncUtilTimeout` (`10000ms` in `tests/setup.ts`) for cold lazy chunks, verified all `67` backend + `66` frontend tests, and verified live routes, CSP headers, `/api/v1/health`, `/openapi.json` (`404`), and auth register/delete flow on `https://quietspace-jet.vercel.app`.
 
 ## 3. Latest Verified Check Results (Local & Live Production)
 
@@ -40,9 +43,10 @@
 | :--- | :--- | :--- | :--- |
 | Alembic schema parity | `.\.venv\Scripts\alembic.exe check` | **PASS** (`5469832979fc`, no pending DDL) | Local PostgreSQL 16 |
 | Backend linter | `.\.venv\Scripts\ruff.exe check .` | **PASS** (`All checks passed!`) | `backend/` |
-| Backend test suite | `.\.venv\Scripts\pytest.exe -v` | **PASS** (`65 passed`, 1 Starlette `httpx2` client deprecation note) | Unit + Security + Integration |
-| Frontend Vitest suite | `npm.cmd run test` | **PASS** (`14 files, 65 tests passed`) | Unit + Component + Flow |
+| Backend test suite | `.\.venv\Scripts\pytest.exe -v` | **PASS** (`67 passed`, 1 Starlette `httpx2` client deprecation note) | Unit + Security + Integration |
+| Frontend Vitest suite | `npm.cmd run test` | **PASS** (`14 files, 66 tests passed`) | Unit + Component + Flow |
 | Frontend TypeScript | `npm.cmd run typecheck` | **PASS** (`tsc --noEmit` exit `0`) | `frontend/` |
-| Frontend production build | `npm.cmd run build` | **PASS** (`vite build` exit `0`, 872 modules, all chunks `< 500 kB`) | `frontend/dist/` |
+| Frontend production build | `npm.cmd run build` | **PASS** (`vite build` exit `0`, 874 modules, all chunks `< 500 kB`) | `frontend/dist/` |
 | Live Backend & Migrations | `https://quietspace-api.vercel.app` | **PASS** (`5469832979fc` migrated; `/api/v1/health` `200` `{"status":"ok","database":"connected"}`; `/openapi.json` `404`; live `429` + `Retry-After`) | Vercel Python + Neon Postgres |
+| Live Frontend & CSP | `https://quietspace-jet.vercel.app` | **PASS** (enforced `Content-Security-Policy`, `Permissions-Policy`, `/theme-init.js`, `/privacy`, `/terms`, `/status`, `/robots.txt`, `/sitemap.xml`, `404` route, auth smoke check) | Vercel Hobby Edge + Proxy |
 | Live Production E2E QA | `https://quietspace-jet.vercel.app` | **PASS** (public routes, `/status`, `/tasks` reload -> `/login`, Register/Logout/Login, Tasks CRUD, Focus + reload recovery + distraction + complete, Goals, Analytics, Calendar, Settings, Account Delete `204` -> `/login`) | Full live stack |

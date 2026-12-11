@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { resolveApiUrl } from "../src/services/apiClient";
@@ -147,6 +147,7 @@ describe("QuietSpace Foundation Health & 404 Routing", () => {
       document.querySelector('meta[name="robots"]')?.getAttribute("content"),
     ).toBe("index, follow");
 
+    cleanup();
     renderApp("/terms");
     expect(
       await screen.findByRole("heading", { name: "Terms of Service" }),
