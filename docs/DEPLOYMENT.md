@@ -34,7 +34,7 @@ Deploying the frontend (`quietspace`) on **Vercel** and proxying `/api/:path*` t
 - **Root Directory:** `backend`
 - **Framework Preset:** `FastAPI` (Python `3.13` via [`backend/pyproject.toml`](../backend/pyproject.toml))
 - **Bundle exclusions:** [`backend/vercel.json`](../backend/vercel.json) excludes `tests/**`, `.venv/**`, `.pytest_cache/**`, and `.ruff_cache/**`.
-- **Automatic Migrations:** `[tool.vercel.scripts]` runs `python -m alembic upgrade head` on every deploy, using [`backend/migrations/env.py`](../backend/migrations/env.py) (`DATABASE_URL_UNPOOLED` -> `POSTGRES_URL_NON_POOLING` -> `DATABASE_URL`) across schema revisions (`59c299cbdf1a` -> `4768e1a1f513` -> `98539b47c9f3` -> `c4f20caf5078` -> `521db29afa35` -> `5469832979fc`).
+- **Automatic Migrations & Preview Guard:** `[tool.vercel.scripts]` executes [`backend/scripts/vercel_migrate.py`](../backend/scripts/vercel_migrate.py), running `python -m alembic upgrade head` on Production builds via [`backend/migrations/env.py`](../backend/migrations/env.py) (`DATABASE_URL_UNPOOLED` -> `POSTGRES_URL_NON_POOLING` -> `DATABASE_URL`) across revisions (`59c299cbdf1a` -> ... -> `5469832979fc`). Preview builds skip migrations by default unless `ALLOW_PREVIEW_MIGRATIONS=true` is set alongside an isolated Neon Preview branch.
 - **Deployment Protection:** Standard Protection (Production alias `https://quietspace-api.vercel.app` stays publicly reachable; preview URLs stay protected).
 
 ### C. Frontend SPA (`quietspace`)
@@ -75,6 +75,16 @@ Never commit real `.env` files, database URLs, or secrets to Git.
 
 - **Neon Cold Wakeups & Function Cold Starts:** After idle periods on the Free tiers, Neon Postgres compute auto-suspends (~1–2s wakeup) and Vercel Python functions cold-start (~1s). `connect_timeout=10` and `pool_pre_ping=True` recover cleanly.
 - **PostgreSQL Atomic Auth Rate Limiter:** As documented in [SECURITY.md](./SECURITY.md), `PostgresRateLimiter` tracks per-IP (plus normalized login email) counters atomically in Neon `auth_rate_limits` using `HMAC-SHA256` keys (`RATE_LIMIT_SECRET`), failing closed with `503` if the DB or secret is missing in production. For volumetric DDoS floods, complement with Vercel Firewall edge rules.
+
+### Neon Backup, Recovery & Preview Isolation Runbook
+1. **Neon Console Activation (`https://console.neon.tech`):** Complete the email activation link sent to your Neon account email so you can view storage/CU-hour telemetry, Free-tier PITR history retention, and branch restore controls directly.
+2. **Preview Database Isolation:** [`backend/scripts/vercel_migrate.py`](../backend/scripts/vercel_migrate.py) prevents Vercel Preview deployments from altering Production tables (`VERCEL_ENV=preview` skips `alembic upgrade head` unless `ALLOW_PREVIEW_MIGRATIONS=true` is configured against an isolated Neon Preview branch).
+3. **Offline Logical Backup (`pg_dump` — run locally using your private unpooled URL, never commit backups or credentials):**
+   ```sh
+   pg_dump "$DATABASE_URL_UNPOOLED" --format=custom --no-owner --no-acl --file=quietspace_backup.dump
+   ```
+4. **Restore / Instant Branch Recovery:** Use Neon Console **Restore / Time Travel (PITR)** to branch back to a timestamp before an incident, or restore a logical dump to a clean database/branch with `pg_restore --no-owner --no-acl --dbname="$TARGET_DATABASE_URL" quietspace_backup.dump`.
+5. **Credential Rotation:** After running **Rotate Secrets** in Vercel Storage (`quietspace-db`), immediately trigger a Production **Redeploy** on `quietspace-api` so serverless instances reload updated database credentials.
 
 ---
 

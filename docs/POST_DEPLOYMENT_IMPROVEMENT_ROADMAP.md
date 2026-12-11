@@ -13,7 +13,7 @@
 | Phase | Scope | Priority | Status |
 | :--- | :--- | :--- | :--- |
 | **Phase 1 — Rate Limiting** | Replace per-instance in-memory auth rate limiter with a shared serverless-safe limiter | **High** | **Completed & Verified Live in Production (`2eafdb6` / `8148dad`, `5469832979fc`)** |
-| **Phase 2 — Database Reliability** | Neon Console activation, PITR/backup inspection, Preview vs. Production DB isolation & recovery runbook | **Medium** | Pending Approval |
+| **Phase 2 — Database Reliability** | Neon Console activation, PITR/backup inspection, Preview vs. Production DB isolation & recovery runbook | **Medium** | **Implemented (`vercel_migrate.py` guard + Backup Runbook; Neon Console email activation pending user click)** |
 | **Phase 3 — Legal Pages** | Create `/privacy` and `/terms` routes linked from Landing footer and `/register` (highlighting operator legal review items) | **Medium** | Pending Phase 2 |
 | **Phase 4 — Content Security Policy** | Stage `Content-Security-Policy-Report-Only`, account for theme script & fonts/charts, test live, then enforce | **Medium** | Pending Phase 3 |
 | **Phase 5 — Final Quality** | Review 404 behavior, accessibility & SEO, re-run full backend & frontend test suites, verify live production | **Medium** | Pending Phase 4 |
@@ -83,12 +83,11 @@
 ## PHASE 2 — Database Reliability (Planned)
 
 - **Objective:** Verify Neon backup/PITR posture, obtain direct Neon Console access, and prevent Preview deployments from migrating the Production database.
-- **Tasks:**
-  1. Guide user through Neon email activation (`https://console.neon.tech`) — never print or store credentials.
-  2. Inspect live storage usage, CU-hours, exact Postgres version, and Free-tier PITR retention / branch restore workflow.
-  3. Configure Production vs. Preview DB isolation (enable Neon Vercel integration branching or disable `quietspace-db` / Alembic on Preview environment).
-  4. Document verified recovery & offline `pg_dump` export commands in `docs/DEPLOYMENT.md`.
-- **Status:** Pending Phase 1.
+- **Implemented & Verified:**
+  1. Added [`backend/scripts/vercel_migrate.py`](../backend/scripts/vercel_migrate.py) and updated [`backend/pyproject.toml`](../backend/pyproject.toml) so `VERCEL_ENV=preview` skips Alembic migrations by default (`ALLOW_PREVIEW_MIGRATIONS=true` opt-in for isolated Neon Preview branches), preventing Preview builds from modifying the shared Production schema.
+  2. Added unit tests in [`backend/tests/test_vercel_migrate.py`](../backend/tests/test_vercel_migrate.py).
+  3. Documented Neon Console activation (`https://console.neon.tech`), `pg_dump`/`pg_restore` commands, PITR branch recovery, and secret-rotation redeploy steps in [`docs/DEPLOYMENT.md`](./DEPLOYMENT.md) without exposing credentials.
+- **Status:** Implemented & Verified Locally (pending user email activation click on `https://console.neon.tech`).
 
 ---
 
