@@ -1,7 +1,7 @@
 # QuietSpace — Project Progress
 
-**Last Updated:** 9 December 2026  
-**Project Status:** Production-Readiness Audited, Hardened, Tested Locally, **Deployed Live (Vercel + Neon Postgres)** & **Live End-to-End Verified** (`main...origin/main`).
+**Last Updated:** 11 December 2026  
+**Project Status:** Production-Readiness Audited, Hardened, Tested Locally, **Deployed Live (Vercel + Neon Postgres)** & **Phase 1 Serverless Rate Limiting Verified Live** (`main...origin/main`).
 
 ## 1. Repository & Database Snapshot
 
@@ -9,8 +9,8 @@
 - **Live Frontend URL:** `https://quietspace-jet.vercel.app` (Vercel Hobby, Root `frontend/`)
 - **Live Backend API URL:** `https://quietspace-api.vercel.app` (Vercel Hobby Python 3.13 / FastAPI, Root `backend/`)
 - **Live Database:** Neon Postgres (`quietspace-db` via Vercel Storage Free tier, PostgreSQL 16)
-- **Current Database Migration Revision:** `521db29afa35 (head)` — `create goals table` (verified locally via `alembic check` and applied live during `quietspace-api` build)
-- **Active Roadmaps:** [IMPLEMENTATION_ROADMAP.md](./IMPLEMENTATION_ROADMAP.md) (MVP), [FRONTEND_REDESIGN_ROADMAP.md](./FRONTEND_REDESIGN_ROADMAP.md) (UI Redesign), & [FINAL_PRODUCTION_ROADMAP.md](./FINAL_PRODUCTION_ROADMAP.md) (Production Audit & Hardening)
+- **Current Database Migration Revision:** `5469832979fc (head)` — `create auth_rate_limits table` (verified locally via `alembic check` and live on Neon Postgres)
+- **Active Roadmaps:** [IMPLEMENTATION_ROADMAP.md](./IMPLEMENTATION_ROADMAP.md) (MVP), [FRONTEND_REDESIGN_ROADMAP.md](./FRONTEND_REDESIGN_ROADMAP.md) (UI Redesign), [FINAL_PRODUCTION_ROADMAP.md](./FINAL_PRODUCTION_ROADMAP.md) (Production Audit & Hardening), & [POST_DEPLOYMENT_IMPROVEMENT_ROADMAP.md](./POST_DEPLOYMENT_IMPROVEMENT_ROADMAP.md) (Post-Deployment Hardening)
 
 ## 2. Completed Work
 
@@ -30,16 +30,19 @@
   - Pivoted from Render (which required credit card identity verification even on Free Postgres) to a 100% card-free stack: **Vercel (`quietspace-api` Python 3.13 + `quietspace` Vite SPA)** + **Neon Postgres Free (`quietspace-db`)**.
   - Updated `backend/app/db/session.py` (`connect_timeout=10`, `pool_pre_ping`, `pool_recycle=300`), `backend/migrations/env.py` (`DATABASE_URL_UNPOOLED` support), `backend/app/api/deps.py` (`x-vercel-forwarded-for` / `x-forwarded-for` IP extraction), `backend/pyproject.toml` (Python 3.13 deps + `[tool.vercel.scripts] build = "python -m alembic upgrade head"`), `backend/vercel.json`, `frontend/vercel.json` (`/api/:path*` -> `https://quietspace-api.vercel.app/api/:path*`), and `frontend/public/sitemap.xml` (`https://quietspace-jet.vercel.app/`).
   - Synced `CORS_ORIGINS=https://quietspace-jet.vercel.app` on `quietspace-api` and completed full live E2E production QA (disposable test user created and deleted cleanly with zero API/console errors).
+- **Post-Deployment Audit & Phase 1 Shared Rate Limiting (`14d5433`..`8148dad`):**
+  - Fixed `DELETE /api/v1/users/me` (`14d5433`) to emit `Set-Cookie` cookie-clearing headers on `204`, audited the live stack ([POST_DEPLOYMENT_AUDIT.md](./POST_DEPLOYMENT_AUDIT.md)), and deployed Phase 1 (`2eafdb6` / `8148dad`): `PostgresRateLimiter` with HMAC-SHA256 keys (`RATE_LIMIT_SECRET` configured on Vercel `Production` & `Preview`), atomic upserts in `auth_rate_limits` (`5469832979fc`), isolated short-lived DB commits, fail-closed `503` handling, throttled bounded batch cleanup, and dual IP + normalized email limiting on `/api/v1/auth/login`.
+  - Verified live on `https://quietspace-api.vercel.app` and `https://quietspace-jet.vercel.app`: health (`200`), register/tasks/goals/analytics/logout/login/delete-account (`201`/`200`/`204`), and `429` with ticking `Retry-After` headers (`51`, `50`).
 
 ## 3. Latest Verified Check Results (Local & Live Production)
 
 | Check | Command / Target | Result | Scope |
 | :--- | :--- | :--- | :--- |
-| Alembic schema parity | `.\.venv\Scripts\alembic.exe check` | **PASS** (`521db29afa35`, no pending DDL) | Local PostgreSQL 16 |
+| Alembic schema parity | `.\.venv\Scripts\alembic.exe check` | **PASS** (`5469832979fc`, no pending DDL) | Local PostgreSQL 16 |
 | Backend linter | `.\.venv\Scripts\ruff.exe check .` | **PASS** (`All checks passed!`) | `backend/` |
-| Backend test suite | `.\.venv\Scripts\pytest.exe -q --tb=short` | **PASS** (`58 passed`, 1 Starlette `httpx2` client deprecation note) | Unit + Security + Integration |
+| Backend test suite | `.\.venv\Scripts\pytest.exe -v` | **PASS** (`65 passed`, 1 Starlette `httpx2` client deprecation note) | Unit + Security + Integration |
 | Frontend Vitest suite | `npm.cmd run test` | **PASS** (`14 files, 65 tests passed`) | Unit + Component + Flow |
 | Frontend TypeScript | `npm.cmd run typecheck` | **PASS** (`tsc --noEmit` exit `0`) | `frontend/` |
 | Frontend production build | `npm.cmd run build` | **PASS** (`vite build` exit `0`, 872 modules, all chunks `< 500 kB`) | `frontend/dist/` |
-| Live Backend & Migrations | `https://quietspace-api.vercel.app` | **PASS** (`521db29afa35` migrated; `/api/v1/health` `200` `{"status":"ok","database":"connected"}`; `/openapi.json` `404`) | Vercel Python + Neon Postgres |
+| Live Backend & Migrations | `https://quietspace-api.vercel.app` | **PASS** (`5469832979fc` migrated; `/api/v1/health` `200` `{"status":"ok","database":"connected"}`; `/openapi.json` `404`; live `429` + `Retry-After`) | Vercel Python + Neon Postgres |
 | Live Production E2E QA | `https://quietspace-jet.vercel.app` | **PASS** (public routes, `/status`, `/tasks` reload -> `/login`, Register/Logout/Login, Tasks CRUD, Focus + reload recovery + distraction + complete, Goals, Analytics, Calendar, Settings, Account Delete `204` -> `/login`) | Full live stack |

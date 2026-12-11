@@ -12,8 +12,8 @@
 
 | Phase | Scope | Priority | Status |
 | :--- | :--- | :--- | :--- |
-| **Phase 1 — Rate Limiting** | Replace per-instance in-memory auth rate limiter with a shared serverless-safe limiter | **High** | **Implemented & Locally Verified (`5469832979fc`, `65 passed`) — Awaiting Production Deploy Approval** |
-| **Phase 2 — Database Reliability** | Neon Console activation, PITR/backup inspection, Preview vs. Production DB isolation & recovery runbook | **Medium** | Pending Phase 1 |
+| **Phase 1 — Rate Limiting** | Replace per-instance in-memory auth rate limiter with a shared serverless-safe limiter | **High** | **Completed & Verified Live in Production (`2eafdb6` / `8148dad`, `5469832979fc`)** |
+| **Phase 2 — Database Reliability** | Neon Console activation, PITR/backup inspection, Preview vs. Production DB isolation & recovery runbook | **Medium** | Pending Approval |
 | **Phase 3 — Legal Pages** | Create `/privacy` and `/terms` routes linked from Landing footer and `/register` (highlighting operator legal review items) | **Medium** | Pending Phase 2 |
 | **Phase 4 — Content Security Policy** | Stage `Content-Security-Policy-Report-Only`, account for theme script & fonts/charts, test live, then enforce | **Medium** | Pending Phase 3 |
 | **Phase 5 — Final Quality** | Review 404 behavior, accessibility & SEO, re-run full backend & frontend test suites, verify live production | **Medium** | Pending Phase 4 |
@@ -73,12 +73,10 @@
    - *Shared Preview/Prod DB before Phase 2:* Adding a new table is additive and backward-compatible; push directly to `main` (avoid schema changes on Preview branches until Phase 2 isolates Preview DB).
    - *Neon auto-suspend cold wakeup:* Uses existing `connect_timeout=10` and `pool_pre_ping=True` in `backend/app/db/session.py`.
    - *Availability failure mode:* Decide fail-closed vs. fail-open if DB is temporarily unreachable; since all 4 protected routes already require PostgreSQL read/writes immediately afterward, DB unavailability already fails fast cleanly.
-6. **Implemented & Verified Locally (`5469832979fc`):**
+6. **Implemented, Deployed & Verified Live (`2eafdb6` / `8148dad`, `5469832979fc`):**
    - Added HMAC-SHA256 (`RATE_LIMIT_SECRET` required `>= 32` chars in `production`), isolated short-lived PostgreSQL session per check, fail-closed HTTP `503` on DB/config errors, throttled bounded batch cleanup (`300s` / `500` rows), and dual per-IP (`5/60s`) + normalized-email (`10/60s`) throttling on `/api/v1/auth/login`.
-   - `.\.venv\Scripts\ruff.exe check .` -> `All checks passed!`
-   - `.\.venv\Scripts\alembic.exe check` -> `No new upgrade operations detected.` (revision `5469832979fc`, `create auth_rate_limits table`)
-   - `.\.venv\Scripts\pytest.exe -v` -> **`65 passed`** (including concurrent 12-thread atomic upserts, window expiration reset, `401` rollback immunity + HMAC-only keys, distributed-IP normalized-email throttling, fail-closed HTTP `503` on DB & missing prod secret errors, and throttled bounded batch cleanup).
-   - **Pre-Deploy Requirement:** Configure `RATE_LIMIT_SECRET` (`>= 32` random chars) in Vercel `quietspace-api` Environment Variables **before** pushing `main` so Vercel's build & live auth routes succeed cleanly.
+   - Local checks: `ruff check .` -> `All checks passed!`; `alembic check` -> `No new upgrade operations detected.` (`5469832979fc`); `pytest -v` -> **`65 passed`**.
+   - Production deploy & live checks: Configured masked `RATE_LIMIT_SECRET` on Vercel `quietspace-api` (`Production` & `Preview`), pushed `8148dad` (`2eafdb6` merged over reverted GitHub doc commit), and verified on `https://quietspace-api.vercel.app` & `https://quietspace-jet.vercel.app`: `/api/v1/health` (`200`, `database: connected`), disposable register (`201`), `/auth/me` (`200`), task & goal create/list (`201`/`200`), `/analytics/overview` (`200`), logout (`200`), login (`200`), delete account (`204` + `Max-Age=0` cookies -> `/auth/me` `401`), and repeated login attempts triggering `429` with ticking `Retry-After` (`51`, `50`).
 
 ---
 

@@ -6,7 +6,7 @@
 > - **Actually Deployed:** **Yes (100% Card-Free Production Stack)**
 >   - **Live Frontend URL (Vercel):** `https://quietspace-jet.vercel.app`
 >   - **Live Backend API URL (Vercel Python / FastAPI):** `https://quietspace-api.vercel.app`
->   - **Managed PostgreSQL:** **Neon Postgres** (`quietspace-db` via Vercel Storage Free tier, connected, schema revision `521db29afa35`)
+>   - **Managed PostgreSQL:** **Neon Postgres** (`quietspace-db` via Vercel Storage Free tier, connected, schema revision `5469832979fc`)
 > - **Production Verified:** **PASS** — full live E2E QA completed on `https://quietspace-jet.vercel.app` (public routes, `/status`, `/robots.txt`, `/sitemap.xml`, SPA reload routing, auth cookies + CSRF, tasks CRUD, focus timer + reload recovery + distractions, goals, analytics, calendar, settings, and account deletion).
 
 ---
@@ -83,7 +83,7 @@ Never commit real `.env` files, database URLs, or secrets to Git.
 1. **Backend Health & Docs Lockdown (`https://quietspace-api.vercel.app`):**
    - `GET /api/v1/health` -> `200 OK`, `{"status":"ok","database":"connected"}`
    - `GET /openapi.json` -> `404 Not Found`
-   - Vercel Build Logs confirmed all 5 Alembic migrations applied cleanly to revision `521db29afa35`.
+   - Vercel Build Logs confirmed initial 5 migrations (`521db29afa35`) and Phase 1 migration (`5469832979fc` — `auth_rate_limits`) applied cleanly; live auth checks confirmed `RATE_LIMIT_SECRET` is active (`401`/`200` normally, transitioning cleanly to `429` with `Retry-After: 51`/`50` after exceeding 5 attempts in 60s).
 2. **Frontend Proxy, Assets & SPA Routing (`https://quietspace-jet.vercel.app`):**
    - `GET /` -> `200 OK`, `/images/quietspace-sanctuary.jpg` and `/images/quietspace-rhythm.jpg` loaded (`200 OK`, non-zero bounding boxes).
    - `GET /robots.txt` and `GET /sitemap.xml` -> `200 OK` serving `https://quietspace-jet.vercel.app` URLs.
