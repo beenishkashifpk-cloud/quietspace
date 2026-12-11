@@ -1,6 +1,8 @@
 User-agent: *
 Allow: /
 Allow: /status
+Allow: /privacy
+Allow: /terms
 Allow: /login
 Allow: /register
 Disallow: /app

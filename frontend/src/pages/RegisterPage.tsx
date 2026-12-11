@@ -154,6 +154,18 @@ export function RegisterPage() {
         >
           {isSubmitting ? "Creating account..." : "Create account"}
         </Button>
+
+        <p className="pt-1 text-center text-xs leading-relaxed text-ink-muted">
+          By creating an account, you agree to our{" "}
+          <Link to="/terms" className="font-medium text-accent-ink hover:underline">
+            Terms of Service
+          </Link>{" "}
+          and{" "}
+          <Link to="/privacy" className="font-medium text-accent-ink hover:underline">
+            Privacy Policy
+          </Link>
+          .
+        </p>
       </form>
 
       <p className="mt-6 border-t border-line pt-5 text-center text-sm text-ink-secondary">

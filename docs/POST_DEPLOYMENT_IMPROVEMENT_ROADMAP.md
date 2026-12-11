@@ -14,7 +14,7 @@
 | :--- | :--- | :--- | :--- |
 | **Phase 1 — Rate Limiting** | Replace per-instance in-memory auth rate limiter with a shared serverless-safe limiter | **High** | **Completed & Verified Live in Production (`2eafdb6` / `8148dad`, `5469832979fc`)** |
 | **Phase 2 — Database Reliability** | Neon Console activation, PITR/backup inspection, Preview vs. Production DB isolation & recovery runbook | **Medium** | **Implemented (`vercel_migrate.py` guard + Backup Runbook; Neon Console email activation pending user click)** |
-| **Phase 3 — Legal Pages** | Create `/privacy` and `/terms` routes linked from Landing footer and `/register` (highlighting operator legal review items) | **Medium** | Pending Phase 2 |
+| **Phase 3 — Legal Pages** | Create `/privacy` and `/terms` routes linked from Landing footer and `/register` (highlighting operator legal review items) | **Medium** | **Implemented & Locally Verified (`vitest`, `typecheck`, `build` passed)** |
 | **Phase 4 — Content Security Policy** | Stage `Content-Security-Policy-Report-Only`, account for theme script & fonts/charts, test live, then enforce | **Medium** | Pending Phase 3 |
 | **Phase 5 — Final Quality** | Review 404 behavior, accessibility & SEO, re-run full backend & frontend test suites, verify live production | **Medium** | Pending Phase 4 |
 
@@ -91,15 +91,14 @@
 
 ---
 
-## PHASE 3 — Legal Pages (Planned)
+## PHASE 3 — Legal Pages (Completed Locally)
 
 - **Objective:** Publish accessible `/privacy` and `/terms` pages linked from the Landing footer and `/register` form without breaking the UI aesthetic.
-- **Tasks:**
-  1. Add `PrivacyPolicyPage` and `TermsPage` components using QuietSpace's frosted-glass public layout and consistent navigation header/footer.
-  2. Register `/privacy` and `/terms` routes in [`frontend/src/App.tsx`](../frontend/src/App.tsx) and update [`frontend/public/sitemap.xml`](../frontend/public/sitemap.xml).
-  3. Link both pages in [`frontend/src/pages/LandingPage.tsx`](../frontend/src/pages/LandingPage.tsx) footer and [`frontend/src/pages/RegisterPage.tsx`](../frontend/src/pages/RegisterPage.tsx).
-  4. Explicitly flag all legal placeholder sections requiring user/operator sign-off (operator/owner name, support/privacy contact email, governing law/jurisdiction, age threshold, data retention summary matching hard account deletion).
-- **Status:** Pending Phase 2.
+- **Implemented:**
+  1. Created [`frontend/src/pages/PrivacyPolicyPage.tsx`](../frontend/src/pages/PrivacyPolicyPage.tsx) and [`frontend/src/pages/TermsPage.tsx`](../frontend/src/pages/TermsPage.tsx) matching the frosted-glass public layout and explicitly flagging operator placeholders (`Operator / Legal Entity Name`, `Privacy & Support Contact Email`, `Minimum Age`, `Governing Law / Jurisdiction`).
+  2. Added lazy-loaded `/privacy` and `/terms` routes in [`frontend/src/App.tsx`](../frontend/src/App.tsx), updated [`frontend/public/robots.txt`](../frontend/public/robots.txt) and [`frontend/public/sitemap.xml`](../frontend/public/sitemap.xml), and linked them in [`frontend/src/pages/LandingPage.tsx`](../frontend/src/pages/LandingPage.tsx) footer (alongside `/status`) and [`frontend/src/pages/RegisterPage.tsx`](../frontend/src/pages/RegisterPage.tsx).
+  3. Verified in [`frontend/tests/App.test.tsx`](../frontend/tests/App.test.tsx) (`6 passed`), `npm.cmd run typecheck`, and `npm.cmd run build`.
+- **Status:** Pushed to `main` (live route verification included in Phase 5).
 
 ---
 

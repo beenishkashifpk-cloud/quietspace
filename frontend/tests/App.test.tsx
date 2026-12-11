@@ -130,4 +130,26 @@ describe("QuietSpace Foundation Health & 404 Routing", () => {
       "https://api.example.com/api/v1/tasks",
     );
   });
+
+  it("renders public /privacy and /terms pages with indexable metadata", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({ detail: "Authentication required." }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+
+    renderApp("/privacy");
+    expect(
+      await screen.findByRole("heading", { name: "Privacy Policy" }),
+    ).toBeInTheDocument();
+    expect(
+      document.querySelector('meta[name="robots"]')?.getAttribute("content"),
+    ).toBe("index, follow");
+
+    renderApp("/terms");
+    expect(
+      await screen.findByRole("heading", { name: "Terms of Service" }),
+    ).toBeInTheDocument();
+  });
 });

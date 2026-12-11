@@ -35,6 +35,12 @@ const CalendarPage = lazy(() =>
 const SettingsPage = lazy(() =>
   import("./pages/SettingsPage").then((m) => ({ default: m.SettingsPage })),
 );
+const PrivacyPolicyPage = lazy(() =>
+  import("./pages/PrivacyPolicyPage").then((m) => ({ default: m.PrivacyPolicyPage })),
+);
+const TermsPage = lazy(() =>
+  import("./pages/TermsPage").then((m) => ({ default: m.TermsPage })),
+);
 
 function WorkspaceRouteFallback() {
   return (
@@ -65,6 +71,8 @@ export function App() {
             <Routes>
               <Route path="/" element={<LandingPage />} />
               <Route path="/status" element={<StatusPage />} />
+              <Route path="/privacy" element={<PrivacyPolicyPage />} />
+              <Route path="/terms" element={<TermsPage />} />
               <Route
                 path="/login"
                 element={

@@ -1003,6 +1003,15 @@ export function LandingPage() {
             <a href="#features" className="transition-colors hover:text-ink-primary">
               Features
             </a>
+            <Link to="/status" className="transition-colors hover:text-ink-primary">
+              Status
+            </Link>
+            <Link to="/privacy" className="transition-colors hover:text-ink-primary">
+              Privacy
+            </Link>
+            <Link to="/terms" className="transition-colors hover:text-ink-primary">
+              Terms
+            </Link>
             <Link to="/login" className="transition-colors hover:text-ink-primary">
               Sign in
             </Link>
