@@ -43,6 +43,7 @@ QuietSpace enforces defense-in-depth across authentication, session transport, a
 ## 8. CORS, Transport Headers & Error Hygiene
 - Wildcard `*` CORS origins are rejected on startup by `Settings.validate_cors_origins`. Trailing slashes are normalized.
 - Security response headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`) apply globally in FastAPI and Vercel (`frontend/vercel.json`).
+- Frontend static edge headers (`frontend/vercel.json`) additionally enforce `Permissions-Policy: camera=(), microphone=(), geolocation=()` and `Content-Security-Policy` (`script-src 'self'`, enabled by externalizing the pre-paint theme script to `/theme-init.js`).
 - In production (`APP_ENV=production`), FastAPI disables `/api/docs` and `/openapi.json`, emits `Strict-Transport-Security: max-age=31536000; includeSubDomains`, and sets `Cache-Control: no-store` on `/api/v1/auth/*` and `/api/v1/users/*` responses.
 - `/api/v1/health` returns `503 {"status": "degraded", "database": "unavailable"}` without leaking SQLAlchemy/DB stack traces.
 

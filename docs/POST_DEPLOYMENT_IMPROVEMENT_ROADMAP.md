@@ -15,7 +15,7 @@
 | **Phase 1 — Rate Limiting** | Replace per-instance in-memory auth rate limiter with a shared serverless-safe limiter | **High** | **Completed & Verified Live in Production (`2eafdb6` / `8148dad`, `5469832979fc`)** |
 | **Phase 2 — Database Reliability** | Neon Console activation, PITR/backup inspection, Preview vs. Production DB isolation & recovery runbook | **Medium** | **Implemented (`vercel_migrate.py` guard + Backup Runbook; Neon Console email activation pending user click)** |
 | **Phase 3 — Legal Pages** | Create `/privacy` and `/terms` routes linked from Landing footer and `/register` (highlighting operator legal review items) | **Medium** | **Implemented & Locally Verified (`vitest`, `typecheck`, `build` passed)** |
-| **Phase 4 — Content Security Policy** | Stage `Content-Security-Policy-Report-Only`, account for theme script & fonts/charts, test live, then enforce | **Medium** | Pending Phase 3 |
+| **Phase 4 — Content Security Policy** | Stage `Content-Security-Policy-Report-Only`, account for theme script & fonts/charts, test live, then enforce | **Medium** | **Implemented & Enforced (`theme-init.js` + `CSP`)** |
 | **Phase 5 — Final Quality** | Review 404 behavior, accessibility & SEO, re-run full backend & frontend test suites, verify live production | **Medium** | Pending Phase 4 |
 
 ---
@@ -102,15 +102,14 @@
 
 ---
 
-## PHASE 4 — Content Security Policy (Planned)
+## PHASE 4 — Content Security Policy (Enforced)
 
 - **Objective:** Stage and test a non-breaking `Content-Security-Policy-Report-Only` policy before enforcing `Content-Security-Policy`.
-- **Tasks:**
-  1. Audit all inline scripts/styles and third-party origins (`frontend/index.html` theme init `<script>`, `fonts.googleapis.com`, `fonts.gstatic.com`, Recharts inline SVGs/styles, Tailwind utilities).
-  2. Externalize or SHA-256 hash the pre-paint theme script in `frontend/index.html` without introducing dark-mode white-flash regressions.
-  3. Deploy `Content-Security-Policy-Report-Only` in [`frontend/vercel.json`](../frontend/vercel.json) and verify zero browser console CSP violations across every route (`/`, `/login`, `/register`, `/status`, `/privacy`, `/terms`, `/app`, `/tasks`, `/focus`, `/goals`, `/analytics`, `/calendar`, `/settings`, `/account`).
-  4. Upgrade to enforced `Content-Security-Policy` once clean.
-- **Status:** Pending Phase 3.
+- **Implemented & Staged (`dd6b73f` -> enforced):**
+  1. Externalized the pre-paint theme script from `frontend/index.html` into [`frontend/public/theme-init.js`](../frontend/public/theme-init.js) and excluded `theme-init\.js` from the SPA rewrite in [`frontend/vercel.json`](../frontend/vercel.json).
+  2. Staged `Content-Security-Policy-Report-Only` + `Permissions-Policy: camera=(), microphone=(), geolocation=()` (`dd6b73f`) and verified live `/theme-init.js` (`200`, `application/javascript`) and zero inline theme scripts in rendered HTML.
+  3. Promoted to enforced `Content-Security-Policy` (`default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests`).
+- **Status:** Enforced & Pushed (final header verification included in Phase 5).
 
 ---
 
